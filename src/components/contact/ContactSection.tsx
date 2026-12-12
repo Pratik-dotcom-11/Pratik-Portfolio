@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, type ReactNode} from 'react';
 import {motion} from 'motion/react';
 import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
 import {siGithub, siGmail, siInstagram} from 'simple-icons';
@@ -52,6 +52,44 @@ function InstagramAppIcon() {
       </defs>
       <path d={siInstagram.path} fill="url(#ig-contact-grad)" />
     </svg>
+  );
+}
+
+interface FloatingAppIconBadgeProps {
+  children: ReactNode;
+  floatDelay: string;
+  tileClassName: string;
+  pulseRingColor: string;
+  hoverShadowClassName: string;
+}
+
+function FloatingAppIconBadge({
+  children,
+  floatDelay,
+  tileClassName,
+  pulseRingColor,
+  hoverShadowClassName,
+}: FloatingAppIconBadgeProps) {
+  return (
+    <div
+      className="contact-icon-float relative inline-flex h-12 w-12 shrink-0 items-center justify-center"
+      style={{animationDelay: floatDelay}}
+    >
+      {/* Expanding smooth hover pulse ring */}
+      <span
+        aria-hidden="true"
+        className="contact-icon-pulse pointer-events-none absolute inset-0 rounded-2xl border-2 opacity-0"
+        style={{borderColor: pulseRingColor}}
+      />
+      {/* Elevated interactive icon tile */}
+      <div
+        className={`relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border transition-all duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 ${tileClassName} ${hoverShadowClassName}`}
+      >
+        <span className="transition-transform duration-300 ease-out group-hover:scale-105">
+          {children}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -138,11 +176,16 @@ export function ContactSection() {
           <div className="lg:col-span-7">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
               {/* Gmail / Email Card */}
-              <div className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial">
+              <div className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#FECACA]/80 bg-[#FEF2F2]">
+                  <FloatingAppIconBadge
+                    floatDelay="0s"
+                    tileClassName="border-[#FECACA]/80 bg-[#FEF2F2]"
+                    pulseRingColor="rgba(234, 67, 53, 0.45)"
+                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(234,67,53,0.34)]"
+                  >
                     <GmailAppIcon />
-                  </div>
+                  </FloatingAppIconBadge>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
@@ -188,12 +231,17 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#6455E8]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#6455E8]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#B6A7FF]/55 bg-[#F1EEFF]">
+                  <FloatingAppIconBadge
+                    floatDelay="0.6s"
+                    tileClassName="border-[#B6A7FF]/55 bg-[#F1EEFF]"
+                    pulseRingColor="rgba(100, 85, 232, 0.45)"
+                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(100,85,232,0.34)]"
+                  >
                     <LinkedInAppIcon />
-                  </div>
+                  </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#6455E8]/40 group-hover:bg-[#F1EEFF] group-hover:text-[#6455E8] transition-colors">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -217,12 +265,17 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#171626]/40 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#171626]/40 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#E8E5EE] bg-[#F8F7FA]">
+                  <FloatingAppIconBadge
+                    floatDelay="1.2s"
+                    tileClassName="border-[#E8E5EE] bg-[#F8F7FA]"
+                    pulseRingColor="rgba(23, 22, 38, 0.34)"
+                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(23,22,38,0.24)]"
+                  >
                     <GitHubAppIcon />
-                  </div>
+                  </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#171626]/30 group-hover:bg-[#171626] group-hover:text-white transition-colors">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -246,12 +299,17 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#E1306C]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#E1306C]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#FBCFE8] bg-[#FDF0F5]">
+                  <FloatingAppIconBadge
+                    floatDelay="1.8s"
+                    tileClassName="border-[#FBCFE8] bg-[#FDF0F5]"
+                    pulseRingColor="rgba(225, 48, 108, 0.45)"
+                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(225,48,108,0.34)]"
+                  >
                     <InstagramAppIcon />
-                  </div>
+                  </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#E1306C]/40 group-hover:bg-[#FDF0F5] group-hover:text-[#E1306C] transition-colors">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>

@@ -171,6 +171,41 @@
   animation-play-state: paused;
 }
 
+@keyframes contact-icon-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0);
+  }
+}
+
+@keyframes contact-icon-pulse-ring {
+  0% {
+    transform: scale3d(0.95, 0.95, 1);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale3d(1.42, 1.42, 1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale3d(1.42, 1.42, 1);
+    opacity: 0;
+  }
+}
+
+.contact-icon-float {
+  animation: contact-icon-float 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.contact-card:hover .contact-icon-pulse,
+.contact-card:focus-within .contact-icon-pulse {
+  animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -181,7 +216,10 @@
   }
 
   .marquee-track-left,
-  .marquee-track-right {
+  .marquee-track-right,
+  .contact-icon-float,
+  .contact-card:hover .contact-icon-pulse,
+  .contact-card:focus-within .contact-icon-pulse {
     animation: none;
   }
 }
