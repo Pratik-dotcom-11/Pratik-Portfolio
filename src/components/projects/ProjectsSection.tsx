@@ -391,39 +391,17 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       }}
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
-        {/* Header + Project Quick Jump / Progress */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-2">
-              Featured Projects
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626]">
-              Selected Works{' '}
-              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-                Showcase.
-              </em>
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
-            {projects.map((p, idx) => {
-              const isCurrent = activeIndex === idx;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => jumpToProject(idx)}
-                  className={`px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#6455E8] to-[#D6336C] text-white shadow-[0_8px_18px_-4px_rgba(100,85,232,0.3)]'
-                      : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#D6336C]/45 shadow-xs'
-                  }`}
-                >
-                  {p.indexLabel} · {p.name}
-                </button>
-              );
-            })}
-          </div>
+        {/* Section Header */}
+        <div>
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-2">
+            Featured Projects
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626]">
+            Selected Works{' '}
+            <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+              Showcase.
+            </em>
+          </h2>
         </div>
 
         {/* Category Filtering Tabs */}

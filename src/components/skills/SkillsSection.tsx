@@ -1,109 +1,48 @@
+import type {CSSProperties} from 'react';
 import {useRef, useState} from 'react';
 import {AnimatePresence, motion, useInView} from 'motion/react';
-import {
-  Blocks,
-  BrainCircuit,
-  Cloud,
-  Code2,
-  Cpu,
-  Database,
-  Flame,
-  GitBranch,
-  Layers,
-  Layout,
-  Rocket,
-  Sparkles,
-  Terminal,
-  Wrench,
-} from 'lucide-react';
+import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {SKILL_GROUPS} from '../../data/portfolioData';
-
-function getSkillIcon(name: string) {
-  const iconClass = 'h-4 w-4 shrink-0';
-  switch (name) {
-    case 'TypeScript':
-    case 'JavaScript':
-    case 'C':
-    case 'Python':
-      return <Code2 className={iconClass} />;
-    case 'React':
-    case 'Next.js':
-      return <Blocks className={iconClass} />;
-    case 'HTML':
-    case 'CSS':
-    case 'Tailwind CSS':
-      return <Layout className={iconClass} />;
-    case 'Supabase':
-    case 'PostgreSQL':
-      return <Database className={iconClass} />;
-    case 'Firebase':
-      return <Flame className={iconClass} />;
-    case 'Git':
-    case 'GitHub':
-      return <GitBranch className={iconClass} />;
-    case 'VS Code':
-      return <Terminal className={iconClass} />;
-    case 'Vercel':
-    case 'Netlify':
-      return <Cloud className={iconClass} />;
-    case 'Google Antigravity':
-      return <Sparkles className={iconClass} />;
-    case 'Artificial Intelligence':
-    case 'Machine Learning':
-    case 'AI-Powered Applications':
-      return <BrainCircuit className={iconClass} />;
-    case 'SaaS Development':
-      return <Layers className={iconClass} />;
-    case 'Product Development':
-      return <Rocket className={iconClass} />;
-    default:
-      return <Cpu className={iconClass} />;
-  }
-}
+import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
 
 const GROUP_THEMES: Record<
   string,
-  {headerBg: string; iconBg: string; iconBorder: string; iconText: string; hoverBorder: string; hoverShadow: string}
+  {accentText: string; dotBg: string; hoverBorder: string; hoverShadow: string; durationSec: number}
 > = {
   programming: {
-    headerBg: 'bg-[#F1EEFF]/80',
-    iconBg: 'bg-[#F1EEFF]',
-    iconBorder: 'border-[#B6A7FF]/50',
-    iconText: 'text-[#6455E8]',
+    accentText: 'text-[#6455E8]',
+    dotBg: 'bg-[#6455E8]',
     hoverBorder: 'hover:border-[#6455E8]/55',
-    hoverShadow: 'hover:shadow-[0_18px_36px_-14px_rgba(100,85,232,0.24)]',
+    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(100,85,232,0.24)]',
+    durationSec: 28,
   },
   frontend: {
-    headerBg: 'bg-[#FDF0F5]/85',
-    iconBg: 'bg-[#FDF0F5]',
-    iconBorder: 'border-[#D6336C]/30',
-    iconText: 'text-[#D6336C]',
+    accentText: 'text-[#D6336C]',
+    dotBg: 'bg-[#D6336C]',
     hoverBorder: 'hover:border-[#D6336C]/55',
-    hoverShadow: 'hover:shadow-[0_18px_36px_-14px_rgba(214,51,108,0.22)]',
+    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(214,51,108,0.22)]',
+    durationSec: 34,
   },
   backend: {
-    headerBg: 'bg-[#ECFDF5]/85',
-    iconBg: 'bg-[#ECFDF5]',
-    iconBorder: 'border-[#059669]/30',
-    iconText: 'text-[#047857]',
+    accentText: 'text-[#047857]',
+    dotBg: 'bg-[#059669]',
     hoverBorder: 'hover:border-[#059669]/55',
-    hoverShadow: 'hover:shadow-[0_18px_36px_-14px_rgba(5,150,105,0.22)]',
+    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(5,150,105,0.22)]',
+    durationSec: 26,
   },
   tools: {
-    headerBg: 'bg-[#FFF7ED]/90',
-    iconBg: 'bg-[#FFF7ED]',
-    iconBorder: 'border-[#D97706]/30',
-    iconText: 'text-[#B45309]',
+    accentText: 'text-[#B45309]',
+    dotBg: 'bg-[#D97706]',
     hoverBorder: 'hover:border-[#D97706]/55',
-    hoverShadow: 'hover:shadow-[0_18px_36px_-14px_rgba(217,119,6,0.22)]',
+    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(217,119,6,0.22)]',
+    durationSec: 38,
   },
   interests: {
-    headerBg: 'bg-[#F1EEFF]/80',
-    iconBg: 'bg-[#FDF0F5]',
-    iconBorder: 'border-[#B6A7FF]/45',
-    iconText: 'text-[#6455E8]',
+    accentText: 'text-[#6455E8]',
+    dotBg: 'bg-[#D6336C]',
     hoverBorder: 'hover:border-[#6455E8]/55',
-    hoverShadow: 'hover:shadow-[0_18px_36px_-14px_rgba(100,85,232,0.24)]',
+    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(100,85,232,0.24)]',
+    durationSec: 32,
   },
 };
 
@@ -111,7 +50,9 @@ export function SkillsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, {once: true, amount: 0.15});
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [tierFilter, setTierFilter] = useState<'all' | 'Core & Practiced' | 'Currently Exploring'>('all');
+  const [tierFilter, setTierFilter] = useState<'all' | 'Core & Practiced' | 'Currently Exploring'>(
+    'all'
+  );
 
   const visibleGroups = SKILL_GROUPS.filter(
     (g) => selectedCategory === 'all' || g.id === selectedCategory
@@ -154,12 +95,26 @@ export function SkillsSection() {
           transition={{duration: 1.25, delay: 0.15, ease: 'easeOut'}}
         />
         <defs>
-          <linearGradient id="skillLineGrad1Warm" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="skillLineGrad1Warm"
+            x1="0"
+            y1="0"
+            x2="1200"
+            y2="0"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop stopColor="#B6A7FF" stopOpacity="0.2" />
             <stop offset="0.5" stopColor="#6455E8" stopOpacity="0.48" />
             <stop offset="1" stopColor="#D6336C" stopOpacity="0.3" />
           </linearGradient>
-          <linearGradient id="skillLineGrad2Warm" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="skillLineGrad2Warm"
+            x1="0"
+            y1="0"
+            x2="1200"
+            y2="0"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop stopColor="#D97706" stopOpacity="0.22" />
             <stop offset="0.5" stopColor="#059669" stopOpacity="0.4" />
             <stop offset="1" stopColor="#D6336C" stopOpacity="0.25" />
@@ -251,86 +206,123 @@ export function SkillsSection() {
             );
           })}
         </div>
+      </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${selectedCategory}-${tierFilter}`}
-            initial={{opacity: 0, y: 10}}
-            animate={{opacity: 1, y: 0}}
-            exit={{opacity: 0, y: -6}}
-            transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
-            className="mt-10 space-y-12"
-          >
-            {visibleGroups.map((group) => {
-              const theme = GROUP_THEMES[group.id] || GROUP_THEMES.programming;
-              return (
-                <div key={group.id}>
-                  <div
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl ${theme.headerBg} border border-[#E8E5EE] px-4 py-3 mb-5 shadow-[0_8px_22px_-10px_rgba(23,22,38,0.08)]`}
-                  >
+      {/* Alternating-Direction Animated Marquee Lanes */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`${selectedCategory}-${tierFilter}`}
+          initial={{opacity: 0, y: 10}}
+          animate={{opacity: 1, y: 0}}
+          exit={{opacity: 0, y: -6}}
+          transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
+          className="relative mt-10 space-y-12"
+        >
+          {visibleGroups.map((group, groupIndex) => {
+            const theme = GROUP_THEMES[group.id] || GROUP_THEMES.programming;
+            // Alternate direction per visible lane so adjacent marquees always flow opposite ways
+            const direction = groupIndex % 2 === 0 ? 'left' : 'right';
+            const repeatCount = Math.max(2, Math.ceil(8 / group.items.length));
+            const repeatedHalf = Array.from({length: repeatCount}, () => group.items).flat();
+
+            return (
+              <div key={group.id}>
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#E8E5EE]/80">
                     <div className="flex items-center gap-3">
-                      <h3 className="font-display text-lg sm:text-xl font-semibold text-[#171626] flex items-center gap-2.5">
-                        <Wrench className={`h-4 w-4 ${theme.iconText}`} aria-hidden="true" />
-                        <span>{group.label}</span>
+                      <span className={`text-xs font-semibold tabular-nums ${theme.accentText}`}>
+                        {String(groupIndex + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="font-display text-lg sm:text-xl font-semibold text-[#171626]">
+                        {group.label}
                       </h3>
-                      <span className={`text-xs font-semibold tabular-nums ${theme.iconText}`}>
-                        {String(group.items.length).padStart(2, '0')}
+                      <span className="text-xs font-medium tabular-nums text-[#5F5D73]">
+                        ({String(group.items.length).padStart(2, '0')})
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium ${theme.accentText} opacity-80`}
+                      >
+                        {direction === 'left' ? (
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        )}
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-[#5F5D73]">{group.description}</p>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {group.items.map((item, cardIdx) => {
-                      const isPracticed = item.tier === 'Core & Practiced';
-                      return (
-                        <motion.div
-                          key={item.name}
-                          initial={{opacity: 0, y: 12}}
-                          whileInView={{opacity: 1, y: 0}}
-                          viewport={{once: true, amount: 0.1}}
-                          transition={{
-                            duration: 0.35,
-                            delay: Math.min(cardIdx * 0.04, 0.2),
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className={`group relative rounded-2xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial transition-all duration-200 hover:-translate-y-0.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3.5">
-                              <div
-                                className={`h-10 w-10 rounded-xl flex items-center justify-center border transition-transform duration-200 group-hover:rotate-6 group-hover:scale-105 ${theme.iconBg} ${theme.iconBorder} ${theme.iconText}`}
-                              >
-                                {getSkillIcon(item.name)}
-                              </div>
-                              <div>
-                                <h4 className="text-base font-semibold text-[#171626]">
-                                  {item.name}
-                                </h4>
-                                <p
-                                  className={`text-xs font-medium mt-0.5 ${
-                                    isPracticed ? theme.iconText : 'text-[#B45309]'
-                                  }`}
+                <div className="marquee-viewport marquee-mask overflow-hidden py-4">
+                  <div
+                    className={`flex w-max ${
+                      direction === 'right' ? 'marquee-track-right' : 'marquee-track-left'
+                    }`}
+                    style={{'--marquee-duration': `${theme.durationSec}s`} as CSSProperties}
+                  >
+                    {[0, 1].map((halfIdx) => (
+                      <div
+                        key={halfIdx}
+                        aria-hidden={halfIdx === 1}
+                        className="flex shrink-0 items-stretch gap-4 sm:gap-5 pr-4 sm:pr-5"
+                      >
+                        {repeatedHalf.map((item, itemIdx) => {
+                          const accent = getSkillBrandAccent(item.name);
+                          const isPracticed = item.tier === 'Core & Practiced';
+
+                          return (
+                            <article
+                              key={`${group.id}-${halfIdx}-${itemIdx}-${item.name}`}
+                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
+                            >
+                              {/* Official Graphical Logo Showcase Pedestal */}
+                              <div className="relative flex items-center justify-center">
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute -inset-2 rounded-3xl opacity-0 blur-md transition-opacity duration-300 group-hover/card:opacity-100"
+                                  style={{backgroundColor: accent.glow}}
+                                />
+                                <div
+                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_8px_20px_-8px_rgba(23,22,38,0.16)] transition-transform duration-300 ease-out group-hover/card:scale-110 group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
                                 >
-                                  {item.tier}
-                                </p>
+                                  <SkillBrandLogo name={item.name} className="h-11 w-11" />
+                                </div>
                               </div>
-                            </div>
-                          </div>
 
-                          <p className="mt-3.5 text-sm text-[#5F5D73] leading-[1.6]">
-                            {item.note}
-                          </p>
-                        </motion.div>
-                      );
-                    })}
+                              <h4 className="mt-4 font-display text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-[#171626]">
+                                {item.name}
+                              </h4>
+
+                              <p
+                                className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                                  isPracticed ? theme.accentText : 'text-[#B45309]'
+                                }`}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    isPracticed ? theme.dotBg : 'bg-[#D97706]'
+                                  }`}
+                                />
+                                <span>{item.tier}</span>
+                              </p>
+
+                              <p className="mt-2.5 text-xs text-[#5F5D73] leading-[1.55] line-clamp-2">
+                                {item.note}
+                              </p>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+              </div>
+            );
+          })}
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
