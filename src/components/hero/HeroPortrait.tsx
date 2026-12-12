@@ -26,60 +26,108 @@ export function HeroPortrait() {
   const scrollScale = useTransform(scrollYProgress, [0, 0.25, 0.85, 1], [1, 1.03, 0.92, 0.85]);
   const scrollY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
-  // Subtle GPU-composited cursor tilt on desktop pointer hover (zero React state updates)
+  // GPU-composited pointer physics (zero React re-renders on hover/move)
+  const rawHover = useMotionValue(0);
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
-  const tiltX = useSpring(rawRotateX, {stiffness: 140, damping: 24});
-  const tiltY = useSpring(rawRotateY, {stiffness: 140, damping: 24});
+  const rawGlowX = useMotionValue(0);
+  const rawGlowY = useMotionValue(0);
+
+  const hoverSpring = useSpring(rawHover, {stiffness: 190, damping: 24});
+  const tiltX = useSpring(rawRotateX, {stiffness: 150, damping: 24});
+  const tiltY = useSpring(rawRotateY, {stiffness: 150, damping: 24});
+  const glowX = useSpring(rawGlowX, {stiffness: 130, damping: 22});
+  const glowY = useSpring(rawGlowY, {stiffness: 130, damping: 22});
+
+  const hoverScaleGlow = useTransform(hoverSpring, [0, 1], [0.92, 1.08]);
+  const hoverVignetteBoost = useTransform(hoverSpring, [0, 1], [0, 0.48]);
+  const hoverSheenOpacity = useTransform(hoverSpring, [0, 1], [0, 0.85]);
+  const sheenTranslateX = useTransform(rawGlowX, [-80, 80], ['-18%', '18%']);
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+    rawHover.set(1);
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rawRotateY.set(px * 5);
-    rawRotateX.set(-py * 5);
+    rawHover.set(1);
+    rawRotateY.set(px * 6);
+    rawRotateX.set(-py * 6);
+    rawGlowX.set(px * 72);
+    rawGlowY.set(py * 72);
   };
 
   const handlePointerLeave = () => {
+    rawHover.set(0);
     rawRotateX.set(0);
     rawRotateY.set(0);
+    rawGlowX.set(0);
+    rawGlowY.set(0);
   };
 
   return (
     <div
       ref={stageRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative w-full flex items-center justify-center py-4 lg:py-2 select-none"
       style={{perspective: 1100}}
     >
-      {/* Layer 1: Rich multi-color breathing studio glow (lavender, coral rose, golden amber — zero blue) */}
+      {/* Layer 1: Base breathing studio ambient glow (lavender, coral rose, amber — zero blue) */}
       <motion.div
         aria-hidden="true"
         initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.9}}
         animate={
           prefersReducedMotion
             ? {opacity: 1}
-            : {opacity: [0.85, 1, 0.85], scale: [1, 1.035, 1]}
+            : {opacity: [0.85, 1, 0.85], scale: [1, 1.04, 1]}
         }
         transition={
           prefersReducedMotion
             ? undefined
             : {
-                opacity: {duration: 7, repeat: Infinity, ease: 'easeInOut'},
-                scale: {duration: 7, repeat: Infinity, ease: 'easeInOut'},
+                opacity: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
+                scale: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
               }
         }
         className="pointer-events-none absolute inset-0 will-change-transform"
         style={{
           backgroundImage: [
-            'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.42), rgba(214,51,108,0.16) 40%, rgba(254,235,200,0.42) 60%, transparent 78%)',
-            'radial-gradient(circle at 68% 26%, rgba(253,224,152,0.52), transparent 54%)',
-            'radial-gradient(circle at 26% 74%, rgba(182,167,255,0.38), rgba(253,215,229,0.28) 38%, transparent 66%)',
+            'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.44), rgba(214,51,108,0.18) 40%, rgba(254,235,200,0.44) 60%, transparent 78%)',
+            'radial-gradient(circle at 68% 26%, rgba(253,224,152,0.54), transparent 54%)',
+            'radial-gradient(circle at 26% 74%, rgba(182,167,255,0.40), rgba(253,215,229,0.30) 38%, transparent 66%)',
           ].join(', '),
         }}
       />
+
+      {/* Layer 1B: Hover-reactive cursor-tracking radiant bloom */}
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{
+            opacity: hoverSpring,
+            scale: hoverScaleGlow,
+            x: glowX,
+            y: glowY,
+          }}
+          className="pointer-events-none absolute w-[390px] sm:w-[460px] lg:w-[520px] aspect-square will-change-transform"
+        >
+          <div
+            className="h-full w-full rounded-full"
+            style={{
+              backgroundImage: [
+                'radial-gradient(circle at 50% 48%, rgba(214,51,108,0.28) 0%, rgba(100,85,232,0.22) 34%, rgba(253,224,152,0.34) 56%, transparent 74%)',
+                'radial-gradient(circle at 38% 36%, rgba(255,245,220,0.55), transparent 46%)',
+              ].join(', '),
+            }}
+          />
+        </motion.div>
+      )}
 
       {/* Layer 2: Soft counter-rotating dual orbital rings */}
       <motion.svg
@@ -90,7 +138,7 @@ export function HeroPortrait() {
         animate={
           prefersReducedMotion
             ? {opacity: 0.78}
-            : {opacity: 0.82, scale: 1, rotate: 360}
+            : {opacity: 0.84, scale: 1, rotate: 360}
         }
         transition={
           prefersReducedMotion
@@ -116,23 +164,23 @@ export function HeroPortrait() {
           cy="240"
           r="198"
           stroke="url(#portraitOrbitInner)"
-          strokeWidth="0.9"
+          strokeWidth="0.95"
           strokeDasharray="2 12"
         />
-        <circle cx="464" cy="240" r="4.5" fill="#6455E8" fillOpacity="0.72" />
-        <circle cx="16" cy="240" r="3.5" fill="#D6336C" fillOpacity="0.72" />
-        <circle cx="240" cy="16" r="3.2" fill="#D97706" fillOpacity="0.68" />
-        <circle cx="240" cy="464" r="3" fill="#059669" fillOpacity="0.62" />
+        <circle cx="464" cy="240" r="4.5" fill="#6455E8" fillOpacity="0.75" />
+        <circle cx="16" cy="240" r="3.5" fill="#D6336C" fillOpacity="0.75" />
+        <circle cx="240" cy="16" r="3.2" fill="#D97706" fillOpacity="0.7" />
+        <circle cx="240" cy="464" r="3" fill="#059669" fillOpacity="0.65" />
         <defs>
           <linearGradient id="portraitOrbitOuter" x1="0" y1="0" x2="480" y2="480" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#6455E8" stopOpacity="0.42" />
-            <stop offset="0.5" stopColor="#D6336C" stopOpacity="0.44" />
-            <stop offset="1" stopColor="#F59E0B" stopOpacity="0.38" />
+            <stop stopColor="#6455E8" stopOpacity="0.44" />
+            <stop offset="0.5" stopColor="#D6336C" stopOpacity="0.46" />
+            <stop offset="1" stopColor="#F59E0B" stopOpacity="0.40" />
           </linearGradient>
           <linearGradient id="portraitOrbitInner" x1="480" y1="0" x2="0" y2="480" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#D6336C" stopOpacity="0.28" />
-            <stop offset="0.5" stopColor="#059669" stopOpacity="0.25" />
-            <stop offset="1" stopColor="#6455E8" stopOpacity="0.3" />
+            <stop stopColor="#D6336C" stopOpacity="0.30" />
+            <stop offset="0.5" stopColor="#059669" stopOpacity="0.28" />
+            <stop offset="1" stopColor="#6455E8" stopOpacity="0.32" />
           </linearGradient>
         </defs>
       </motion.svg>
@@ -176,6 +224,43 @@ export function HeroPortrait() {
             }
             className="relative group"
           >
+            {/* Pulsating outer frame shadow halo for atmospheric perimeter depth */}
+            <motion.div
+              aria-hidden="true"
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {opacity: [0.5, 0.85, 0.5], scale: [0.985, 1.025, 0.985]}
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : {duration: 5.2, repeat: Infinity, ease: 'easeInOut'}
+              }
+              className="pointer-events-none absolute -inset-5 sm:-inset-6 rounded-[40px] will-change-transform"
+              style={{
+                backgroundImage:
+                  'radial-gradient(ellipse at 50% 50%, rgba(214,51,108,0.16) 28%, rgba(100,85,232,0.18) 54%, rgba(23,22,38,0.08) 76%, transparent 92%)',
+              }}
+            />
+
+            {/* Hover-intensified luminous ring behind the gallery bezel */}
+            {!prefersReducedMotion && (
+              <motion.div
+                aria-hidden="true"
+                style={{opacity: hoverSpring}}
+                className="pointer-events-none absolute -inset-2 rounded-[32px] will-change-transform"
+              >
+                <div
+                  className="h-full w-full rounded-[32px]"
+                  style={{
+                    boxShadow:
+                      '0 0 42px 4px rgba(214,51,108,0.24), 0 0 68px 8px rgba(100,85,232,0.22), 0 0 28px 2px rgba(245,158,11,0.18)',
+                  }}
+                />
+              </motion.div>
+            )}
+
             {/* Staggered fan-out backing plates with ambient shadows */}
             <motion.div
               aria-hidden="true"
@@ -222,29 +307,86 @@ export function HeroPortrait() {
                     className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035] will-change-transform"
                   />
 
-                  {/* Vignette Layer 1: Primary elliptical photographic corner darkening */}
-                  <div
+                  {/* Pulsating Vignette Layer 1: Breathing elliptical photographic corner falloff */}
+                  <motion.div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : {opacity: [0.76, 1, 0.76], scale: [1.03, 0.99, 1.03]}
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : {duration: 4.8, repeat: Infinity, ease: 'easeInOut'}
+                    }
+                    className="pointer-events-none absolute inset-0 will-change-transform"
                     style={{
                       backgroundImage:
-                        'radial-gradient(ellipse 76% 74% at 52% 38%, transparent 36%, rgba(23,22,38,0.16) 64%, rgba(23,22,38,0.40) 84%, rgba(23,22,38,0.68) 100%)',
+                        'radial-gradient(ellipse 76% 74% at 52% 38%, transparent 34%, rgba(23,22,38,0.20) 62%, rgba(23,22,38,0.46) 84%, rgba(23,22,38,0.74) 100%)',
                     }}
                   />
 
-                  {/* Vignette Layer 2: Warm golden rim glow + recessed inner vignette frame */}
-                  <div
+                  {/* Pulsating Vignette Layer 2: Counter-phase warm rose/gold rim & deep edge vignette */}
+                  <motion.div
                     aria-hidden="true"
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : {opacity: [0.68, 1, 0.68]}
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : {duration: 6.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut'}
+                    }
                     className="pointer-events-none absolute inset-0"
                     style={{
                       backgroundImage:
-                        'radial-gradient(circle at 18% 18%, rgba(253,230,138,0.18), transparent 46%), radial-gradient(circle at 84% 78%, rgba(214,51,108,0.14), transparent 52%)',
+                        'radial-gradient(circle at 18% 18%, rgba(253,230,138,0.22), transparent 46%), radial-gradient(circle at 84% 78%, rgba(214,51,108,0.18), transparent 52%)',
                       boxShadow:
-                        'inset 0 0 38px rgba(23,22,38,0.34), inset 0 1px 0 rgba(255,255,255,0.22)',
+                        'inset 0 0 42px rgba(23,22,38,0.38), inset 0 1px 0 rgba(255,255,255,0.26)',
                     }}
                   />
 
-                  {/* Vignette Layer 3: Measured bottom contrast scrim for caption legibility */}
+                  {/* Vignette Layer 3: Hover-reactive aperture vignette tightening */}
+                  {!prefersReducedMotion && (
+                    <motion.div
+                      aria-hidden="true"
+                      style={{opacity: hoverVignetteBoost}}
+                      className="pointer-events-none absolute inset-0"
+                    >
+                      <div
+                        className="h-full w-full"
+                        style={{
+                          backgroundImage:
+                            'radial-gradient(ellipse 68% 66% at 52% 36%, transparent 38%, rgba(23,22,38,0.32) 76%, rgba(23,22,38,0.68) 100%)',
+                        }}
+                      />
+                    </motion.div>
+                  )}
+
+                  {/* Interactive Hover Specular Light Sweep across the portrait glass */}
+                  {!prefersReducedMotion && (
+                    <motion.div
+                      aria-hidden="true"
+                      style={{
+                        opacity: hoverSheenOpacity,
+                        x: sheenTranslateX,
+                      }}
+                      className="pointer-events-none absolute -inset-8 will-change-transform"
+                    >
+                      <div
+                        className="h-full w-full"
+                        style={{
+                          backgroundImage:
+                            'linear-gradient(125deg, transparent 32%, rgba(255,248,235,0.24) 49%, rgba(182,167,255,0.14) 55%, transparent 70%)',
+                        }}
+                      />
+                    </motion.div>
+                  )}
+
+                  {/* Vignette Layer 4: Measured bottom contrast scrim for caption legibility */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171626]/90 via-[#171626]/28 to-transparent"
