@@ -9,7 +9,6 @@ const NAV_LINKS = [
   {id: 'skills', label: 'Skills'},
   {id: 'projects', label: 'Projects'},
   {id: 'experience', label: 'Experience'},
-  {id: 'github', label: 'GitHub'},
 ];
 
 const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'contact'];

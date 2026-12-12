@@ -6,7 +6,6 @@ import {AboutSection} from './components/about/AboutSection';
 import {SkillsSection} from './components/skills/SkillsSection';
 import {ProjectsSection} from './components/projects/ProjectsSection';
 import {ExperienceSection} from './components/experience/ExperienceSection';
-import {GitHubSection} from './components/github/GitHubSection';
 import {ContactSection} from './components/contact/ContactSection';
 import {ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
@@ -16,8 +15,7 @@ import {PERSONAL_INFO} from './data/portfolioData';
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
-  const {data: githubData, loading: githubLoading, refreshing, error: githubError, refresh} =
-    useGitHubData();
+  const {data: githubData} = useGitHubData();
 
   return (
     <ErrorBoundary>
@@ -40,13 +38,6 @@ export default function App() {
             <SkillsSection />
             <ProjectsSection repos={githubData?.repos || []} />
             <ExperienceSection />
-            <GitHubSection
-              data={githubData}
-              loading={githubLoading}
-              refreshing={refreshing}
-              error={githubError}
-              onRefresh={refresh}
-            />
             <ContactSection />
           </main>
 
