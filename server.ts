@@ -3,11 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import dotenv from 'dotenv';
-import {createServer as createViteServer} from 'vite';
 
 dotenv.config();
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const GITHUB_USERNAME =
   (process.env.GITHUB_USERNAME || 'Pratik-dotcom-11').replace(/[^a-zA-Z0-9-]/g, '') ||
   'Pratik-dotcom-11';
@@ -482,8 +481,24 @@ function sanitizeText(value: unknown, maxLen: number): string {
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
   app.use(express.json({limit: '64kb'}));
+  app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ok: false, error: 'Invalid JSON request payload.'});
+      return;
+    }
+    next(err);
+  });
 
   app.get('/api/github', async (req, res) => {
     const force = req.query.refresh === '1';
@@ -552,6 +567,13 @@ async function startServer() {
     }
 
     recent.push(now);
+    if (contactRateLimiter.size > 500) {
+      for (const [ip, timestamps] of contactRateLimiter.entries()) {
+        const active = timestamps.filter((ts) => now - ts < 15 * 60 * 1000);
+        if (active.length === 0) contactRateLimiter.delete(ip);
+        else contactRateLimiter.set(ip, active);
+      }
+    }
     contactRateLimiter.set(clientIp, recent);
 
     const resendKey = process.env.RESEND_API_KEY?.trim();
@@ -621,7 +643,12 @@ async function startServer() {
     });
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ok: false, error: 'API endpoint not found.'});
+  });
+
   if (process.env.NODE_ENV !== 'production') {
+    const {createServer: createViteServer} = await import('vite');
     const vite = await createViteServer({
       server: {middlewareMode: true},
       appType: 'spa',
@@ -629,8 +656,18 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: '1h',
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

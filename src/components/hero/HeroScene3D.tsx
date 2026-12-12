@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import * as THREE from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import type * as ThreeTypes from 'three';
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -17,7 +16,10 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-function createBrushedMetalBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
+function createBrushedMetalBumpTexture(
+  THREE: typeof ThreeTypes,
+  maxAnisotropy: number
+): ThreeTypes.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
@@ -78,406 +80,421 @@ export function HeroScene3D() {
     const container = mountRef.current;
     if (!container) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isSoftwareGl = detectSoftwareWebGL();
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglReady(false);
-      return;
-    }
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
-
-    const width = container.clientWidth || 520;
-    const height = container.clientHeight || 520;
-    renderer.setSize(width, height);
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envTarget.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
-
-    const aspect = width / height;
-    const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
-    camera.position.set(0, 0.12, aspect < 1 ? 9.4 : 8.8);
-
-    const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.05);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.35);
-    keyLight.position.set(5, 6, 5);
-    scene.add(keyLight);
-
-    const purpleLight = new THREE.PointLight(0x7857ff, 5.2, 20);
-    purpleLight.position.set(-3.6, 2.4, 3.4);
-    scene.add(purpleLight);
-
-    const cyanLight = new THREE.PointLight(0x00d9ff, 4.2, 18);
-    cyanLight.position.set(3.8, -2.2, 3.0);
-    scene.add(cyanLight);
-
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
-
-    // 1. Machined dark-titanium central sphere with procedural brushed metal bump map
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const bumpTex = createBrushedMetalBumpTexture(maxAniso);
-
-    const sphereCoreGeo = new THREE.SphereGeometry(1.18, 32, 32);
-    const sphereCoreMat = new THREE.MeshStandardMaterial({
-      color: 0x1a1636,
-      metalness: 0.94,
-      roughness: 0.22,
-      bumpMap: bumpTex,
-      bumpScale: 0.015,
-    });
-    const sphereCoreMesh = new THREE.Mesh(sphereCoreGeo, sphereCoreMat);
-    rootGroup.add(sphereCoreMesh);
-
-    // 2. Sculptural twisted torus-knot ribbon orbiting core
-    const knotGeo = new THREE.TorusKnotGeometry(1.42, 0.035, 84, 10, 2, 3);
-    const knotMat = new THREE.MeshStandardMaterial({
-      color: 0x7857ff,
-      emissive: 0x3b1f9e,
-      emissiveIntensity: 0.45,
-      metalness: 0.88,
-      roughness: 0.18,
-    });
-    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
-    rootGroup.add(knotMesh);
-
-    // 3. Outer precision geodesic lattice
-    const latticeGeo = new THREE.IcosahedronGeometry(1.88, 1);
-    const latticeMat = new THREE.MeshBasicMaterial({
-      color: 0xa78bfa,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.16,
-    });
-    const latticeMesh = new THREE.Mesh(latticeGeo, latticeMat);
-    rootGroup.add(latticeMesh);
-
-    // 4. Precision gimbal rings (Silver, Neon Cyan, Electric Purple)
-    const ring1Geo = new THREE.TorusGeometry(2.22, 0.02, 10, 64);
-    const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      metalness: 0.96,
-      roughness: 0.14,
-    });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.set(Math.PI / 3, 0.35, 0);
-    rootGroup.add(ring1);
-
-    const ring2Geo = new THREE.TorusGeometry(2.62, 0.018, 10, 64);
-    const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0x00d9ff,
-      emissive: 0x004e64,
-      emissiveIntensity: 0.45,
-      metalness: 0.88,
-      roughness: 0.18,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.set(-Math.PI / 4, -0.45, 0.4);
-    rootGroup.add(ring2);
-
-    const ring3Geo = new THREE.TorusGeometry(2.98, 0.014, 8, 56);
-    const ring3Mat = new THREE.MeshStandardMaterial({
-      color: 0x7857ff,
-      metalness: 0.86,
-      roughness: 0.2,
-    });
-    const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
-    ring3.rotation.set(0.28, Math.PI / 3, -0.22);
-    rootGroup.add(ring3);
-
-    // 5. Orbiting metallic satellite spheres
-    const sphereConfigs = [
-      {radius: 0.2, orbit: 2.22, speed: 0.58, offset: 0.4, color: 0xf5f3ff, metal: 0.98, rough: 0.08, tilt: 0.45},
-      {radius: 0.15, orbit: 2.62, speed: -0.45, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.15, tilt: -0.6},
-      {radius: 0.14, orbit: 2.62, speed: -0.45, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.15, tilt: -0.6},
-      {radius: 0.17, orbit: 2.98, speed: 0.34, offset: 1.2, color: 0xa78bfa, metal: 0.92, rough: 0.16, tilt: 0.72},
-    ];
-
-    const orbitalGeo = new THREE.SphereGeometry(1, 16, 16);
-    const orbitalMeshes: Array<{
-      mesh: THREE.Mesh;
-      mat: THREE.MeshStandardMaterial;
-      orbit: number;
-      speed: number;
-      offset: number;
-      tilt: number;
-    }> = [];
-
-    for (const cfg of sphereConfigs) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: cfg.color,
-        metalness: cfg.metal,
-        roughness: cfg.rough,
-      });
-      const mesh = new THREE.Mesh(orbitalGeo, mat);
-      mesh.scale.setScalar(cfg.radius);
-      rootGroup.add(mesh);
-      orbitalMeshes.push({
-        mesh,
-        mat,
-        orbit: cfg.orbit,
-        speed: cfg.speed,
-        offset: cfg.offset,
-        tilt: cfg.tilt,
-      });
-    }
-
-    // 6. Lightweight starfield (48 points)
-    const particleCount = 48;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const palette = [
-      new THREE.Color(0x7857ff),
-      new THREE.Color(0x00d9ff),
-      new THREE.Color(0xa78bfa),
-      new THREE.Color(0xf5f3ff),
-    ];
-
-    for (let i = 0; i < particleCount; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const r = 3.1 + Math.random() * 2.1;
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-
-      const c = palette[i % palette.length];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    const particlesGeo = new THREE.BufferGeometry();
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const particlesMat = new THREE.PointsMaterial({
-      size: 0.048,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.72,
-      sizeAttenuation: true,
-    });
-    const particleCloud = new THREE.Points(particlesGeo, particlesMat);
-    scene.add(particleCloud);
-
-    if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
-    }
-
-    let pointerX = 0;
-    let pointerY = 0;
-    let impulseVel = 0;
-    let isInViewport = true;
-    let isTabVisible = !document.hidden;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      pointerX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-    };
-
-    const handlePointerLeave = () => {
-      pointerX = 0;
-      pointerY = 0;
-    };
-
-    const handleClick = () => {
-      impulseVel = Math.min(impulseVel + 1.8, 3.0);
-    };
-
-    container.addEventListener('pointermove', handlePointerMove, {passive: true});
-    container.addEventListener('pointerleave', handlePointerLeave, {passive: true});
-    container.addEventListener('click', handleClick);
-
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w === 0 || h === 0) return;
-      const nextAspect = w / h;
-      camera.aspect = nextAspect;
-      camera.position.z = nextAspect < 1 ? 9.4 : 8.8;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
-
-    let frameId = 0;
     let disposed = false;
-    let lastDrawTime = 0;
-    const clock = new THREE.Clock();
+    let teardown: (() => void) | undefined;
 
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
+    (async () => {
+      const [THREE, {RoomEnvironment}] = await Promise.all([
+        import('three'),
+        import('three/addons/environments/RoomEnvironment.js'),
+      ]);
+
+      if (disposed || !mountRef.current) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isSoftwareGl = detectSoftwareWebGL();
+
+      let renderer: ThreeTypes.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        setWebglReady(false);
         return;
       }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (disposed) {
-          if (sync) gl.deleteSync(sync);
+
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+
+      const width = container.clientWidth || 520;
+      const height = container.clientHeight || 520;
+      renderer.setSize(width, height);
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+      scene.environment = envTarget.texture;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+
+      const aspect = width / height;
+      const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
+      camera.position.set(0, 0.12, aspect < 1 ? 9.4 : 8.8);
+
+      const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.05);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.35);
+      keyLight.position.set(5, 6, 5);
+      scene.add(keyLight);
+
+      const purpleLight = new THREE.PointLight(0x7857ff, 5.2, 20);
+      purpleLight.position.set(-3.6, 2.4, 3.4);
+      scene.add(purpleLight);
+
+      const cyanLight = new THREE.PointLight(0x00d9ff, 4.2, 18);
+      cyanLight.position.set(3.8, -2.2, 3.0);
+      scene.add(cyanLight);
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // 1. Machined dark-titanium central sphere with procedural brushed metal bump map
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      const bumpTex = createBrushedMetalBumpTexture(THREE, maxAniso);
+
+      const sphereCoreGeo = new THREE.SphereGeometry(1.18, 32, 32);
+      const sphereCoreMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1636,
+        metalness: 0.94,
+        roughness: 0.22,
+        bumpMap: bumpTex,
+        bumpScale: 0.015,
+      });
+      const sphereCoreMesh = new THREE.Mesh(sphereCoreGeo, sphereCoreMat);
+      rootGroup.add(sphereCoreMesh);
+
+      // 2. Sculptural twisted torus-knot ribbon orbiting core
+      const knotGeo = new THREE.TorusKnotGeometry(1.42, 0.035, 84, 10, 2, 3);
+      const knotMat = new THREE.MeshStandardMaterial({
+        color: 0x7857ff,
+        emissive: 0x3b1f9e,
+        emissiveIntensity: 0.45,
+        metalness: 0.88,
+        roughness: 0.18,
+      });
+      const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+      rootGroup.add(knotMesh);
+
+      // 3. Outer precision geodesic lattice
+      const latticeGeo = new THREE.IcosahedronGeometry(1.88, 1);
+      const latticeMat = new THREE.MeshBasicMaterial({
+        color: 0xa78bfa,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16,
+      });
+      const latticeMesh = new THREE.Mesh(latticeGeo, latticeMat);
+      rootGroup.add(latticeMesh);
+
+      // 4. Precision gimbal rings (Silver, Neon Cyan, Electric Purple)
+      const ring1Geo = new THREE.TorusGeometry(2.22, 0.02, 10, 64);
+      const ring1Mat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.96,
+        roughness: 0.14,
+      });
+      const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+      ring1.rotation.set(Math.PI / 3, 0.35, 0);
+      rootGroup.add(ring1);
+
+      const ring2Geo = new THREE.TorusGeometry(2.62, 0.018, 10, 64);
+      const ring2Mat = new THREE.MeshStandardMaterial({
+        color: 0x00d9ff,
+        emissive: 0x004e64,
+        emissiveIntensity: 0.45,
+        metalness: 0.88,
+        roughness: 0.18,
+      });
+      const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      ring2.rotation.set(-Math.PI / 4, -0.45, 0.4);
+      rootGroup.add(ring2);
+
+      const ring3Geo = new THREE.TorusGeometry(2.98, 0.014, 8, 56);
+      const ring3Mat = new THREE.MeshStandardMaterial({
+        color: 0x7857ff,
+        metalness: 0.86,
+        roughness: 0.2,
+      });
+      const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
+      ring3.rotation.set(0.28, Math.PI / 3, -0.22);
+      rootGroup.add(ring3);
+
+      // 5. Orbiting metallic satellite spheres
+      const sphereConfigs = [
+        {radius: 0.2, orbit: 2.22, speed: 0.58, offset: 0.4, color: 0xf5f3ff, metal: 0.98, rough: 0.08, tilt: 0.45},
+        {radius: 0.15, orbit: 2.62, speed: -0.45, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.15, tilt: -0.6},
+        {radius: 0.14, orbit: 2.62, speed: -0.45, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.15, tilt: -0.6},
+        {radius: 0.17, orbit: 2.98, speed: 0.34, offset: 1.2, color: 0xa78bfa, metal: 0.92, rough: 0.16, tilt: 0.72},
+      ];
+
+      const orbitalGeo = new THREE.SphereGeometry(1, 16, 16);
+      const orbitalMeshes: Array<{
+        mesh: ThreeTypes.Mesh;
+        mat: ThreeTypes.MeshStandardMaterial;
+        orbit: number;
+        speed: number;
+        offset: number;
+        tilt: number;
+      }> = [];
+
+      for (const cfg of sphereConfigs) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: cfg.color,
+          metalness: cfg.metal,
+          roughness: cfg.rough,
+        });
+        const mesh = new THREE.Mesh(orbitalGeo, mat);
+        mesh.scale.setScalar(cfg.radius);
+        rootGroup.add(mesh);
+        orbitalMeshes.push({
+          mesh,
+          mat,
+          orbit: cfg.orbit,
+          speed: cfg.speed,
+          offset: cfg.offset,
+          tilt: cfg.tilt,
+        });
+      }
+
+      // 6. Lightweight starfield (48 points)
+      const particleCount = 48;
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+      const palette = [
+        new THREE.Color(0x7857ff),
+        new THREE.Color(0x00d9ff),
+        new THREE.Color(0xa78bfa),
+        new THREE.Color(0xf5f3ff),
+      ];
+
+      for (let i = 0; i < particleCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const r = 3.1 + Math.random() * 2.1;
+        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
+
+        const c = palette[i % palette.length];
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      const particlesMat = new THREE.PointsMaterial({
+        size: 0.048,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        sizeAttenuation: true,
+      });
+      const particleCloud = new THREE.Points(particlesGeo, particlesMat);
+      scene.add(particleCloud);
+
+      if (!isSoftwareGl) {
+        renderer.compile(scene, camera);
+      }
+
+      let pointerX = 0;
+      let pointerY = 0;
+      let impulseVel = 0;
+      let isInViewport = true;
+      let isTabVisible = !document.hidden;
+
+      const handlePointerMove = (e: PointerEvent) => {
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        pointerX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      };
+
+      const handlePointerLeave = () => {
+        pointerX = 0;
+        pointerY = 0;
+      };
+
+      const handleClick = () => {
+        impulseVel = Math.min(impulseVel + 1.8, 3.0);
+      };
+
+      container.addEventListener('pointermove', handlePointerMove, {passive: true});
+      container.addEventListener('pointerleave', handlePointerLeave, {passive: true});
+      container.addEventListener('click', handleClick);
+
+      const handleResize = () => {
+        if (!container) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w === 0 || h === 0) return;
+        const nextAspect = w / h;
+        camera.aspect = nextAspect;
+        camera.position.z = nextAspect < 1 ? 9.4 : 8.8;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', handleResize);
+
+      let frameId = 0;
+      let lastDrawTime = 0;
+      const clock = new THREE.Clock();
+
+      function afterDraw(cb: () => void) {
+        const gl = renderer.getContext() as WebGL2RenderingContext;
+        if (!gl || typeof gl.fenceSync !== 'function') {
+          frameId = window.setTimeout(cb, 80);
           return;
         }
-        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (disposed) {
+            if (sync) gl.deleteSync(sync);
+            return;
+          }
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      }
+
+      function updateScene(elapsed: number, delta: number) {
+        impulseVel = THREE.MathUtils.damp(impulseVel, 0, 2.4, delta);
+
+        const targetRotX = pointerY * 0.35;
+        const targetRotY = pointerX * 0.45 + elapsed * 0.16 + impulseVel * 0.35;
+
+        rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4.5, delta);
+        rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4.5, delta);
+        rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.1;
+
+        sphereCoreMesh.rotation.y += delta * (0.24 + impulseVel * 0.35);
+        knotMesh.rotation.x += delta * 0.18;
+        knotMesh.rotation.y -= delta * 0.22;
+        latticeMesh.rotation.y -= delta * 0.14;
+
+        ring1.rotation.z += delta * 0.22;
+        ring2.rotation.x -= delta * 0.18;
+        ring3.rotation.y += delta * 0.15;
+
+        for (const orb of orbitalMeshes) {
+          const angle = elapsed * orb.speed + orb.offset;
+          const x = Math.cos(angle) * orb.orbit;
+          const z = Math.sin(angle) * orb.orbit;
+          const y = Math.sin(angle * 1.4) * orb.tilt;
+          orb.mesh.position.set(x, y, z);
+        }
+
+        particleCloud.rotation.y = elapsed * 0.04;
+      }
+
+      const tick = (now = 0) => {
+        if (disposed || !isInViewport || !isTabVisible) return;
+
+        if (!isSoftwareGl && now - lastDrawTime < 30) {
+          frameId = requestAnimationFrame(tick);
+          return;
+        }
+        lastDrawTime = now;
+
+        const delta = Math.min(clock.getDelta(), 0.08);
+        const elapsed = clock.getElapsedTime();
+        updateScene(elapsed, delta);
+        renderer.render(scene, camera);
+
+        if (isSoftwareGl) {
+          afterDraw(() => tick(performance.now()));
         } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
+          frameId = requestAnimationFrame(tick);
         }
       };
-      frameId = window.setTimeout(poll, 5);
-    }
 
-    function updateScene(elapsed: number, delta: number) {
-      impulseVel = THREE.MathUtils.damp(impulseVel, 0, 2.4, delta);
+      const resumeIfActive = () => {
+        if (!prefersReducedMotion && isInViewport && isTabVisible && !disposed) {
+          cancelAnimationFrame(frameId);
+          clearTimeout(frameId);
+          clock.getDelta();
+          tick(performance.now());
+        }
+      };
 
-      const targetRotX = pointerY * 0.35;
-      const targetRotY = pointerX * 0.45 + elapsed * 0.16 + impulseVel * 0.35;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          isInViewport = visible;
+          if (visible) {
+            resumeIfActive();
+          } else {
+            cancelAnimationFrame(frameId);
+            clearTimeout(frameId);
+          }
+        },
+        {threshold: 0.05}
+      );
+      observer.observe(container);
 
-      rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4.5, delta);
-      rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4.5, delta);
-      rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.1;
-
-      sphereCoreMesh.rotation.y += delta * (0.24 + impulseVel * 0.35);
-      knotMesh.rotation.x += delta * 0.18;
-      knotMesh.rotation.y -= delta * 0.22;
-      latticeMesh.rotation.y -= delta * 0.14;
-
-      ring1.rotation.z += delta * 0.22;
-      ring2.rotation.x -= delta * 0.18;
-      ring3.rotation.y += delta * 0.15;
-
-      for (const orb of orbitalMeshes) {
-        const angle = elapsed * orb.speed + orb.offset;
-        const x = Math.cos(angle) * orb.orbit;
-        const z = Math.sin(angle) * orb.orbit;
-        const y = Math.sin(angle * 1.4) * orb.tilt;
-        orb.mesh.position.set(x, y, z);
-      }
-
-      particleCloud.rotation.y = elapsed * 0.04;
-    }
-
-    const tick = (now = 0) => {
-      if (disposed || !isInViewport || !isTabVisible) return;
-
-      if (!isSoftwareGl && now - lastDrawTime < 30) {
-        frameId = requestAnimationFrame(tick);
-        return;
-      }
-      lastDrawTime = now;
-
-      const delta = Math.min(clock.getDelta(), 0.08);
-      const elapsed = clock.getElapsedTime();
-      updateScene(elapsed, delta);
-      renderer.render(scene, camera);
-
-      if (isSoftwareGl) {
-        afterDraw(() => tick(performance.now()));
-      } else {
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    const resumeIfActive = () => {
-      if (!prefersReducedMotion && isInViewport && isTabVisible && !disposed) {
-        cancelAnimationFrame(frameId);
-        clearTimeout(frameId);
-        clock.getDelta();
-        tick(performance.now());
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? true;
-        isInViewport = visible;
-        if (visible) {
+      const handleVisibility = () => {
+        isTabVisible = !document.hidden;
+        if (isTabVisible) {
           resumeIfActive();
         } else {
           cancelAnimationFrame(frameId);
           clearTimeout(frameId);
         }
-      },
-      {threshold: 0.05}
-    );
-    observer.observe(container);
+      };
+      document.addEventListener('visibilitychange', handleVisibility);
 
-    const handleVisibility = () => {
-      isTabVisible = !document.hidden;
-      if (isTabVisible) {
-        resumeIfActive();
+      if (prefersReducedMotion) {
+        updateScene(0.8, 0.016);
+        renderer.render(scene, camera);
       } else {
+        tick(performance.now());
+      }
+
+      teardown = () => {
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', handleVisibility);
         cancelAnimationFrame(frameId);
         clearTimeout(frameId);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
+        window.removeEventListener('resize', handleResize);
+        container.removeEventListener('pointermove', handlePointerMove);
+        container.removeEventListener('pointerleave', handlePointerLeave);
+        container.removeEventListener('click', handleClick);
 
-    if (prefersReducedMotion) {
-      updateScene(0.8, 0.016);
-      renderer.render(scene, camera);
-    } else {
-      tick(performance.now());
-    }
+        bumpTex.dispose();
+        sphereCoreGeo.dispose();
+        sphereCoreMat.dispose();
+        knotGeo.dispose();
+        knotMat.dispose();
+        latticeGeo.dispose();
+        latticeMat.dispose();
+        ring1Geo.dispose();
+        ring1Mat.dispose();
+        ring2Geo.dispose();
+        ring2Mat.dispose();
+        ring3Geo.dispose();
+        ring3Mat.dispose();
+        orbitalGeo.dispose();
+        orbitalMeshes.forEach((o) => o.mat.dispose());
+        particlesGeo.dispose();
+        particlesMat.dispose();
+        envTarget.dispose();
+        renderer.dispose();
+        if (renderer.domElement.parentNode === container) {
+          container.removeChild(renderer.domElement);
+        }
+      };
+    })();
 
     return () => {
       disposed = true;
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibility);
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
-      window.removeEventListener('resize', handleResize);
-      container.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
-      container.removeEventListener('click', handleClick);
-
-      bumpTex.dispose();
-      sphereCoreGeo.dispose();
-      sphereCoreMat.dispose();
-      knotGeo.dispose();
-      knotMat.dispose();
-      latticeGeo.dispose();
-      latticeMat.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
-      ring3Geo.dispose();
-      ring3Mat.dispose();
-      orbitalGeo.dispose();
-      orbitalMeshes.forEach((o) => o.mat.dispose());
-      particlesGeo.dispose();
-      particlesMat.dispose();
-      envTarget.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      teardown?.();
     };
   }, [isMobileViewport]);
 

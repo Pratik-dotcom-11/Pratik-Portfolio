@@ -38,6 +38,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
   const activeIndexRef = useRef<number>(0);
 
+  const closeModalButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeIndex, setActiveIndex] = useState(0);
@@ -50,6 +53,22 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (selectedProject) {
+      lastFocusedRef.current = document.activeElement as HTMLElement | null;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const raf = requestAnimationFrame(() => {
+        closeModalButtonRef.current?.focus();
+      });
+      return () => {
+        cancelAnimationFrame(raf);
+        document.body.style.overflow = prevOverflow;
+        lastFocusedRef.current?.focus();
+      };
+    }
+  }, [selectedProject]);
 
   const projects = useMemo<EnrichedProject[]>(() => {
     return FEATURED_PROJECTS.map((project) => {
@@ -417,10 +436,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] shadow-2xl my-auto"
             >
               <button
+                ref={closeModalButtonRef}
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
               >
                 <X className="h-5 w-5" />
               </button>

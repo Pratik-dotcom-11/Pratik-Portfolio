@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {Download, ExternalLink, FileText, Mail, X} from 'lucide-react';
 import {PERSONAL_INFO} from '../../data/portfolioData';
@@ -15,11 +15,19 @@ interface ResumeStatus {
 }
 
 export function ResumeModal({open, onClose}: ResumeModalProps) {
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
   const [checking, setChecking] = useState(false);
   const [status, setStatus] = useState<ResumeStatus | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const raf = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
     let cancelled = false;
     setChecking(true);
 
@@ -48,6 +56,9 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(raf);
+      document.body.style.overflow = prevOverflow;
+      lastFocusedRef.current?.focus();
     };
   }, [open]);
 
@@ -87,10 +98,11 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
             className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] p-5 sm:p-8 shadow-2xl"
           >
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close resume dialog"
-              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-[#A6A2C4] hover:text-[#F5F3FF] hover:border-[#00D9FF]/45 transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-[#A6A2C4] hover:text-[#F5F3FF] hover:border-[#00D9FF]/45 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
             >
               <X className="h-4 w-4" />
             </button>

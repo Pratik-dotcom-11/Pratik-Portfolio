@@ -268,7 +268,7 @@ export function ContactSection() {
                     value={form.name}
                     onChange={(e) => setForm((f) => ({...f, name: e.target.value}))}
                     placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#78739A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export function ContactSection() {
                     value={form.email}
                     onChange={(e) => setForm((f) => ({...f, email: e.target.value}))}
                     placeholder="alex@example.com"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#78739A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                   />
                 </div>
               </div>
@@ -305,7 +305,7 @@ export function ContactSection() {
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({...f, subject: e.target.value}))}
                   placeholder="Project collaboration or quick hello"
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#78739A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                 />
               </div>
 
@@ -323,7 +323,7 @@ export function ContactSection() {
                   value={form.message}
                   onChange={(e) => setForm((f) => ({...f, message: e.target.value}))}
                   placeholder="Share what you're building or how we can collaborate..."
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors resize-y"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#78739A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors resize-y"
                 />
               </div>
 

@@ -51,7 +51,7 @@ export function ExperienceSection() {
                   <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-7 hover:border-[#7857FF]/55 hover:shadow-[0_12px_36px_rgba(120,87,255,0.12)] transition-all">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                       <span className="text-[#A78BFA]">
-                        <span className="text-[#6E698F] mr-2 tabular-nums">
+                        <span className="text-[#8E89B0] mr-2 tabular-nums">
                           {String(index + 1).padStart(2, '0')} /
                         </span>
                         {item.period}
