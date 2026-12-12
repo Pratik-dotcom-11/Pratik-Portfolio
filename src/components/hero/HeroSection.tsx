@@ -86,7 +86,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
             </div>
 
             {/* Hero Statement Headline */}
-            <h1 className="mt-2 sm:mt-3 font-display text-[#171626] leading-[1.12] sm:leading-[1.08] text-[clamp(2.05rem,4.7vw,4.05rem)] max-w-2xl">
+            <h1 className="mt-2 sm:mt-3 font-display text-[#171626] leading-[1.12] sm:leading-[1.08] text-[clamp(2.2rem,4.9vw,4.25rem)] max-w-2xl">
               <MaskReveal delay={0.14}>
                 <span>Building </span>
               </MaskReveal>
@@ -105,7 +105,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
               initial={{opacity: 0, y: 10}}
               animate={{opacity: 1, y: 0}}
               transition={{duration: 0.44, delay: 0.28, ease: [0.16, 1, 0.3, 1]}}
-              className="mt-5 sm:mt-6 flex items-center gap-3 text-base sm:text-lg font-medium text-[#171626]"
+              className="mt-5 sm:mt-6 flex items-center gap-3 text-xl sm:text-2xl text-[#171626]"
             >
               <span
                 aria-hidden="true"
@@ -113,7 +113,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
               />
               <RotatingSubtitle
                 phrases={ROTATING_TITLES}
-                className="font-display font-semibold text-[#D6336C]"
+                className="font-cursive text-[#D6336C]"
               />
             </motion.div>
 

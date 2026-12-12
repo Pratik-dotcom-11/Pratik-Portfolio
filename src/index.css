@@ -18,15 +18,16 @@
     --color-surface-mint: #ECFDF5;
     --color-surface-amber: #FFF7ED;
 
-    --font-display: 'Caprasimo', Georgia, serif;
+    --font-display: 'Fraunces', Georgia, serif;
     --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-    --font-serif: 'Caprasimo', Georgia, serif;
+    --font-cursive: 'Dancing Script', cursive;
   }
 
   html {
     background-color: #F8F7FA;
     color: #171626;
     font-family: var(--font-sans);
+    font-weight: 400;
     overflow-x: clip;
   }
 
@@ -45,16 +46,32 @@
 }
 
 .font-display,
-.font-serif,
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-synthesis-weight: none;
+  letter-spacing: -0.015em;
+}
+
+.font-serif,
+.font-cursive {
+  font-family: var(--font-cursive);
+  font-weight: 600;
   font-style: normal;
   font-synthesis: none;
   letter-spacing: 0.005em;
+}
+
+em.font-serif.gradient-text-editorial {
+  display: inline-block;
+  font-size: 1.16em;
+  line-height: 1.04;
+  padding-right: 0.14em;
+  padding-bottom: 0.04em;
 }
 
 .bg-editorial-grid {
