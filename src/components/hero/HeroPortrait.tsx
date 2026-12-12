@@ -75,7 +75,7 @@ export function HeroPortrait() {
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full flex items-center justify-center py-4 lg:py-2 select-none"
+      className="relative w-full flex items-center justify-center py-10 sm:py-12 lg:py-2 select-none"
       style={{perspective: 1100}}
     >
       {/* Layer 1: Base breathing studio ambient glow (lavender, coral rose, amber — zero blue) */}
@@ -95,12 +95,39 @@ export function HeroPortrait() {
                 scale: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
               }
         }
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute -inset-8 sm:-inset-10 lg:inset-0"
         style={{
           backgroundImage: [
             'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.44), rgba(214,51,108,0.18) 40%, rgba(254,235,200,0.44) 60%, transparent 78%)',
             'radial-gradient(circle at 68% 26%, rgba(253,224,152,0.54), transparent 54%)',
             'radial-gradient(circle at 26% 74%, rgba(182,167,255,0.40), rgba(253,215,229,0.30) 38%, transparent 66%)',
+          ].join(', '),
+        }}
+      />
+
+      {/* Layer 1M (Mobile & Tablet only): Continuous breathing studio aura since touch devices do not hover */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          prefersReducedMotion
+            ? {opacity: 0.9}
+            : {
+                opacity: [0.75, 1, 0.75],
+                scale: [0.95, 1.07, 0.95],
+                x: [-8, 8, -8],
+                y: [6, -6, 6],
+              }
+        }
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : {duration: 5.8, repeat: Infinity, ease: 'easeInOut'}
+        }
+        className="pointer-events-none lg:hidden absolute w-[360px] sm:w-[440px] aspect-square rounded-full"
+        style={{
+          backgroundImage: [
+            'radial-gradient(circle at 50% 48%, rgba(214,51,108,0.34) 0%, rgba(100,85,232,0.30) 36%, rgba(245,158,11,0.24) 58%, transparent 74%)',
+            'radial-gradient(circle at 35% 32%, rgba(253,224,152,0.48), transparent 48%)',
           ].join(', '),
         }}
       />
@@ -149,7 +176,8 @@ export function HeroPortrait() {
                 rotate: {duration: 46, repeat: Infinity, ease: 'linear'},
               }
         }
-        className="pointer-events-none absolute w-[360px] sm:w-[440px] lg:w-[500px] aspect-square"
+        style={{transformOrigin: '50% 50%'}}
+        className="pointer-events-none absolute w-[356px] sm:w-[440px] lg:w-[500px] aspect-square"
       >
         <circle
           cx="240"
@@ -196,7 +224,7 @@ export function HeroPortrait() {
                 y: scrollY,
               }
         }
-        className="relative w-full max-w-[330px] sm:max-w-[380px] lg:max-w-[420px] will-change-transform"
+        className="relative w-full max-w-[258px] sm:max-w-[340px] lg:max-w-[420px] will-change-transform"
       >
         {/* Smooth entrance pop-up transition + interactive desktop tilt */}
         <motion.div
@@ -244,12 +272,12 @@ export function HeroPortrait() {
               }}
             />
 
-            {/* Hover-intensified luminous ring behind the gallery bezel */}
+            {/* Hover-intensified luminous ring behind the gallery bezel (desktop) */}
             {!prefersReducedMotion && (
               <motion.div
                 aria-hidden="true"
                 style={{opacity: hoverSpring}}
-                className="pointer-events-none absolute -inset-2 rounded-[32px]"
+                className="pointer-events-none hidden lg:block absolute -inset-2 rounded-[32px]"
               >
                 <div
                   className="h-full w-full rounded-[32px]"
@@ -260,6 +288,26 @@ export function HeroPortrait() {
                 />
               </motion.div>
             )}
+
+            {/* Pulsating luminous ring behind the gallery bezel (mobile & tablet) */}
+            <motion.div
+              aria-hidden="true"
+              animate={
+                prefersReducedMotion
+                  ? {opacity: 0.7}
+                  : {opacity: [0.48, 0.92, 0.48], scale: [0.99, 1.02, 0.99]}
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : {duration: 4.6, repeat: Infinity, ease: 'easeInOut'}
+              }
+              className="pointer-events-none lg:hidden absolute -inset-2 rounded-[32px]"
+              style={{
+                boxShadow:
+                  '0 0 38px 4px rgba(214,51,108,0.28), 0 0 60px 8px rgba(100,85,232,0.26), 0 0 24px 2px rgba(245,158,11,0.22)',
+              }}
+            />
 
             {/* Staggered fan-out backing plates with ambient shadows */}
             <motion.div

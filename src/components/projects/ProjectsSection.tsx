@@ -297,7 +297,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     <section
       ref={sectionRef}
       id="projects"
-      className="relative min-h-[100svh] lg:min-h-screen pt-18 pb-6 sm:pt-20 sm:pb-8 lg:py-0 flex flex-col justify-center border-t border-[#E8E5EE] overflow-x-clip"
+      className="relative min-h-[100svh] lg:min-h-screen pt-22 pb-6 sm:pt-24 sm:pb-8 lg:py-0 flex flex-col justify-center border-t border-[#E8E5EE] overflow-x-clip"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(254,243,225,0.75), rgba(241,238,255,0.55) 48%, transparent 74%)',
@@ -321,7 +321,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         <div
           role="tablist"
           aria-label="Filter projects by category"
-          className="mt-4 sm:mt-5 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2"
+          className="mt-3.5 sm:mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2"
         >
           {CATEGORY_TABS.map((tab) => {
             const active = selectedCategory === tab.value;
@@ -333,7 +333,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(tab.value)}
-                className={`inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center justify-between sm:justify-start gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#171626] text-white shadow-[0_6px_16px_-4px_rgba(23,22,38,0.24)]'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
@@ -396,152 +396,156 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       <div
         ref={trackWrapperRef}
         onScroll={handleReducedMotionScroll}
-        className={`relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-5 sm:mt-7 ${
+        className={`relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-4 sm:mt-7 ${
           reducedMotion
             ? 'overflow-x-auto snap-x snap-mandatory no-scrollbar'
             : 'overflow-visible'
         }`}
       >
-        <div
-          key={selectedCategory}
-          ref={trackRef}
-          className="flex items-stretch gap-4 sm:gap-6 lg:gap-8 w-max will-change-transform transform-gpu"
-        >
-          {projects.map((project, idx) => {
-            const imgFailed = failedImages[project.id];
-            const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
+        <div className="w-full [container-type:inline-size]">
+          <div
+            key={selectedCategory}
+            ref={trackRef}
+            className="flex items-stretch gap-4 sm:gap-6 lg:gap-8 lg:pr-12 w-max will-change-transform transform-gpu"
+          >
+            {projects.map((project, idx) => {
+              const imgFailed = failedImages[project.id];
+              const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
 
-            return (
-              <article
-                key={project.id}
-                className={`${
-                  reducedMotion ? 'snap-start' : ''
-                } w-[calc(100vw-2rem)] sm:w-[560px] md:w-[680px] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-[border-color] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
-              >
-                <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-                  {/* Studio-framed Preview Stage with Vignette */}
-                  <div className={`md:col-span-7 p-2.5 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      aria-label={`Inspect ${project.name} details`}
-                      className="relative aspect-[16/9] max-h-[185px] sm:max-h-[240px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                    >
-                      {!imgFailed ? (
-                        <img
-                          src={project.image}
-                          alt={project.imageAlt}
-                          loading="eager"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) => ({...prev, [project.id]: true}))
-                          }
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
-                      ) : (
-                        <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
-                          <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
-                          <span className="font-display text-lg font-semibold text-[#171626]">
-                            {project.name}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Studio vignette inside project frame */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 vignette-media"
-                      />
-
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                      >
-                        <span>Inspect</span>
-                        <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="md:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-white">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className={`font-semibold ${accent.indexColor}`}>
-                          {project.indexLabel} · {project.category}
-                        </span>
-                        {project.stars !== null && (
-                          <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium">
-                            <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-                            {project.stars}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="mt-2 sm:mt-3 font-display text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[-0.02em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
-                        {project.name}
-                      </h3>
-
-                      <p className={`mt-1 sm:mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed`}>
-                        {project.tagline}
-                      </p>
-
-                      <p className="mt-2.5 sm:mt-3.5 text-xs sm:text-sm text-[#5F5D73] leading-[1.6] line-clamp-3 md:line-clamp-none">
-                        {project.description}
-                      </p>
-
-                      <p className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#E8E5EE] text-[11px] sm:text-xs font-medium text-[#5F5D73] leading-relaxed truncate sm:whitespace-normal">
-                        {project.stack.join(' · ')}
-                      </p>
-                    </div>
-
-                    <div className="mt-3.5 sm:mt-5 pt-3 sm:pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center gap-2">
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-[42px] text-xs font-semibold text-white transition-opacity whitespace-nowrap shrink-0 shadow-sm"
-                        >
-                          <span>Live Demo</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
-                          Demo Unavailable
-                        </span>
-                      )}
-
-                      {project.repoUrl ? (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-[42px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0"
-                        >
-                          <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
-                          <span>GitHub</span>
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
-                          Repo Syncing
-                        </span>
-                      )}
-
+              return (
+                <article
+                  key={project.id}
+                  className={`${
+                    reducedMotion ? 'snap-start' : ''
+                  } w-[100cqw] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-[border-color] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
+                    {/* Studio-framed Preview Stage with Vignette */}
+                    <div className={`md:col-span-7 p-3 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5 px-1 min-h-[38px] sm:min-h-[42px]"
+                        aria-label={`Inspect ${project.name} details`}
+                        className="relative aspect-[16/9] max-h-[176px] sm:max-h-[240px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                       >
-                        <span>Details</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        {!imgFailed ? (
+                          <img
+                            src={project.image}
+                            alt={project.imageAlt}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({...prev, [project.id]: true}))
+                            }
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
+                            <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
+                            <span className="font-display text-lg font-semibold text-[#171626]">
+                              {project.name}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Studio vignette inside project frame */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 vignette-media"
+                        />
+
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        >
+                          <span>Inspect</span>
+                          <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
+                        </span>
                       </button>
                     </div>
+
+                    <div className="md:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-white">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className={`font-semibold truncate ${accent.indexColor}`}>
+                            {project.indexLabel} · {project.category}
+                          </span>
+                          {project.stars !== null && (
+                            <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium shrink-0">
+                              <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+                              {project.stars}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="mt-1.5 sm:mt-3 font-display text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[-0.02em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
+                          {project.name}
+                        </h3>
+
+                        <p className={`mt-1 sm:mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed line-clamp-1 sm:line-clamp-none`}>
+                          {project.tagline}
+                        </p>
+
+                        <p className="mt-2 sm:mt-3.5 text-xs sm:text-sm text-[#5F5D73] leading-[1.6] line-clamp-2 sm:line-clamp-3 md:line-clamp-none">
+                          {project.description}
+                        </p>
+
+                        <p className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#E8E5EE] text-[11px] sm:text-xs font-medium text-[#5F5D73] leading-relaxed truncate sm:whitespace-normal">
+                          {project.stack.join(' · ')}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-[#E8E5EE] flex items-center justify-between gap-2 md:flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {project.liveUrl ? (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3 sm:px-4 py-2 min-h-[36px] sm:min-h-[42px] text-[11px] sm:text-xs font-semibold text-white transition-opacity whitespace-nowrap shrink-0 shadow-sm"
+                            >
+                              <span>Live Demo</span>
+                              <ExternalLink className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-2.5 py-2 text-[11px] sm:text-xs text-[#5F5D73] whitespace-nowrap">
+                              Demo Soon
+                            </span>
+                          )}
+
+                          {project.repoUrl ? (
+                            <a
+                              href={project.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3 sm:px-4 py-2 min-h-[36px] sm:min-h-[42px] text-[11px] sm:text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0"
+                            >
+                              <FolderGit2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#6455E8]" aria-hidden="true" />
+                              <span>GitHub</span>
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-2.5 py-2 text-[11px] sm:text-xs text-[#5F5D73] whitespace-nowrap">
+                              Repo Syncing
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProject(project)}
+                          className="md:ml-auto inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5 px-1 min-h-[36px] sm:min-h-[42px]"
+                        >
+                          <span>Details</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
 
