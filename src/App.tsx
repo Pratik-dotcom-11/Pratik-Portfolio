@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {motion, MotionConfig} from 'motion/react';
+import {MotionConfig} from 'motion/react';
 import {Navbar} from './components/navigation/Navbar';
 import {HeroSection} from './components/hero/HeroSection';
 import {AboutSection} from './components/about/AboutSection';
@@ -11,7 +11,6 @@ import {ContactSection} from './components/contact/ContactSection';
 import {ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
-import {CustomCursor} from './components/ui/CustomCursor';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
 
@@ -25,7 +24,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <div className="relative min-h-screen bg-[#08090D] text-[#F5F3FF]">
           <AmbientBackground />
-          <CustomCursor />
 
           <a
             href="#main-content"
@@ -52,13 +50,7 @@ export default function App() {
             <ContactSection />
           </main>
 
-          <motion.footer
-            initial={{opacity: 0, y: 12}}
-            whileInView={{opacity: 1, y: 0}}
-            viewport={{once: true, amount: 0.2}}
-            transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-            className="relative z-10 border-t border-white/10 bg-[#08090D]/90 py-10"
-          >
+          <footer className="relative z-10 border-t border-white/10 bg-[#08090D] py-10">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="font-display text-sm font-semibold text-[#F5F3FF]">
@@ -101,7 +93,7 @@ export default function App() {
                 </button>
               </div>
             </div>
-          </motion.footer>
+          </footer>
 
           <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
         </div>

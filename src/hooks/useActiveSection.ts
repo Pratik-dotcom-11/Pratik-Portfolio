@@ -10,28 +10,22 @@ export function useActiveSection(sectionIds: string[]): string {
 
     if (elements.length === 0) return;
 
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const offset = window.innerHeight * 0.32;
-      let current = sectionIds[0];
-
-      for (const el of elements) {
-        const top = el.offsetTop - offset;
-        if (scrollY >= top) {
-          current = el.id;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
         }
+      },
+      {
+        rootMargin: '-35% 0px -55% 0px',
+        threshold: 0,
       }
+    );
 
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
-        current = sectionIds[sectionIds.length - 1];
-      }
-
-      setActiveId(current);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, {passive: true});
-    return () => window.removeEventListener('scroll', handleScroll);
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, [sectionIds]);
 
   return activeId;

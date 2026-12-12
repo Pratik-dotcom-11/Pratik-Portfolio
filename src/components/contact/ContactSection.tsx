@@ -119,18 +119,12 @@ export function ContactSection() {
     <section
       id="contact"
       className="relative py-24 lg:py-36 border-t border-white/10 overflow-hidden bg-gradient-to-b from-[#08090D] via-[#151326]/75 to-[#08090D]"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 65% 55% at 25% 20%, rgba(120,87,255,0.14), transparent 70%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(0,217,255,0.09), transparent 70%)',
+      }}
     >
-      {/* Deep purple & cyan ambient finale glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 h-[440px] w-[440px] rounded-full bg-[#7857FF]/16 blur-[140px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/5 h-[360px] w-[360px] rounded-full bg-[#00D9FF]/10 blur-[130px]"
-      />
-
-      {/* Lightweight CSS subtle particles */}
+      {/* Static subtle accent dots */}
       {SUBTLE_PARTICLES.map((p, idx) => (
         <span
           key={idx}
@@ -143,16 +137,16 @@ export function ContactSection() {
             height: p.size,
             backgroundColor: p.color,
           }}
-          className="animate-orb-slow pointer-events-none absolute rounded-full opacity-45"
+          className="pointer-events-none absolute rounded-full opacity-40"
         />
       ))}
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{opacity: 0, y: 20}}
+          initial={{opacity: 0, y: 18}}
           whileInView={{opacity: 1, y: 0}}
           viewport={{once: true, amount: 0.15}}
-          transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
+          transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
         >
           {/* Left Column */}
@@ -170,7 +164,7 @@ export function ContactSection() {
 
             {/* Direct Channels */}
             <div className="mt-10 space-y-4">
-              <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 flex items-center justify-between gap-4 hover:border-[#7857FF]/55 transition-colors">
+              <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 flex items-center justify-between gap-4 hover:border-[#7857FF]/55 transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs font-mono text-[#8E89B0]">Email</p>
                   <a
@@ -201,13 +195,11 @@ export function ContactSection() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <motion.a
-                  whileHover={{y: -3}}
-                  transition={{duration: 0.16}}
+                <a
                   href={PERSONAL_INFO.links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 hover:border-[#00D9FF]/55 p-5 flex items-center justify-between transition-colors group"
+                  className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] hover:border-[#00D9FF]/55 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group"
                 >
                   <div>
                     <p className="text-xs font-mono text-[#8E89B0]">LinkedIn</p>
@@ -219,15 +211,13 @@ export function ContactSection() {
                     className="h-4 w-4 text-[#8E89B0] group-hover:text-[#00D9FF] transition-colors"
                     aria-hidden="true"
                   />
-                </motion.a>
+                </a>
 
-                <motion.a
-                  whileHover={{y: -3}}
-                  transition={{duration: 0.16}}
+                <a
                   href={PERSONAL_INFO.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 hover:border-[#7857FF]/60 p-5 flex items-center justify-between transition-colors group"
+                  className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] hover:border-[#7857FF]/60 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group"
                 >
                   <div>
                     <p className="text-xs font-mono text-[#8E89B0]">GitHub</p>
@@ -239,7 +229,7 @@ export function ContactSection() {
                     className="h-4 w-4 text-[#8E89B0] group-hover:text-[#A78BFA] transition-colors"
                     aria-hidden="true"
                   />
-                </motion.a>
+                </a>
               </div>
             </div>
           </div>
@@ -249,7 +239,7 @@ export function ContactSection() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 backdrop-blur-md p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)]"
+              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-8 space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
             >
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Website</label>
@@ -278,7 +268,7 @@ export function ContactSection() {
                     value={form.name}
                     onChange={(e) => setForm((f) => ({...f, name: e.target.value}))}
                     placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D]/90 px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
                   />
                 </div>
 
@@ -296,7 +286,7 @@ export function ContactSection() {
                     value={form.email}
                     onChange={(e) => setForm((f) => ({...f, email: e.target.value}))}
                     placeholder="alex@example.com"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D]/90 px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
                   />
                 </div>
               </div>
@@ -315,7 +305,7 @@ export function ContactSection() {
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({...f, subject: e.target.value}))}
                   placeholder="Project collaboration or quick hello"
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D]/90 px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors"
                 />
               </div>
 
@@ -333,7 +323,7 @@ export function ContactSection() {
                   value={form.message}
                   onChange={(e) => setForm((f) => ({...f, message: e.target.value}))}
                   placeholder="Share what you're building or how we can collaborate..."
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D]/90 px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors resize-y"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] transition-colors resize-y"
                 />
               </div>
 
@@ -370,7 +360,7 @@ export function ContactSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 px-6 py-3 text-sm font-semibold text-[#F5F3FF] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_26px_rgba(120,87,255,0.32)]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 px-6 py-3 text-sm font-semibold text-[#F5F3FF] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(120,87,255,0.3)]"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   <span>{submitting ? 'Sending...' : 'Send Message'}</span>

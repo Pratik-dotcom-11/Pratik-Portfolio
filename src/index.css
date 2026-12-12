@@ -43,8 +43,8 @@
 
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(167, 139, 250, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 139, 250, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(167, 139, 250, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.035) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -52,35 +52,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes orbFloatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
-  }
-}
-
-@keyframes orbFloatReverse {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-22px, 20px, 0) scale(0.96);
-  }
-}
-
-.animate-orb-slow {
-  animation: orbFloatSlow 18s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-orb-reverse {
-  animation: orbFloatReverse 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Hide scrollbars cleanly for horizontal touch carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -92,9 +63,5 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .animate-orb-slow,
-  .animate-orb-reverse {
-    animation: none;
   }
 }

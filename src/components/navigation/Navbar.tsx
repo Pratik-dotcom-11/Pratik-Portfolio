@@ -57,9 +57,9 @@ export function Navbar() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
         <div
-          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-all duration-200 ${
+          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-colors duration-200 ${
             scrolled
-              ? 'bg-[#151326]/80 backdrop-blur-xl border border-[#A78BFA]/20 shadow-[0_14px_45px_rgba(0,0,0,0.55)]'
+              ? 'bg-[#151326]/92 backdrop-blur-md border border-[#A78BFA]/20 shadow-[0_12px_35px_rgba(0,0,0,0.45)]'
               : 'bg-transparent border border-transparent'
           }`}
         >

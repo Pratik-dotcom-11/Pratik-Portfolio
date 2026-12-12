@@ -21,19 +21,22 @@ function MobileSphereFallback() {
   return (
     <div
       className="relative h-full w-full min-h-[340px] flex items-center justify-center overflow-hidden"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 50% 50%, rgba(120,87,255,0.22), rgba(0,217,255,0.08) 45%, transparent 72%)',
+      }}
       aria-label="Abstract geometric sphere artwork"
       role="img"
     >
-      <div className="absolute h-60 w-60 rounded-full bg-[radial-gradient(circle_at_35%_35%,rgba(120,87,255,0.35),rgba(0,217,255,0.14)_50%,transparent_75%)] blur-xl" />
-      <div className="relative h-48 w-48 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#2E2559_0%,#151326_48%,#08090D_100%)] shadow-[0_0_60px_rgba(120,87,255,0.3)] flex items-center justify-center">
-        <div className="h-56 w-56 rounded-full border border-[#00D9FF]/30 rotate-12 scale-x-125 scale-y-50" />
-        <div className="absolute h-3 w-3 -top-2 right-10 rounded-full bg-[#00D9FF] shadow-[0_0_12px_#00D9FF]" />
-        <div className="absolute h-2.5 w-2.5 bottom-5 left-2 rounded-full bg-[#A78BFA] shadow-[0_0_10px_#7857FF]" />
+      <div className="relative h-44 w-44 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#2E2559_0%,#151326_48%,#08090D_100%)] shadow-[0_0_50px_rgba(120,87,255,0.25)] flex items-center justify-center">
+        <div className="h-52 w-52 rounded-full border border-[#00D9FF]/30 rotate-12 scale-x-125 scale-y-50" />
+        <div className="absolute h-3 w-3 -top-2 right-10 rounded-full bg-[#00D9FF]" />
+        <div className="absolute h-2.5 w-2.5 bottom-5 left-2 rounded-full bg-[#A78BFA]" />
       </div>
-      <div className="pointer-events-none absolute top-5 left-4 rounded-xl border border-[#A78BFA]/20 bg-[#151326]/90 px-3 py-1.5 text-xs font-mono text-[#A78BFA]">
+      <div className="pointer-events-none absolute top-5 left-4 rounded-xl border border-[#A78BFA]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#A78BFA]">
         &lt;React /&gt;
       </div>
-      <div className="pointer-events-none absolute bottom-5 right-4 rounded-xl border border-[#00D9FF]/20 bg-[#151326]/90 px-3 py-1.5 text-xs font-mono text-[#00D9FF]">
+      <div className="pointer-events-none absolute bottom-5 right-4 rounded-xl border border-[#00D9FF]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#00D9FF]">
         TypeScript
       </div>
     </div>
@@ -76,8 +79,8 @@ export function HeroScene3D() {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.toneMappingExposure = 1.15;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
 
     const width = container.clientWidth || 520;
     const height = container.clientHeight || 520;
@@ -96,93 +99,84 @@ export function HeroScene3D() {
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     camera.position.set(0, 0.2, 7.6);
 
-    // Lighting rig: Electric Purple & Neon Cyan atmospheric highlights
     const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.0);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.2);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const purpleLight = new THREE.PointLight(0x7857ff, 5.5, 20);
+    const purpleLight = new THREE.PointLight(0x7857ff, 4.8, 20);
     purpleLight.position.set(-3.6, 2.4, 3.4);
     scene.add(purpleLight);
 
-    const cyanLight = new THREE.PointLight(0x00d9ff, 4.2, 18);
+    const cyanLight = new THREE.PointLight(0x00d9ff, 3.8, 18);
     cyanLight.position.set(3.8, -2.2, 3.0);
     scene.add(cyanLight);
 
-    // Composite floating abstract sphere assembly
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // 1. Primary sculpted metallic abstract sphere
-    const sphereCoreGeo = new THREE.SphereGeometry(1.36, 48, 48);
-    const sphereCoreMat = new THREE.MeshPhysicalMaterial({
-      color: 0x151326,
-      metalness: 0.94,
-      roughness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      iridescence: 0.65,
-      iridescenceIOR: 1.35,
+    // Lightweight PBR metallic sphere (MeshStandardMaterial avoids heavy physical iridescence passes)
+    const sphereCoreGeo = new THREE.SphereGeometry(1.36, 28, 28);
+    const sphereCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1736,
+      metalness: 0.92,
+      roughness: 0.16,
     });
     const sphereCoreMesh = new THREE.Mesh(sphereCoreGeo, sphereCoreMat);
     rootGroup.add(sphereCoreMesh);
 
-    // 2. Geodesic wireframe lattice around the abstract sphere
-    const latticeGeo = new THREE.IcosahedronGeometry(1.62, 2);
+    const latticeGeo = new THREE.IcosahedronGeometry(1.62, 1);
     const latticeMat = new THREE.MeshBasicMaterial({
       color: 0x7857ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.26,
     });
     const latticeMesh = new THREE.Mesh(latticeGeo, latticeMat);
     rootGroup.add(latticeMesh);
 
-    // 3. Outer cyan halo ring + electric purple gyro rings
-    const ring1Geo = new THREE.TorusGeometry(2.15, 0.022, 16, 120);
+    const ring1Geo = new THREE.TorusGeometry(2.15, 0.022, 10, 64);
     const ring1Mat = new THREE.MeshStandardMaterial({
       color: 0xa78bfa,
-      metalness: 0.95,
-      roughness: 0.14,
+      metalness: 0.94,
+      roughness: 0.16,
     });
     const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
     ring1.rotation.set(Math.PI / 3, 0.35, 0);
     rootGroup.add(ring1);
 
-    const ring2Geo = new THREE.TorusGeometry(2.58, 0.018, 16, 120);
+    const ring2Geo = new THREE.TorusGeometry(2.58, 0.018, 10, 64);
     const ring2Mat = new THREE.MeshStandardMaterial({
       color: 0x00d9ff,
-      emissive: 0x005266,
-      emissiveIntensity: 0.45,
-      metalness: 0.9,
-      roughness: 0.18,
+      emissive: 0x00485a,
+      emissiveIntensity: 0.4,
+      metalness: 0.88,
+      roughness: 0.2,
     });
     const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
     ring2.rotation.set(-Math.PI / 4, -0.45, 0.4);
     rootGroup.add(ring2);
 
-    const ring3Geo = new THREE.TorusGeometry(2.96, 0.012, 14, 120);
+    const ring3Geo = new THREE.TorusGeometry(2.96, 0.014, 8, 56);
     const ring3Mat = new THREE.MeshStandardMaterial({
       color: 0x7857ff,
-      metalness: 0.88,
+      metalness: 0.85,
       roughness: 0.22,
     });
     const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
     ring3.rotation.set(0.28, Math.PI / 3, -0.22);
     rootGroup.add(ring3);
 
-    // 4. Orbiting metallic & luminous satellite spheres
     const sphereConfigs = [
-      {radius: 0.22, orbit: 2.15, speed: 0.62, offset: 0.4, color: 0xf5f3ff, metal: 0.98, rough: 0.08, tilt: 0.45},
-      {radius: 0.16, orbit: 2.58, speed: -0.5, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.15, tilt: -0.6},
-      {radius: 0.15, orbit: 2.58, speed: -0.5, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.14, tilt: -0.6},
-      {radius: 0.19, orbit: 2.96, speed: 0.36, offset: 1.2, color: 0xa78bfa, metal: 0.92, rough: 0.15, tilt: 0.72},
+      {radius: 0.22, orbit: 2.15, speed: 0.6, offset: 0.4, color: 0xf5f3ff, metal: 0.96, rough: 0.1, tilt: 0.45},
+      {radius: 0.16, orbit: 2.58, speed: -0.48, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.16, tilt: -0.6},
+      {radius: 0.15, orbit: 2.58, speed: -0.48, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.15, tilt: -0.6},
+      {radius: 0.19, orbit: 2.96, speed: 0.35, offset: 1.2, color: 0xa78bfa, metal: 0.9, rough: 0.16, tilt: 0.72},
     ];
 
-    const orbitalGeo = new THREE.SphereGeometry(1, 24, 24);
+    const orbitalGeo = new THREE.SphereGeometry(1, 16, 16);
     const orbitalMeshes: Array<{
       mesh: THREE.Mesh;
       mat: THREE.MeshStandardMaterial;
@@ -211,8 +205,8 @@ export function HeroScene3D() {
       });
     }
 
-    // 5. Lightweight ambient particle field (96 points)
-    const particleCount = 96;
+    // 48 lightweight particles
+    const particleCount = 48;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const palette = [
@@ -225,7 +219,7 @@ export function HeroScene3D() {
     for (let i = 0; i < particleCount; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      const r = 3.0 + Math.random() * 2.2;
+      const r = 3.0 + Math.random() * 2.1;
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
@@ -240,7 +234,7 @@ export function HeroScene3D() {
     particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const particlesMat = new THREE.PointsMaterial({
-      size: 0.045,
+      size: 0.05,
       vertexColors: true,
       transparent: true,
       opacity: 0.72,
@@ -257,6 +251,7 @@ export function HeroScene3D() {
     let pointerY = 0;
     let impulseVel = 0;
     let isInViewport = true;
+    let isTabVisible = !document.hidden;
 
     const handlePointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -271,7 +266,7 @@ export function HeroScene3D() {
     };
 
     const handleClick = () => {
-      impulseVel = Math.min(impulseVel + 1.8, 3.2);
+      impulseVel = Math.min(impulseVel + 1.8, 3.0);
     };
 
     container.addEventListener('pointermove', handlePointerMove, {passive: true});
@@ -291,6 +286,7 @@ export function HeroScene3D() {
 
     let frameId = 0;
     let disposed = false;
+    let lastDrawTime = 0;
     const clock = new THREE.Clock();
 
     function afterDraw(cb: () => void) {
@@ -321,19 +317,18 @@ export function HeroScene3D() {
       impulseVel = THREE.MathUtils.damp(impulseVel, 0, 2.4, delta);
 
       const targetRotX = pointerY * 0.35;
-      const targetRotY = pointerX * 0.48 + elapsed * 0.16 + impulseVel * 0.35;
+      const targetRotY = pointerX * 0.45 + elapsed * 0.16 + impulseVel * 0.35;
 
       rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4.5, delta);
       rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4.5, delta);
-      rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.12;
+      rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.11;
 
       sphereCoreMesh.rotation.y += delta * (0.24 + impulseVel * 0.35);
-      latticeMesh.rotation.y -= delta * 0.2;
-      latticeMesh.rotation.x += delta * 0.08;
+      latticeMesh.rotation.y -= delta * 0.18;
 
-      ring1.rotation.z += delta * 0.25;
-      ring2.rotation.x -= delta * 0.2;
-      ring3.rotation.y += delta * 0.18;
+      ring1.rotation.z += delta * 0.24;
+      ring2.rotation.x -= delta * 0.18;
+      ring3.rotation.y += delta * 0.16;
 
       for (const orb of orbitalMeshes) {
         const angle = elapsed * orb.speed + orb.offset;
@@ -344,32 +339,46 @@ export function HeroScene3D() {
       }
 
       particleCloud.rotation.y = elapsed * 0.04;
-      particleCloud.rotation.x = pointerY * 0.08;
     }
 
-    const tick = () => {
-      if (disposed || !isInViewport) return;
+    const tick = (now = 0) => {
+      if (disposed || !isInViewport || !isTabVisible) return;
+
+      // Cap WebGL render rate to ~30fps on standard GPUs so scrolling & UI stay effortless
+      if (!isSoftwareGl && now - lastDrawTime < 30) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
+
       const delta = Math.min(clock.getDelta(), 0.08);
       const elapsed = clock.getElapsedTime();
       updateScene(elapsed, delta);
       renderer.render(scene, camera);
 
       if (isSoftwareGl) {
-        afterDraw(tick);
+        afterDraw(() => tick(performance.now()));
       } else {
         frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const resumeIfActive = () => {
+      if (!prefersReducedMotion && isInViewport && isTabVisible && !disposed) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+        clock.getDelta();
+        tick(performance.now());
       }
     };
 
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries[0]?.isIntersecting ?? true;
-        if (visible && !isInViewport) {
-          isInViewport = true;
-          clock.getDelta();
-          if (!prefersReducedMotion) tick();
-        } else if (!visible && isInViewport) {
-          isInViewport = false;
+        isInViewport = visible;
+        if (visible) {
+          resumeIfActive();
+        } else {
           cancelAnimationFrame(frameId);
           clearTimeout(frameId);
         }
@@ -378,16 +387,28 @@ export function HeroScene3D() {
     );
     observer.observe(container);
 
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) {
+        resumeIfActive();
+      } else {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     if (prefersReducedMotion) {
       updateScene(0.8, 0.016);
       renderer.render(scene, camera);
     } else {
-      tick();
+      tick(performance.now());
     }
 
     return () => {
       disposed = true;
       observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
@@ -422,13 +443,13 @@ export function HeroScene3D() {
   }
 
   return (
-    <div className="relative h-full w-full min-h-[420px] lg:min-h-[540px] select-none">
-      {/* Purple & Cyan ambient aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle_at_45%_45%,rgba(120,87,255,0.22),rgba(0,217,255,0.12)_45%,transparent_72%)] blur-2xl"
-      />
-
+    <div
+      className="relative h-full w-full min-h-[420px] lg:min-h-[540px] select-none"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 48% 48%, rgba(120,87,255,0.16), rgba(0,217,255,0.08) 46%, transparent 72%)',
+      }}
+    >
       <div
         ref={mountRef}
         className="relative h-full w-full cursor-grab active:cursor-grabbing"
@@ -438,19 +459,19 @@ export function HeroScene3D() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-6 left-6 rounded-xl border border-[#A78BFA]/20 bg-[#151326]/90 px-3 py-1.5 text-xs font-mono text-[#A78BFA]"
+        className="pointer-events-none absolute top-6 left-6 rounded-xl border border-[#A78BFA]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#A78BFA]"
       >
         &lt;React /&gt;
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-14 right-6 rounded-xl border border-[#00D9FF]/25 bg-[#151326]/90 px-3 py-1.5 text-xs font-mono text-[#00D9FF]"
+        className="pointer-events-none absolute top-14 right-6 rounded-xl border border-[#00D9FF]/25 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#00D9FF]"
       >
         AI · ML
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-12 left-6 rounded-xl border border-white/12 bg-[#151326]/90 px-3 py-1.5 text-xs font-mono text-[#F5F3FF]"
+        className="pointer-events-none absolute bottom-12 left-6 rounded-xl border border-white/12 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#F5F3FF]"
       >
         TypeScript
       </div>

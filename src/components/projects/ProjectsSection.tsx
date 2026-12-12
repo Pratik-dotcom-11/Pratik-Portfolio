@@ -33,13 +33,14 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
+  const activeIndexRef = useRef<number>(0);
 
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeIndex, setActiveIndex] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [isDesktopPinned, setIsDesktopPinned] = useState(false);
 
   useEffect(() => {
@@ -84,47 +85,34 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       const tween = gsap.to(track, {
         x: () => -getDistance(),
         ease: 'none',
+        force3D: true,
         scrollTrigger: {
           trigger: section,
           pin: true,
-          scrub: 1,
+          scrub: 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           start: 'top top',
           end: () => `+=${Math.max(getDistance(), 900)}`,
           onUpdate: (self) => {
-            setScrollProgress(self.progress);
-            const idx = Math.min(
-              projects.length - 1,
-              Math.floor(self.progress * projects.length + 0.15)
+            // Update progress bar directly on GPU compositor without React re-renders
+            if (progressBarRef.current) {
+              const scale = Math.max(0.08, self.progress);
+              progressBarRef.current.style.transform = `scaleX(${scale})`;
+            }
+            const idx = Math.max(
+              0,
+              Math.min(projects.length - 1, Math.floor(self.progress * projects.length + 0.15))
             );
-            setActiveIndex(Math.max(0, idx));
+            if (idx !== activeIndexRef.current) {
+              activeIndexRef.current = idx;
+              setActiveIndex(idx);
+            }
           },
         },
       });
 
       scrollTriggerRef.current = tween.scrollTrigger || null;
-
-      // Subtle card scale depth along horizontal scrub
-      const cards = track.querySelectorAll('.project-slide-card');
-      cards.forEach((card) => {
-        gsap.fromTo(
-          card,
-          {scale: 0.96, opacity: 0.85},
-          {
-            scale: 1,
-            opacity: 1,
-            ease: 'power1.out',
-            scrollTrigger: {
-              trigger: card,
-              containerAnimation: tween,
-              start: 'left 85%',
-              end: 'center center',
-              scrub: true,
-            },
-          }
-        );
-      });
 
       return () => {
         scrollTriggerRef.current = null;
@@ -152,6 +140,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       if (el) {
         el.scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'});
       }
+      activeIndexRef.current = clamped;
       setActiveIndex(clamped);
     }
   };
@@ -162,8 +151,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     const firstCard = el.children[0] as HTMLElement;
     const step = firstCard.offsetWidth + 20;
     if (step > 0) {
-      const idx = Math.round(el.scrollLeft / step);
-      setActiveIndex(Math.max(0, Math.min(projects.length - 1, idx)));
+      const idx = Math.max(0, Math.min(projects.length - 1, Math.round(el.scrollLeft / step)));
+      if (idx !== activeIndexRef.current) {
+        activeIndexRef.current = idx;
+        setActiveIndex(idx);
+      }
     }
   };
 
@@ -175,13 +167,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         key={project.id}
         className={`${
           isDesktopTrack
-            ? 'project-slide-card w-[760px] xl:w-[840px] shrink-0'
+            ? 'w-[760px] xl:w-[840px] shrink-0'
             : 'snap-start w-[88vw] sm:w-[76vw] md:w-[66vw] shrink-0'
-        } group flex flex-col rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-b from-[#151326]/95 to-[#0D0E17]/95 overflow-hidden hover:border-[#7857FF]/65 transition-colors duration-200 shadow-[0_24px_70px_rgba(0,0,0,0.45)]`}
+        } group flex flex-col rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-b from-[#151326] to-[#0D0E17] overflow-hidden hover:border-[#7857FF]/65 transition-colors duration-200 shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
       >
-        {/* Top split inside card: Image + Details */}
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-          {/* Preview Image */}
           <button
             type="button"
             onClick={() => setSelectedProject(project)}
@@ -193,9 +183,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 src={project.image}
                 alt={project.imageAlt}
                 loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setFailedImages((prev) => ({...prev, [project.id]: true}))}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
               />
             ) : (
               <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#7857FF]/20 via-[#151326] to-[#00D9FF]/15 p-6 text-center">
@@ -207,11 +198,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             )}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090D]/70 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090D]/65 via-transparent to-transparent"
             />
           </button>
 
-          {/* Content Panel */}
           <div className="md:col-span-5 flex flex-col justify-between p-6 sm:p-7">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A78BFA]">
@@ -294,13 +284,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       ref={sectionRef}
       id="projects"
       className="relative py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-white/10 overflow-hidden"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 65% 55% at 45% 40%, rgba(120,87,255,0.09), transparent 72%)',
+      }}
     >
-      {/* Atmospheric subtle glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 left-1/3 h-[460px] w-[460px] rounded-full bg-[#7857FF]/10 blur-[140px]"
-      />
-
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
         {/* Header + Project Quick Jump / Progress */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -324,7 +312,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isCurrent
                       ? 'bg-[#7857FF] text-[#F5F3FF]'
-                      : 'bg-[#151326]/80 text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                      : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
                   }`}
                 >
                   {p.indexLabel} · {p.name}
@@ -334,17 +322,16 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           </div>
         </div>
 
-        {/* Progress Bar */}
+        {/* GPU-composited Progress Bar */}
         <div className="mt-5 flex items-center gap-4">
           <div className="h-[2px] flex-1 rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#7857FF] to-[#00D9FF] transition-[width] duration-150"
+              ref={progressBarRef}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#7857FF] to-[#00D9FF]"
               style={{
-                width: `${
-                  isDesktopPinned
-                    ? Math.max(8, scrollProgress * 100)
-                    : ((activeIndex + 1) / projects.length) * 100
-                }%`,
+                transform: isDesktopPinned
+                  ? undefined
+                  : `scaleX(${(activeIndex + 1) / projects.length})`,
               }}
             />
           </div>
@@ -406,9 +393,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
-            transition={{duration: 0.18}}
+            transition={{duration: 0.16}}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 overflow-y-auto"
           >
             <motion.div
               role="dialog"
@@ -417,7 +404,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               initial={{opacity: 0, scale: 0.96, y: 12}}
               animate={{opacity: 1, scale: 1, y: 0}}
               exit={{opacity: 0, scale: 0.96, y: 12}}
-              transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
+              transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-3xl rounded-2xl border border-[#A78BFA]/25 bg-[#151326] overflow-hidden shadow-2xl my-auto"
             >
@@ -425,7 +412,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#08090D]/85 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer"
+                className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>

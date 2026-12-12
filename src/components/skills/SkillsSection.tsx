@@ -63,7 +63,7 @@ function getSkillIcon(name: string) {
 
 export function SkillsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const isInView = useInView(sectionRef, {amount: 0.15});
+  const isInView = useInView(sectionRef, {once: true, amount: 0.15});
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [tierFilter, setTierFilter] = useState<'all' | 'Core & Practiced' | 'Currently Exploring'>('all');
 
@@ -82,12 +82,12 @@ export function SkillsSection() {
       id="skills"
       className="relative py-24 lg:py-32 border-t border-white/10 overflow-hidden"
     >
-      {/* Animated SVG connecting lattice */}
+      {/* One-shot animated SVG connecting lattice */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1200 600"
         fill="none"
-        className="pointer-events-none absolute inset-x-0 top-12 mx-auto w-full max-w-7xl opacity-35"
+        className="pointer-events-none absolute inset-x-0 top-12 mx-auto w-full max-w-7xl opacity-30"
       >
         <motion.path
           d="M 40 120 C 260 40, 420 220, 620 130 C 820 40, 980 200, 1160 110"
@@ -96,7 +96,7 @@ export function SkillsSection() {
           strokeDasharray="6 6"
           initial={{pathLength: 0, opacity: 0}}
           animate={isInView ? {pathLength: 1, opacity: 1} : {pathLength: 0, opacity: 0}}
-          transition={{duration: 1.4, ease: 'easeOut'}}
+          transition={{duration: 1.1, ease: 'easeOut'}}
         />
         <motion.path
           d="M 80 420 C 320 310, 520 490, 740 360 C 920 260, 1040 420, 1150 340"
@@ -105,7 +105,7 @@ export function SkillsSection() {
           strokeDasharray="4 8"
           initial={{pathLength: 0, opacity: 0}}
           animate={isInView ? {pathLength: 1, opacity: 1} : {pathLength: 0, opacity: 0}}
-          transition={{duration: 1.6, delay: 0.2, ease: 'easeOut'}}
+          transition={{duration: 1.25, delay: 0.15, ease: 'easeOut'}}
         />
         <defs>
           <linearGradient id="skillLineGrad1" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
@@ -123,10 +123,10 @@ export function SkillsSection() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{opacity: 0, y: 18}}
+          initial={{opacity: 0, y: 16}}
           whileInView={{opacity: 1, y: 0}}
           viewport={{once: true, amount: 0.2}}
-          transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
+          transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
         >
           <div>
@@ -138,11 +138,10 @@ export function SkillsSection() {
             </h2>
           </div>
 
-          {/* Tier Filter */}
           <div
             role="group"
             aria-label="Filter by familiarity level"
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#A78BFA]/20 bg-[#151326]/90 self-start lg:self-auto"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#A78BFA]/20 bg-[#151326] self-start lg:self-auto"
           >
             {(['all', 'Core & Practiced', 'Currently Exploring'] as const).map((tier) => {
               const active = tierFilter === tier;
@@ -153,7 +152,7 @@ export function SkillsSection() {
                   onClick={() => setTierFilter(tier)}
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#7857FF] text-[#F5F3FF] shadow-[0_4px_16px_rgba(120,87,255,0.35)]'
+                      ? 'bg-[#7857FF] text-[#F5F3FF]'
                       : 'text-[#A6A2C4] hover:text-[#F5F3FF]'
                   }`}
                 >
@@ -175,10 +174,10 @@ export function SkillsSection() {
             role="tab"
             aria-selected={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[#F5F3FF] text-[#08090D]'
-                : 'bg-[#151326]/70 text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
             }`}
           >
             All Categories
@@ -192,10 +191,10 @@ export function SkillsSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(group.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#F5F3FF] text-[#08090D]'
-                    : 'bg-[#151326]/70 text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                    : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
                 }`}
               >
                 {group.label}
@@ -204,14 +203,14 @@ export function SkillsSection() {
           })}
         </div>
 
-        {/* Dynamic Technology Cards */}
+        {/* Dynamic Technology Cards (Zero continuous JS loops or backdrop-blur overhead) */}
         <AnimatePresence mode="wait">
           <motion.div
             key={`${selectedCategory}-${tierFilter}`}
-            initial={{opacity: 0, y: 12}}
+            initial={{opacity: 0, y: 10}}
             animate={{opacity: 1, y: 0}}
-            exit={{opacity: 0, y: -8}}
-            transition={{duration: 0.22, ease: [0.16, 1, 0.3, 1]}}
+            exit={{opacity: 0, y: -6}}
+            transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
             className="mt-10 space-y-12"
           >
             {visibleGroups.map((group) => (
@@ -225,40 +224,20 @@ export function SkillsSection() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {group.items.map((item, idx) => {
+                  {group.items.map((item) => {
                     const isPracticed = item.tier === 'Core & Practiced';
                     return (
-                      <motion.div
+                      <div
                         key={item.name}
-                        initial={{opacity: 0, y: 14}}
-                        whileInView={{opacity: 1, y: 0}}
-                        viewport={{once: true, amount: 0.15}}
-                        transition={{
-                          duration: 0.35,
-                          delay: Math.min(idx * 0.04, 0.2),
-                          ease: [0.16, 1, 0.3, 1],
-                        }}
-                        whileHover={{y: -4}}
-                        className={`group relative rounded-2xl p-5 border backdrop-blur-sm transition-all duration-200 ${
+                        className={`group relative rounded-2xl p-5 border transition-transform transition-colors duration-200 hover:-translate-y-1 ${
                           isPracticed
-                            ? 'bg-[#151326]/75 border-[#A78BFA]/18 hover:border-[#7857FF]/65 hover:shadow-[0_12px_36px_rgba(120,87,255,0.16)]'
-                            : 'bg-[#0D0E18]/85 border-white/10 hover:border-[#00D9FF]/55 hover:shadow-[0_12px_36px_rgba(0,217,255,0.12)]'
+                            ? 'bg-[#151326] border-[#A78BFA]/18 hover:border-[#7857FF]/65 hover:shadow-[0_12px_32px_rgba(120,87,255,0.16)]'
+                            : 'bg-[#0D0E18] border-white/10 hover:border-[#00D9FF]/55 hover:shadow-[0_12px_32px_rgba(0,217,255,0.12)]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3.5">
-                            <motion.div
-                              animate={
-                                isInView
-                                  ? {y: [0, -3, 0]}
-                                  : {y: 0}
-                              }
-                              transition={{
-                                duration: 4 + (idx % 3),
-                                repeat: Infinity,
-                                ease: 'easeInOut',
-                                delay: (idx % 4) * 0.35,
-                              }}
+                            <div
                               className={`h-10 w-10 rounded-xl flex items-center justify-center border transition-transform duration-200 group-hover:rotate-6 group-hover:scale-105 ${
                                 isPracticed
                                   ? 'bg-[#7857FF]/16 border-[#7857FF]/35 text-[#A78BFA]'
@@ -266,7 +245,7 @@ export function SkillsSection() {
                               }`}
                             >
                               {getSkillIcon(item.name)}
-                            </motion.div>
+                            </div>
                             <div>
                               <h4 className="text-base font-semibold text-[#F5F3FF]">
                                 {item.name}
@@ -285,7 +264,7 @@ export function SkillsSection() {
                         <p className="mt-3.5 text-sm text-[#A6A2C4] leading-relaxed">
                           {item.note}
                         </p>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
