@@ -82,6 +82,14 @@ export default function App() {
                   LinkedIn
                 </a>
                 <a
+                  href={PERSONAL_INFO.links.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#E1306C] transition-colors"
+                >
+                  Instagram
+                </a>
+                <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
                   className="hover:text-[#D97706] transition-colors"
                 >

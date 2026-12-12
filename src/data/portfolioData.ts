@@ -19,6 +19,7 @@ export const PERSONAL_INFO = {
   links: {
     github: 'https://github.com/Pratik-dotcom-11',
     linkedin: 'https://www.linkedin.com/in/pratik-ghosh-255b0a32b/',
+    instagram: 'https://www.instagram.com/_prytk__?avpt=emVlZnFtMmRibms3',
     email: 'pratikghosh161@gmail.com',
   },
 };

@@ -1,15 +1,8 @@
-import {useState, type FormEvent} from 'react';
+import {useState} from 'react';
 import {motion} from 'motion/react';
-import {Check, Copy, ExternalLink, Mail, Send} from 'lucide-react';
+import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
+import {siGithub, siGmail, siInstagram} from 'simple-icons';
 import {PERSONAL_INFO} from '../../data/portfolioData';
-
-interface FormState {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  website: string; // honeypot
-}
 
 const DECORATIVE_ACCENTS = [
   {top: '14%', left: '7%', size: 8, color: '#B6A7FF'},
@@ -20,21 +13,50 @@ const DECORATIVE_ACCENTS = [
   {top: '86%', right: '24%', size: 7, color: '#D6336C'},
 ];
 
+function GmailAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path d={siGmail.path} fill="#EA4335" />
+    </svg>
+  );
+}
+
+function LinkedInAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path
+        fill="#6455E8"
+        d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+      />
+    </svg>
+  );
+}
+
+function GitHubAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path d={siGithub.path} fill="#171626" />
+    </svg>
+  );
+}
+
+function InstagramAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <defs>
+        <linearGradient id="ig-contact-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="50%" stopColor="#E1306C" />
+          <stop offset="100%" stopColor="#833AB4" />
+        </linearGradient>
+      </defs>
+      <path d={siInstagram.path} fill="url(#ig-contact-grad)" />
+    </svg>
+  );
+}
+
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState<FormState>({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-    website: '',
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitResult, setSubmitResult] = useState<{
-    type: 'success' | 'error';
-    message: string;
-    mode?: 'emailed' | 'recorded';
-  } | null>(null);
 
   const handleCopyEmail = async () => {
     try {
@@ -46,79 +68,10 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitResult(null);
-
-    if (form.name.trim().length < 2) {
-      setSubmitResult({type: 'error', message: 'Please enter your name (at least 2 characters).'});
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-      setSubmitResult({type: 'error', message: 'Please enter a valid email address.'});
-      return;
-    }
-    if (form.subject.trim().length < 2) {
-      setSubmitResult({type: 'error', message: 'Please add a brief subject.'});
-      return;
-    }
-    if (form.message.trim().length < 10) {
-      setSubmitResult({
-        type: 'error',
-        message: 'Please write a message of at least 10 characters.',
-      });
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(form),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        mode?: 'emailed' | 'recorded';
-        message?: string;
-        error?: string;
-      };
-
-      if (!res.ok || !json.ok) {
-        setSubmitResult({
-          type: 'error',
-          message: json.error || 'Could not submit your inquiry. Please email directly.',
-        });
-      } else {
-        setSubmitResult({
-          type: 'success',
-          message: json.message || 'Thank you for reaching out!',
-          mode: json.mode,
-        });
-        setForm({name: '', email: '', subject: '', message: '', website: ''});
-      }
-    } catch {
-      setSubmitResult({
-        type: 'error',
-        message: 'Network error while submitting. Please use pratikghosh161@gmail.com directly.',
-      });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const mailtoDirectHref = `mailto:${PERSONAL_INFO.links.email}?subject=${encodeURIComponent(
-    form.subject || 'Collaboration Inquiry'
-  )}&body=${encodeURIComponent(
-    form.message
-      ? `Hi Pratik,\n\n${form.message}\n\n— ${form.name || 'Portfolio Visitor'}`
-      : 'Hi Pratik,\n\nI would love to connect regarding a project idea.'
-  )}`;
-
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 lg:py-36 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-[#F8F7FA]/35 via-[#FDF0F5]/65 to-[#F1EEFF]/80"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-[#F8F7FA]/35 via-[#FDF0F5]/65 to-[#F1EEFF]/80"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 65% 55% at 22% 20%, rgba(182,167,255,0.34), transparent 70%), radial-gradient(ellipse 55% 48% at 82% 85%, rgba(253,215,229,0.52), transparent 70%)',
@@ -147,229 +100,176 @@ export function ContactSection() {
           whileInView={{opacity: 1, y: 0}}
           viewport={{once: true, amount: 0.15}}
           transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
         >
-          {/* Left Column */}
+          {/* Left Editorial Column */}
           <div className="lg:col-span-5">
             <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3">
               Contact
             </p>
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.025em] text-[#171626] leading-[1.06]">
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.025em] text-[#171626] leading-[1.06]">
               Have an Idea? Let&apos;s{' '}
               <em className="font-serif italic font-medium gradient-text-editorial pr-1">
                 Build Something.
               </em>
             </h2>
-            <p className="mt-6 text-base text-[#5F5D73] leading-[1.7]">
+            <p className="mt-5 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md">
               I&apos;m always interested in connecting with developers, exploring interesting ideas,
-              and collaborating on meaningful projects.
+              and collaborating on meaningful projects. Reach out directly on any platform below.
             </p>
 
-            {/* Direct Channels */}
-            <div className="mt-8 sm:mt-10 space-y-4">
-              <div className="rounded-2xl border border-[#E8E5EE] bg-white p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 hover:border-[#6455E8]/45 transition-all shadow-card-editorial">
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-[#5F5D73]">Email</p>
-                  <a
-                    href={`mailto:${PERSONAL_INFO.links.email}`}
-                    className="mt-1 block text-xs sm:text-base font-semibold text-[#171626] hover:text-[#6455E8] transition-colors truncate"
-                  >
-                    {PERSONAL_INFO.links.email}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-[#F1EEFF] px-3 sm:px-3.5 py-2 min-h-[40px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href={`mailto:${PERSONAL_INFO.links.email}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-5 py-3 min-h-[44px] text-sm font-semibold text-white transition-all shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
+              >
+                <span>Write an Email</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <a
-                  href={PERSONAL_INFO.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#D6336C]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-card-editorial"
-                >
-                  <div>
-                    <p className="text-xs font-medium text-[#5F5D73]">LinkedIn</p>
-                    <p className="mt-1 text-sm font-semibold text-[#171626] group-hover:text-[#D6336C] transition-colors">
-                      Pratik Ghosh
-                    </p>
-                  </div>
-                  <ExternalLink
-                    className="h-4 w-4 text-[#5F5D73] group-hover:text-[#D6336C] transition-colors"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={PERSONAL_INFO.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-card-editorial"
-                >
-                  <div>
-                    <p className="text-xs font-medium text-[#5F5D73]">GitHub</p>
-                    <p className="mt-1 text-sm font-semibold text-[#171626] group-hover:text-[#6455E8] transition-colors">
-                      Pratik-dotcom-11
-                    </p>
-                  </div>
-                  <ExternalLink
-                    className="h-4 w-4 text-[#5F5D73] group-hover:text-[#6455E8] transition-colors"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F5D73] px-2 py-2">
+                <MapPin className="h-3.5 w-3.5 text-[#D6336C]" aria-hidden="true" />
+                <span>{PERSONAL_INFO.education.location}</span>
+              </span>
             </div>
           </div>
 
-          {/* Right Form Column */}
+          {/* Right Upgraded Contact Applications Grid */}
           <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 space-y-5 shadow-card-editorial"
-            >
-              <div className="hidden" aria-hidden="true">
-                <label htmlFor="contact-website">Website</label>
-                <input
-                  id="contact-website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={form.website}
-                  onChange={(e) => setForm((f) => ({...f, website: e.target.value}))}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-semibold text-[#171626] mb-2"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+              {/* Gmail / Email Card */}
+              <div className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#FECACA]/80 bg-[#FEF2F2]">
+                    <GmailAppIcon />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] px-3 py-1.5 min-h-[34px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Your Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm((f) => ({...f, name: e.target.value}))}
-                    placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] px-4 py-3 text-base sm:text-sm text-[#171626] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#6455E8] focus:ring-2 focus:ring-[#6455E8]/15 transition-all"
-                  />
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 text-[#EA4335]" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-semibold text-[#171626] mb-2"
+                <div className="mt-5 min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#EA4335]">
+                    Gmail
+                  </p>
+                  <a
+                    href={`mailto:${PERSONAL_INFO.links.email}`}
+                    className="mt-1 block font-display text-base sm:text-[17px] font-semibold text-[#171626] hover:text-[#EA4335] transition-colors truncate"
                   >
-                    Email Address
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm((f) => ({...f, email: e.target.value}))}
-                    placeholder="alex@example.com"
-                    className="w-full rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] px-4 py-3 text-base sm:text-sm text-[#171626] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#6455E8] focus:ring-2 focus:ring-[#6455E8]/15 transition-all"
-                  />
+                    {PERSONAL_INFO.links.email}
+                  </a>
+                  <a
+                    href={`mailto:${PERSONAL_INFO.links.email}`}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-colors"
+                  >
+                    <span>Direct inbox</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="block text-xs font-semibold text-[#171626] mb-2"
-                >
-                  Subject
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  required
-                  value={form.subject}
-                  onChange={(e) => setForm((f) => ({...f, subject: e.target.value}))}
-                  placeholder="Project collaboration or quick hello"
-                  className="w-full rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] px-4 py-3 text-base sm:text-sm text-[#171626] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#6455E8] focus:ring-2 focus:ring-[#6455E8]/15 transition-all"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-semibold text-[#171626] mb-2"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={5}
-                  required
-                  value={form.message}
-                  onChange={(e) => setForm((f) => ({...f, message: e.target.value}))}
-                  placeholder="Share what you're building or how we can collaborate..."
-                  className="w-full rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] px-4 py-3 text-base sm:text-sm text-[#171626] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#6455E8] focus:ring-2 focus:ring-[#6455E8]/15 transition-all resize-y"
-                />
-              </div>
-
-              {submitResult && (
-                <div
-                  role="status"
-                  className={`rounded-xl border px-4 py-3.5 text-sm ${
-                    submitResult.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-rose-200 bg-rose-50 text-rose-800'
-                  }`}
-                >
-                  <p>{submitResult.message}</p>
-                  {submitResult.mode === 'recorded' && (
-                    <a
-                      href={mailtoDirectHref}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6455E8] underline underline-offset-4"
-                    >
-                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Open in Email App</span>
-                    </a>
-                  )}
+              {/* LinkedIn Card */}
+              <a
+                href={PERSONAL_INFO.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#6455E8]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#B6A7FF]/55 bg-[#F1EEFF]">
+                    <LinkedInAppIcon />
+                  </div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#6455E8]/40 group-hover:bg-[#F1EEFF] group-hover:text-[#6455E8] transition-colors">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
-              )}
 
-              <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 pt-1">
-                <a
-                  href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="text-center sm:text-left text-xs font-medium text-[#5F5D73] hover:text-[#D6336C] transition-colors py-1"
-                >
-                  Prefer email? Open mailto link
-                </a>
+                <div className="mt-5 min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6455E8]">
+                    LinkedIn
+                  </p>
+                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] group-hover:text-[#6455E8] transition-colors truncate">
+                    Pratik Ghosh
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-[#5F5D73]">
+                    Professional profile &amp; network
+                  </p>
+                </div>
+              </a>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-60 px-6 py-3 min-h-[46px] text-sm font-semibold text-white transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
-                >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>{submitting ? 'Sending...' : 'Send Message'}</span>
-                </button>
-              </div>
-            </form>
+              {/* GitHub Card */}
+              <a
+                href={PERSONAL_INFO.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#171626]/40 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#E8E5EE] bg-[#F8F7FA]">
+                    <GitHubAppIcon />
+                  </div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#171626]/30 group-hover:bg-[#171626] group-hover:text-white transition-colors">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="mt-5 min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5F5D73]">
+                    GitHub
+                  </p>
+                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] transition-colors truncate">
+                    Pratik-dotcom-11
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-[#5F5D73]">
+                    Open-source code &amp; builds
+                  </p>
+                </div>
+              </a>
+
+              {/* Instagram Card */}
+              <a
+                href={PERSONAL_INFO.links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#E1306C]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#FBCFE8] bg-[#FDF0F5]">
+                    <InstagramAppIcon />
+                  </div>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#E1306C]/40 group-hover:bg-[#FDF0F5] group-hover:text-[#E1306C] transition-colors">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="mt-5 min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#E1306C]">
+                    Instagram
+                  </p>
+                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] group-hover:text-[#E1306C] transition-colors truncate">
+                    @_prytk__
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-[#5F5D73]">
+                    Life &amp; moments beyond code
+                  </p>
+                </div>
+              </a>
+            </div>
           </div>
         </motion.div>
       </div>
