@@ -6,12 +6,10 @@ import {PERSONAL_INFO} from '../../data/portfolioData';
 gsap.registerPlugin(ScrollTrigger);
 
 const LEAD_STATEMENT =
-  "I'm Pratik Ghosh, a Computer Science and Engineering student at JIS University, currently exploring the world of software development.";
+  "I'm Pratik Ghosh, a CSE (AI & ML) student at JIS University building practical web and AI products.";
 
-const SECONDARY_PARAGRAPHS = [
-  'I enjoy experimenting with modern technologies, developing practical applications, and learning how real-world digital products are designed and built.',
-  'My journey is driven by curiosity, creativity, and the desire to turn interesting ideas into useful solutions.',
-];
+const HIGHLIGHT_STATEMENT =
+  'Driven by curiosity and hands-on experimentation, I turn raw ideas into clean, real-world software.';
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -99,7 +97,7 @@ export function AboutSection() {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center">
           {/* Editorial Left Column */}
           <div className="lg:col-span-7">
             <div ref={headingRef}>
@@ -114,37 +112,27 @@ export function AboutSection() {
               </h2>
             </div>
 
-            <div className="mt-9 space-y-6 max-w-2xl">
-              <p className="about-para text-xl sm:text-2xl lg:text-[26px] font-semibold leading-[1.38] tracking-[-0.015em] text-[#171626]">
+            <div className="mt-7 space-y-4 max-w-2xl">
+              <p className="about-para text-xl sm:text-2xl lg:text-[25px] font-semibold leading-[1.36] tracking-[-0.015em] text-[#171626]">
                 {LEAD_STATEMENT}
               </p>
 
-              {SECONDARY_PARAGRAPHS.map((paragraph, idx) => (
-                <p
-                  key={idx}
-                  className={`about-para text-base sm:text-lg leading-[1.7] ${
-                    idx === 1 ? 'text-[#6455E8] font-medium' : 'text-[#5F5D73]'
-                  }`}
-                >
-                  {paragraph}
-                </p>
-              ))}
+              <p className="about-para text-base sm:text-lg leading-[1.65] text-[#6455E8] font-medium">
+                {HIGHLIGHT_STATEMENT}
+              </p>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-[#E8E5EE] grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl">
+            <div className="mt-9 pt-7 border-t border-[#E8E5EE] grid grid-cols-1 sm:grid-cols-2 gap-7 max-w-2xl">
               <div>
                 <h3 className="text-sm font-semibold text-[#171626]">How I Approach Problems</h3>
-                <p className="mt-2.5 text-sm text-[#5F5D73] leading-[1.68]">
-                  I start by breaking an idea down into what a user actually needs to do first,
-                  building a working prototype early, and iterating on structure, clarity, and
-                  real data flows.
+                <p className="mt-2 text-sm text-[#5F5D73] leading-[1.6]">
+                  Start with the core user need, ship a working prototype early, and refine clarity.
                 </p>
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#171626]">What I&apos;m Learning Next</h3>
-                <p className="mt-2.5 text-sm text-[#5F5D73] leading-[1.68]">
-                  Alongside my first-year CSE (AI &amp; ML) studies, I am deepening my understanding
-                  of full-stack architecture, TypeScript, Next.js, and practical AI integrations.
+                <p className="mt-2 text-sm text-[#5F5D73] leading-[1.6]">
+                  Full-stack TypeScript, Next.js, database systems, and applied AI workflows.
                 </p>
               </div>
             </div>
@@ -152,7 +140,7 @@ export function AboutSection() {
 
           {/* Right Editorial Ledger Column */}
           <div ref={ledgerRef} className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 shadow-card-editorial transition-shadow duration-200">
+            <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial transition-shadow duration-200">
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E8E5EE]">
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#6455E8]">
                   Profile Summary
@@ -160,11 +148,7 @@ export function AboutSection() {
                 <span className="text-xs font-medium text-[#D6336C]">Kolkata · India</span>
               </div>
 
-              <p className="mt-4 text-sm text-[#5F5D73] leading-[1.7]">
-                {PERSONAL_INFO.aboutDescription}
-              </p>
-
-              <dl className="mt-6 sm:mt-8 divide-y divide-[#E8E5EE] border-t border-[#E8E5EE]">
+              <dl className="mt-2 divide-y divide-[#E8E5EE]">
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Education</dt>
                   <dd className="text-sm font-semibold text-[#171626] sm:text-right">
