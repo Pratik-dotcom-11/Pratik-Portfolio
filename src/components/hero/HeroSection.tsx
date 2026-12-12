@@ -1,7 +1,7 @@
 import {motion} from 'motion/react';
 import {ArrowDown, ArrowRight, Download, Mail} from 'lucide-react';
 import {PERSONAL_INFO} from '../../data/portfolioData';
-import {HeroScene3D} from './HeroScene3D';
+import {HeroPortrait} from './HeroPortrait';
 
 interface HeroSectionProps {
   onOpenResume: () => void;
@@ -108,17 +108,10 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
             </motion.div>
           </div>
 
-          {/* Right Interactive 3D Sphere Stage */}
-          <motion.div
-            initial={{opacity: 0, scale: 0.97}}
-            animate={{opacity: 1, scale: 1}}
-            transition={{duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1]}}
-            className="lg:col-span-5 flex items-stretch"
-          >
-            <div className="w-full rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-br from-[#151326] via-[#0C0B16] to-[#08090D] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.48)] min-h-[260px] sm:min-h-[300px] md:min-h-[420px] lg:min-h-[540px]">
-              <HeroScene3D />
-            </div>
-          </motion.div>
+          {/* Right Floating Framed Portrait */}
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <HeroPortrait />
+          </div>
         </div>
 
         {/* Full-width architectural identity strip below split */}
