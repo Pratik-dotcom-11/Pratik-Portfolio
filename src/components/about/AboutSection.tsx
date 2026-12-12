@@ -5,8 +5,10 @@ import {PERSONAL_INFO} from '../../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ABOUT_PARAGRAPHS = [
-  "I'm Pratik Ghosh, a Computer Science and Engineering student at JIS University, currently exploring the world of software development.",
+const LEAD_STATEMENT =
+  "I'm Pratik Ghosh, a Computer Science and Engineering student at JIS University, currently exploring the world of software development.";
+
+const SECONDARY_PARAGRAPHS = [
   'I enjoy experimenting with modern technologies, developing practical applications, and learning how real-world digital products are designed and built.',
   'My journey is driven by curiosity, creativity, and the desire to turn interesting ideas into useful solutions.',
 ];
@@ -105,26 +107,32 @@ export function AboutSection() {
               <p className="text-xs font-mono tracking-wider text-[#00D9FF] mb-3">
                 About Me
               </p>
-              <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#F5F3FF]">
+              <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.025em] text-[#F5F3FF]">
                 Beyond the Code.
               </h2>
             </div>
 
-            <div className="mt-9 space-y-6 text-lg sm:text-xl lg:text-[22px] text-[#F5F3FF] leading-[1.55] max-w-2xl font-normal">
-              {ABOUT_PARAGRAPHS.map((paragraph, idx) => (
+            <div className="mt-9 space-y-6 max-w-2xl">
+              <p className="font-display text-xl sm:text-2xl lg:text-[26px] font-medium leading-[1.38] text-[#F5F3FF]">
+                {renderWordSpans(LEAD_STATEMENT, 0)}
+              </p>
+
+              {SECONDARY_PARAGRAPHS.map((paragraph, idx) => (
                 <p
                   key={idx}
-                  className={idx === 2 ? 'text-[#A78BFA]' : 'text-[#EFEBFB]'}
+                  className={`text-base sm:text-lg leading-[1.7] ${
+                    idx === 1 ? 'text-[#A78BFA]' : 'text-[#C4BFE0]'
+                  }`}
                 >
-                  {renderWordSpans(paragraph, idx)}
+                  {renderWordSpans(paragraph, idx + 1)}
                 </p>
               ))}
             </div>
 
-            <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl">
+            <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl">
               <div>
                 <h3 className="text-sm font-semibold text-[#F5F3FF]">How I Approach Problems</h3>
-                <p className="mt-2 text-sm text-[#A6A2C4] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[#A6A2C4] leading-[1.68]">
                   I start by breaking an idea down into what a user actually needs to do first,
                   building a working prototype early, and iterating on structure, clarity, and
                   real data flows.
@@ -132,7 +140,7 @@ export function AboutSection() {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#F5F3FF]">What I&apos;m Learning Next</h3>
-                <p className="mt-2 text-sm text-[#A6A2C4] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[#A6A2C4] leading-[1.68]">
                   Alongside my first-year CSE (AI &amp; ML) studies, I am deepening my understanding
                   of full-stack architecture, TypeScript, Next.js, and practical AI integrations.
                 </p>
@@ -144,37 +152,37 @@ export function AboutSection() {
           <div ref={ledgerRef} className="lg:col-span-5">
             <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.38)]">
               <p className="text-xs font-mono text-[#00D9FF]">Profile Summary</p>
-              <p className="mt-2.5 text-sm text-[#DED8F7] leading-relaxed">
+              <p className="mt-3 text-sm text-[#DED8F7] leading-[1.7]">
                 {PERSONAL_INFO.aboutDescription}
               </p>
 
               <dl className="mt-8 divide-y divide-white/10 border-t border-white/10">
                 <div className="py-4 flex items-baseline justify-between gap-4">
-                  <dt className="text-xs font-mono text-[#8E89B0]">Education</dt>
+                  <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Education</dt>
                   <dd className="text-sm font-medium text-[#F5F3FF] text-right">
                     {PERSONAL_INFO.education.degree}
                   </dd>
                 </div>
                 <div className="py-4 flex items-baseline justify-between gap-4">
-                  <dt className="text-xs font-mono text-[#8E89B0]">Institution</dt>
+                  <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Institution</dt>
                   <dd className="text-sm font-medium text-[#F5F3FF] text-right">
                     {PERSONAL_INFO.education.institution}
                   </dd>
                 </div>
                 <div className="py-4 flex items-baseline justify-between gap-4">
-                  <dt className="text-xs font-mono text-[#8E89B0]">Academic Level</dt>
+                  <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Academic Level</dt>
                   <dd className="text-sm font-medium text-[#F5F3FF] text-right">
                     {PERSONAL_INFO.education.level}
                   </dd>
                 </div>
                 <div className="py-4 flex items-baseline justify-between gap-4">
-                  <dt className="text-xs font-mono text-[#8E89B0]">Location</dt>
+                  <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Location</dt>
                   <dd className="text-sm font-medium text-[#F5F3FF] text-right">
                     {PERSONAL_INFO.education.location}
                   </dd>
                 </div>
                 <div className="py-4 flex items-baseline justify-between gap-4">
-                  <dt className="text-xs font-mono text-[#8E89B0]">Core Interests</dt>
+                  <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Core Interests</dt>
                   <dd className="text-sm font-medium text-[#A78BFA] text-right">
                     Web Engineering · SaaS · AI/ML
                   </dd>

@@ -8,15 +8,21 @@ import {createServer as createViteServer} from 'vite';
 dotenv.config();
 
 const PORT = 3000;
-const GITHUB_USERNAME = (process.env.GITHUB_USERNAME || 'Pratik-dotcom-11').replace(/[^a-zA-Z0-9-]/g, '') || 'Pratik-dotcom-11';
+const GITHUB_USERNAME =
+  (process.env.GITHUB_USERNAME || 'Pratik-dotcom-11').replace(/[^a-zA-Z0-9-]/g, '') ||
+  'Pratik-dotcom-11';
+const CACHE_SCHEMA_VERSION = 2;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const PARTIAL_RETRY_TTL_MS = 15 * 60 * 1000; // 15 minutes when contribution graph is temporarily unavailable
 const MANUAL_REFRESH_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 const CACHE_DIR = path.join(os.tmpdir(), 'pratik-portfolio-cache');
 const GITHUB_CACHE_FILE = path.join(CACHE_DIR, `github-${GITHUB_USERNAME}.json`);
 const CONTACT_LOG_FILE = path.join(CACHE_DIR, 'contact-submissions.json');
 
 interface CachedGitHubEntry {
+  version: number;
   timestamp: number;
+  ttlMs: number;
   manualRefreshTimestamp?: number;
   data: any;
 }
@@ -34,6 +40,30 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Other: '#94A3B8',
 };
 
+function sanitizeHttpUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    // Reject invalid URLs
+  }
+  return null;
+}
+
+function sanitizeRepoSlug(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
 function ensureCacheDir(): void {
   if (!fs.existsSync(CACHE_DIR)) {
     fs.mkdirSync(CACHE_DIR, {recursive: true});
@@ -45,11 +75,16 @@ function readDiskCache(): CachedGitHubEntry | null {
     if (!fs.existsSync(GITHUB_CACHE_FILE)) return null;
     const raw = fs.readFileSync(GITHUB_CACHE_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as CachedGitHubEntry;
-    if (parsed && typeof parsed.timestamp === 'number' && parsed.data) {
+    if (
+      parsed &&
+      parsed.version === CACHE_SCHEMA_VERSION &&
+      typeof parsed.timestamp === 'number' &&
+      parsed.data?.available === true
+    ) {
       return parsed;
     }
   } catch {
-    // Ignore corrupted cache
+    // Ignore corrupted or outdated cache
   }
   return null;
 }
@@ -66,8 +101,17 @@ function writeDiskCache(entry: CachedGitHubEntry): void {
 function mapEventLabel(type: string, payload: any): string {
   switch (type) {
     case 'PushEvent': {
-      const count = Array.isArray(payload?.commits) ? payload.commits.length : 1;
-      return count > 1 ? `Pushed ${count} commits` : 'Pushed commit';
+      const count = Array.isArray(payload?.commits)
+        ? payload.commits.length
+        : typeof payload?.size === 'number' && payload.size > 0
+          ? payload.size
+          : null;
+      if (count !== null && count > 0) {
+        return count > 1 ? `Pushed ${count} commits` : 'Pushed 1 commit';
+      }
+      const ref = typeof payload?.ref === 'string' ? payload.ref : '';
+      const branch = ref.replace(/^refs\/heads\//, '').trim();
+      return branch ? `Pushed to ${branch}` : 'Pushed commits';
     }
     case 'CreateEvent':
       return payload?.ref_type === 'repository'
@@ -81,6 +125,10 @@ function mapEventLabel(type: string, payload: any): string {
       return `${payload?.action || 'Updated'} pull request`;
     case 'IssuesEvent':
       return `${payload?.action || 'Updated'} issue`;
+    case 'ReleaseEvent':
+      return `${payload?.action || 'Published'} release`;
+    case 'DeleteEvent':
+      return `Deleted ${payload?.ref_type || 'branch'}`;
     default:
       return type.replace(/Event$/, '') + ' activity';
   }
@@ -122,8 +170,11 @@ async function fetchContributionsGraphQL(username: string, token: string) {
   }
 
   const json = (await response.json()) as any;
+  if (Array.isArray(json?.errors) && json.errors.length > 0) {
+    throw new Error(String(json.errors[0]?.message || 'GraphQL returned errors'));
+  }
   const calendar = json?.data?.user?.contributionsCollection?.contributionCalendar;
-  if (!calendar) {
+  if (!calendar || !Array.isArray(calendar.weeks)) {
     throw new Error('Missing contributionCalendar in GraphQL response');
   }
 
@@ -136,8 +187,8 @@ async function fetchContributionsGraphQL(username: string, token: string) {
   };
 
   const days = calendar.weeks.flatMap((week: any) =>
-    week.contributionDays.map((day: any) => ({
-      date: day.date,
+    (Array.isArray(week?.contributionDays) ? week.contributionDays : []).map((day: any) => ({
+      date: String(day.date),
       count: Number(day.contributionCount) || 0,
       level: levelMap[day.contributionLevel] ?? 0,
     }))
@@ -163,6 +214,10 @@ async function fetchContributionsPublic(username: string) {
   }
   const json = (await response.json()) as any;
   const rawDays = Array.isArray(json?.contributions) ? json.contributions : [];
+  if (rawDays.length === 0) {
+    throw new Error('Public calendar returned no contribution days');
+  }
+
   const totalLastYear =
     typeof json?.total?.lastYear === 'number'
       ? json.total.lastYear
@@ -179,30 +234,54 @@ async function fetchContributionsPublic(username: string) {
   };
 }
 
-async function buildFreshGitHubPayload() {
+async function fetchGitHubRestBundle(username: string, token?: string) {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'Pratik-Ghosh-Portfolio',
   };
-  const token = process.env.GITHUB_TOKEN?.trim();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
   const [userRes, reposRes, eventsRes] = await Promise.all([
-    fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USERNAME)}`, {
+    fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
       headers,
       signal: AbortSignal.timeout(8000),
     }),
-    fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USERNAME)}/repos?per_page=100&sort=updated`, {
-      headers,
-      signal: AbortSignal.timeout(8000),
-    }),
-    fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USERNAME)}/events/public?per_page=12`, {
-      headers,
-      signal: AbortSignal.timeout(8000),
-    }),
+    fetch(
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`,
+      {
+        headers,
+        signal: AbortSignal.timeout(8000),
+      }
+    ),
+    fetch(
+      `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=15`,
+      {
+        headers,
+        signal: AbortSignal.timeout(8000),
+      }
+    ),
   ]);
+
+  return {userRes, reposRes, eventsRes};
+}
+
+async function buildFreshGitHubPayload(previousContributions?: any) {
+  const configuredToken = process.env.GITHUB_TOKEN?.trim() || '';
+  let authMode: 'token' | 'public' = configuredToken ? 'token' : 'public';
+
+  let {userRes, reposRes, eventsRes} = await fetchGitHubRestBundle(
+    GITHUB_USERNAME,
+    configuredToken || undefined
+  );
+
+  // If a configured GITHUB_TOKEN is invalid/expired/rate-limited, retry cleanly without token
+  if (configuredToken && (userRes.status === 401 || reposRes.status === 401)) {
+    console.warn('Configured GITHUB_TOKEN was rejected by GitHub; falling back to public REST API.');
+    authMode = 'public';
+    ({userRes, reposRes, eventsRes} = await fetchGitHubRestBundle(GITHUB_USERNAME));
+  }
 
   if (!userRes.ok || !reposRes.ok) {
     throw new Error(`GitHub REST failed (${userRes.status}/${reposRes.status})`);
@@ -222,40 +301,53 @@ async function buildFreshGitHubPayload() {
     source: 'unavailable',
   };
 
-  if (token) {
+  if (configuredToken && authMode === 'token') {
     try {
-      contributions = await fetchContributionsGraphQL(GITHUB_USERNAME, token);
+      contributions = await fetchContributionsGraphQL(GITHUB_USERNAME, configuredToken);
     } catch {
       try {
         contributions = await fetchContributionsPublic(GITHUB_USERNAME);
       } catch {
-        // Keep unavailable fallback
+        // Handled below
       }
     }
   } else {
     try {
       contributions = await fetchContributionsPublic(GITHUB_USERNAME);
     } catch {
-      // Keep unavailable fallback
+      // Handled below
     }
+  }
+
+  // If contributions API had a transient hiccup, preserve prior cached calendar instead of blanking it
+  const contributionsDegraded = contributions.source === 'unavailable';
+  if (
+    contributionsDegraded &&
+    previousContributions &&
+    previousContributions.source !== 'unavailable' &&
+    Array.isArray(previousContributions.days) &&
+    previousContributions.days.length > 0
+  ) {
+    contributions = previousContributions;
   }
 
   const repos = (Array.isArray(reposJson) ? reposJson : [])
     .filter((r) => !r.fork)
     .map((r) => ({
-      id: r.id,
-      name: r.name,
-      fullName: r.full_name,
-      htmlUrl: r.html_url,
-      homepage: r.homepage && String(r.homepage).trim().length > 0 ? String(r.homepage).trim() : null,
-      description: r.description || null,
-      language: r.language || null,
-      topics: Array.isArray(r.topics) ? r.topics : [],
+      id: Number(r.id),
+      name: String(r.name),
+      fullName: String(r.full_name),
+      htmlUrl: sanitizeHttpUrl(r.html_url) || `https://github.com/${GITHUB_USERNAME}`,
+      homepage: sanitizeHttpUrl(r.homepage),
+      description: typeof r.description === 'string' && r.description.trim() ? r.description.trim() : null,
+      language: typeof r.language === 'string' && r.language.trim() ? r.language.trim() : null,
+      topics: Array.isArray(r.topics) ? r.topics.map(String) : [],
       stargazersCount: Number(r.stargazers_count) || 0,
       forksCount: Number(r.forks_count) || 0,
-      pushedAt: r.pushed_at,
-      updatedAt: r.updated_at,
-    }));
+      pushedAt: String(r.pushed_at),
+      updatedAt: String(r.updated_at),
+    }))
+    .sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt));
 
   const langCounts = new Map<string, number>();
   for (const repo of repos) {
@@ -272,36 +364,49 @@ async function buildFreshGitHubPayload() {
       color: LANGUAGE_COLORS[name] || LANGUAGE_COLORS.Other,
     }));
 
-  const recentActivity = (Array.isArray(eventsJson) ? eventsJson : []).slice(0, 6).map((evt) => ({
-    id: String(evt.id),
-    type: String(evt.type),
-    repoName: String(evt.repo?.name || `${GITHUB_USERNAME}`),
-    repoUrl: `https://github.com/${evt.repo?.name || GITHUB_USERNAME}`,
-    actionLabel: mapEventLabel(String(evt.type), evt.payload),
-    createdAt: String(evt.created_at),
-  }));
+  const recentActivity = (Array.isArray(eventsJson) ? eventsJson : []).slice(0, 6).map((evt) => {
+    const safeSlug = sanitizeRepoSlug(evt.repo?.name);
+    return {
+      id: String(evt.id),
+      type: String(evt.type),
+      repoName: safeSlug || GITHUB_USERNAME,
+      repoUrl: safeSlug ? `https://github.com/${safeSlug}` : `https://github.com/${GITHUB_USERNAME}`,
+      actionLabel: mapEventLabel(String(evt.type), evt.payload),
+      createdAt: String(evt.created_at),
+    };
+  });
 
   const now = Date.now();
+  const ttlMs = contributionsDegraded ? PARTIAL_RETRY_TTL_MS : CACHE_TTL_MS;
+
   return {
-    available: true,
-    stale: false,
-    cachedAt: new Date(now).toISOString(),
-    nextRefreshAt: new Date(now + CACHE_TTL_MS).toISOString(),
-    profile: {
-      login: userJson.login,
-      name: userJson.name || 'Pratik Ghosh',
-      bio: userJson.bio || null,
-      avatarUrl: userJson.avatar_url,
-      htmlUrl: userJson.html_url,
-      publicRepos: Number(userJson.public_repos) || repos.length,
-      followers: Number(userJson.followers) || 0,
-      following: Number(userJson.following) || 0,
-      location: userJson.location || 'Kolkata, India',
+    ttlMs,
+    payload: {
+      available: true,
+      stale: false,
+      cachedAt: new Date(now).toISOString(),
+      nextRefreshAt: new Date(now + ttlMs).toISOString(),
+      authMode,
+      profile: {
+        login: String(userJson.login || GITHUB_USERNAME),
+        name: String(userJson.name || userJson.login || GITHUB_USERNAME),
+        bio: typeof userJson.bio === 'string' && userJson.bio.trim() ? userJson.bio.trim() : null,
+        avatarUrl: sanitizeHttpUrl(userJson.avatar_url) || '',
+        htmlUrl: sanitizeHttpUrl(userJson.html_url) || `https://github.com/${GITHUB_USERNAME}`,
+        publicRepos:
+          typeof userJson.public_repos === 'number' ? userJson.public_repos : repos.length,
+        followers: typeof userJson.followers === 'number' ? userJson.followers : 0,
+        following: typeof userJson.following === 'number' ? userJson.following : 0,
+        location:
+          typeof userJson.location === 'string' && userJson.location.trim()
+            ? userJson.location.trim()
+            : null,
+      },
+      repos,
+      languages,
+      contributions,
+      recentActivity,
     },
-    repos,
-    languages,
-    contributions,
-    recentActivity,
   };
 }
 
@@ -311,7 +416,8 @@ async function getGitHubData(forceRefresh = false) {
     memoryCache = readDiskCache();
   }
 
-  if (memoryCache && !forceRefresh && now - memoryCache.timestamp < CACHE_TTL_MS) {
+  const effectiveTtl = memoryCache?.ttlMs ?? CACHE_TTL_MS;
+  if (memoryCache && !forceRefresh && now - memoryCache.timestamp < effectiveTtl) {
     return memoryCache.data;
   }
 
@@ -321,19 +427,24 @@ async function getGitHubData(forceRefresh = false) {
     memoryCache.manualRefreshTimestamp &&
     now - memoryCache.manualRefreshTimestamp < MANUAL_REFRESH_COOLDOWN_MS
   ) {
-    return memoryCache.data;
+    return {
+      ...memoryCache.data,
+      refreshThrottled: true,
+    };
   }
 
   try {
-    const freshData = await buildFreshGitHubPayload();
+    const {ttlMs, payload} = await buildFreshGitHubPayload(memoryCache?.data?.contributions);
     const entry: CachedGitHubEntry = {
+      version: CACHE_SCHEMA_VERSION,
       timestamp: now,
+      ttlMs,
       manualRefreshTimestamp: forceRefresh ? now : memoryCache?.manualRefreshTimestamp,
-      data: freshData,
+      data: payload,
     };
     memoryCache = entry;
     writeDiskCache(entry);
-    return freshData;
+    return payload;
   } catch (err) {
     if (memoryCache?.data) {
       return {
@@ -345,7 +456,7 @@ async function getGitHubData(forceRefresh = false) {
       available: false,
       stale: false,
       cachedAt: new Date(now).toISOString(),
-      nextRefreshAt: new Date(now + 15 * 60 * 1000).toISOString(),
+      nextRefreshAt: new Date(now + PARTIAL_RETRY_TTL_MS).toISOString(),
       profile: null,
       repos: [],
       languages: [],
@@ -377,7 +488,16 @@ async function startServer() {
   app.get('/api/github', async (req, res) => {
     const force = req.query.refresh === '1';
     const data = await getGitHubData(force);
-    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=82800');
+    if (
+      force ||
+      !data.available ||
+      data.stale ||
+      data.contributions?.source === 'unavailable'
+    ) {
+      res.setHeader('Cache-Control', 'no-store');
+    } else {
+      res.setHeader('Cache-Control', 'private, max-age=300');
+    }
     res.json(data);
   });
 

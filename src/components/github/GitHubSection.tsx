@@ -63,6 +63,20 @@ function formatShortDate(isoDate: string): string {
   return d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 }
 
+function formatCalendarDate(dateStr: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (match) {
+    const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    return d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  }
+  return formatShortDate(dateStr);
+}
+
 function formatRelativeTime(isoDate: string): string {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return '';
@@ -86,17 +100,36 @@ export function GitHubSection({
   const weeks = useMemo(() => {
     const days = data?.contributions?.days || [];
     if (days.length === 0) return [];
-    const recentDays = days.slice(-364);
-    const columns: GitHubContributionDay[][] = [];
-    for (let i = 0; i < recentDays.length; i += 7) {
-      columns.push(recentDays.slice(i, i + 7));
+
+    const columns: (GitHubContributionDay | null)[][] = [];
+    let currentWeek: (GitHubContributionDay | null)[] = new Array(7).fill(null);
+
+    for (const day of days) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.date);
+      const utcDay = match
+        ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay()
+        : 0;
+      if (utcDay === 0 && currentWeek.some((cell) => cell !== null)) {
+        columns.push(currentWeek);
+        currentWeek = new Array(7).fill(null);
+      }
+      currentWeek[utcDay] = day;
     }
-    return columns;
+
+    if (currentWeek.some((cell) => cell !== null)) {
+      columns.push(currentWeek);
+    }
+
+    return columns.slice(-53);
   }, [data?.contributions?.days]);
 
   const recentRepos = useMemo(() => {
     return (data?.repos || []).slice(0, 6);
   }, [data?.repos]);
+
+  const totalLanguageRepos = useMemo(() => {
+    return (data?.languages || []).reduce((sum, lang) => sum + lang.count, 0) || 1;
+  }, [data?.languages]);
 
   const profile = data?.profile;
 
@@ -114,7 +147,7 @@ export function GitHubSection({
             <p className="text-xs font-mono tracking-wider text-[#00D9FF] mb-3">
               GitHub Activity
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#F5F3FF]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#F5F3FF]">
               Open Code &amp; Commit Cadence.
             </h2>
             <p className="mt-3 text-sm text-[#A6A2C4] max-w-2xl">
@@ -123,6 +156,11 @@ export function GitHubSection({
                 @{profile?.login || 'Pratik-dotcom-11'}
               </span>
               , cached and refreshed automatically every 24 hours.
+              {data?.refreshThrottled && (
+                <span className="ml-2 font-mono text-xs text-[#A78BFA]">
+                  (Recently synced · 5-min refresh cooldown active)
+                </span>
+              )}
             </p>
           </div>
 
@@ -131,7 +169,7 @@ export function GitHubSection({
               type="button"
               onClick={onRefresh}
               disabled={loading || refreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#A78BFA]/25 bg-[#151326]/90 hover:border-[#00D9FF]/50 px-4 py-2.5 text-xs font-medium text-[#DED8F7] hover:text-[#F5F3FF] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#A78BFA]/25 bg-[#151326] hover:border-[#00D9FF]/50 px-4 py-2.5 text-xs font-medium text-[#DED8F7] hover:text-[#F5F3FF] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -158,7 +196,7 @@ export function GitHubSection({
             {[1, 2, 3, 4].map((slot) => (
               <div
                 key={slot}
-                className="h-28 rounded-2xl border border-white/10 bg-[#151326]/70 animate-pulse p-6"
+                className="h-28 rounded-2xl border border-white/10 bg-[#151326] animate-pulse p-6"
               />
             ))}
           </div>
@@ -193,11 +231,11 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.04}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
               >
                 <p className="text-xs font-mono text-[#8E89B0]">Public Repositories</p>
                 <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
-                  <AnimatedCounter value={profile?.publicRepos ?? data.repos.length} />
+                  <AnimatedCounter value={profile?.publicRepos ?? null} />
                 </p>
               </motion.div>
 
@@ -206,7 +244,7 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.1}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 sm:p-6 hover:border-[#00D9FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#00D9FF]/55 transition-colors"
               >
                 <p className="text-xs font-mono text-[#8E89B0]">Contributions (Last Year)</p>
                 <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#00D9FF] tabular-nums">
@@ -219,11 +257,11 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.16}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
               >
                 <p className="text-xs font-mono text-[#8E89B0]">Followers</p>
                 <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
-                  <AnimatedCounter value={profile?.followers ?? 0} />
+                  <AnimatedCounter value={profile?.followers ?? null} />
                 </p>
               </motion.div>
 
@@ -232,11 +270,11 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.22}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
               >
                 <p className="text-xs font-mono text-[#8E89B0]">Following</p>
                 <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
-                  <AnimatedCounter value={profile?.following ?? 0} />
+                  <AnimatedCounter value={profile?.following ?? null} />
                 </p>
               </motion.div>
             </div>
@@ -247,7 +285,7 @@ export function GitHubSection({
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, amount: 0.15}}
               transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
-              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-5 sm:p-7"
+              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-7"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
@@ -256,7 +294,7 @@ export function GitHubSection({
                   </h3>
                   <p className="text-xs font-mono text-[#8E89B0] mt-0.5 min-h-[1rem]">
                     {hoveredDay
-                      ? `${hoveredDay.count} contribution${hoveredDay.count === 1 ? '' : 's'} on ${formatShortDate(hoveredDay.date)}`
+                      ? `${hoveredDay.count} contribution${hoveredDay.count === 1 ? '' : 's'} on ${formatCalendarDate(hoveredDay.date)}`
                       : data.contributions.source !== 'unavailable'
                         ? 'Hover any cell to inspect daily commit activity'
                         : 'Contribution calendar temporarily unavailable'}
@@ -280,18 +318,26 @@ export function GitHubSection({
                   <div className="inline-grid grid-flow-col gap-1 min-w-max">
                     {weeks.map((week, wIdx) => (
                       <div key={wIdx} className="grid grid-rows-7 gap-1">
-                        {week.map((day) => (
-                          <button
-                            key={day.date}
-                            type="button"
-                            onMouseEnter={() => setHoveredDay(day)}
-                            onFocus={() => setHoveredDay(day)}
-                            aria-label={`${day.count} contributions on ${day.date}`}
-                            className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF] ${
-                              LEVEL_CLASSES[day.level]
-                            }`}
-                          />
-                        ))}
+                        {week.map((day, dIdx) =>
+                          day ? (
+                            <button
+                              key={day.date}
+                              type="button"
+                              onMouseEnter={() => setHoveredDay(day)}
+                              onFocus={() => setHoveredDay(day)}
+                              aria-label={`${day.count} contributions on ${day.date}`}
+                              className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF] ${
+                                LEVEL_CLASSES[day.level]
+                              }`}
+                            />
+                          ) : (
+                            <span
+                              key={`empty-${wIdx}-${dIdx}`}
+                              className="h-3 w-3"
+                              aria-hidden="true"
+                            />
+                          )
+                        )}
                       </div>
                     ))}
                   </div>
@@ -304,28 +350,33 @@ export function GitHubSection({
             </motion.div>
 
             {/* Languages & Recent Activity Split */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <motion.div
                 initial={{opacity: 0, y: 16}}
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.15}}
                 transition={{duration: 0.45}}
-                className="lg:col-span-5 rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-6"
+                className="lg:col-span-5 rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 flex flex-col justify-between"
               >
-                <h3 className="font-display text-lg font-semibold text-[#F5F3FF]">
-                  Repository Languages
-                </h3>
-                <p className="text-xs text-[#8E89B0] mt-1">
-                  Primary language distribution across public repositories
-                </p>
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-[#F5F3FF]">
+                    Repository Languages
+                  </h3>
+                  <p className="text-xs text-[#8E89B0] mt-1">
+                    Primary language distribution across public repositories
+                  </p>
+                </div>
 
                 {data.languages.length > 0 ? (
-                  <>
-                    <div className="mt-5 h-2.5 w-full rounded-full overflow-hidden flex bg-[#08090D]">
+                  <div className="mt-5 flex-1 flex flex-col justify-between">
+                    <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#08090D]">
                       {data.languages.map((lang) => (
                         <div
                           key={lang.name}
-                          style={{width: `${lang.percentage}%`, backgroundColor: lang.color}}
+                          style={{
+                            width: `${(lang.count / totalLanguageRepos) * 100}%`,
+                            backgroundColor: lang.color,
+                          }}
                           title={`${lang.name}: ${lang.percentage}%`}
                         />
                       ))}
@@ -350,7 +401,7 @@ export function GitHubSection({
                         </li>
                       ))}
                     </ul>
-                  </>
+                  </div>
                 ) : (
                   <p className="mt-4 text-sm text-[#A6A2C4]">No language data available.</p>
                 )}
@@ -361,7 +412,7 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.15}}
                 transition={{duration: 0.45, delay: 0.08}}
-                className="lg:col-span-7 rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/85 p-6"
+                className="lg:col-span-7 rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-semibold text-[#F5F3FF] flex items-center gap-2">

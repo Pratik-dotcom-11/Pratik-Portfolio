@@ -61,7 +61,13 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#A6A2C4]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#A6A2C4]">
+                <a href="#about" className="hover:text-[#F5F3FF] transition-colors">
+                  About
+                </a>
+                <a href="#projects" className="hover:text-[#F5F3FF] transition-colors">
+                  Projects
+                </a>
                 <a
                   href={PERSONAL_INFO.links.github}
                   target="_blank"

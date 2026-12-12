@@ -17,10 +17,31 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
+function createBrushedMetalBumpTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      const shade = 112 + Math.floor(Math.sin(y * 0.45) * 18 + (Math.random() * 14 - 7));
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(0, y, 256, 1);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = maxAnisotropy;
+  return texture;
+}
+
 function MobileSphereFallback() {
   return (
     <div
-      className="relative h-full w-full min-h-[340px] flex items-center justify-center overflow-hidden"
+      className="relative h-full w-full min-h-[320px] flex items-center justify-center overflow-hidden"
       style={{
         backgroundImage:
           'radial-gradient(circle at 50% 50%, rgba(120,87,255,0.22), rgba(0,217,255,0.08) 45%, transparent 72%)',
@@ -28,16 +49,11 @@ function MobileSphereFallback() {
       aria-label="Abstract geometric sphere artwork"
       role="img"
     >
-      <div className="relative h-44 w-44 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#2E2559_0%,#151326_48%,#08090D_100%)] shadow-[0_0_50px_rgba(120,87,255,0.25)] flex items-center justify-center">
-        <div className="h-52 w-52 rounded-full border border-[#00D9FF]/30 rotate-12 scale-x-125 scale-y-50" />
+      <div className="relative h-44 w-44 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#322863_0%,#151326_52%,#08090D_100%)] shadow-[0_0_50px_rgba(120,87,255,0.26)] flex items-center justify-center">
+        <div className="h-56 w-56 rounded-full border border-[#00D9FF]/35 rotate-12 scale-x-125 scale-y-50" />
+        <div className="absolute h-48 w-48 rounded-full border border-[#A78BFA]/25 -rotate-12 scale-x-125 scale-y-45" />
         <div className="absolute h-3 w-3 -top-2 right-10 rounded-full bg-[#00D9FF]" />
         <div className="absolute h-2.5 w-2.5 bottom-5 left-2 rounded-full bg-[#A78BFA]" />
-      </div>
-      <div className="pointer-events-none absolute top-5 left-4 rounded-xl border border-[#A78BFA]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#A78BFA]">
-        &lt;React /&gt;
-      </div>
-      <div className="pointer-events-none absolute bottom-5 right-4 rounded-xl border border-[#00D9FF]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#00D9FF]">
-        TypeScript
       </div>
     </div>
   );
@@ -79,7 +95,7 @@ export function HeroScene3D() {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
 
     const width = container.clientWidth || 520;
@@ -96,84 +112,104 @@ export function HeroScene3D() {
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.2, 7.6);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.15, 7.8);
 
-    const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.0);
+    const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.05);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xf5f3ff, 2.35);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const purpleLight = new THREE.PointLight(0x7857ff, 4.8, 20);
+    const purpleLight = new THREE.PointLight(0x7857ff, 5.2, 20);
     purpleLight.position.set(-3.6, 2.4, 3.4);
     scene.add(purpleLight);
 
-    const cyanLight = new THREE.PointLight(0x00d9ff, 3.8, 18);
+    const cyanLight = new THREE.PointLight(0x00d9ff, 4.2, 18);
     cyanLight.position.set(3.8, -2.2, 3.0);
     scene.add(cyanLight);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Lightweight PBR metallic sphere (MeshStandardMaterial avoids heavy physical iridescence passes)
-    const sphereCoreGeo = new THREE.SphereGeometry(1.36, 28, 28);
+    // 1. Machined dark-titanium central sphere with procedural brushed metal bump map
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const bumpTex = createBrushedMetalBumpTexture(maxAniso);
+
+    const sphereCoreGeo = new THREE.SphereGeometry(1.18, 32, 32);
     const sphereCoreMat = new THREE.MeshStandardMaterial({
-      color: 0x1b1736,
-      metalness: 0.92,
-      roughness: 0.16,
+      color: 0x1a1636,
+      metalness: 0.94,
+      roughness: 0.22,
+      bumpMap: bumpTex,
+      bumpScale: 0.015,
     });
     const sphereCoreMesh = new THREE.Mesh(sphereCoreGeo, sphereCoreMat);
     rootGroup.add(sphereCoreMesh);
 
-    const latticeGeo = new THREE.IcosahedronGeometry(1.62, 1);
-    const latticeMat = new THREE.MeshBasicMaterial({
+    // 2. Sculptural twisted torus-knot ribbon orbiting core
+    const knotGeo = new THREE.TorusKnotGeometry(1.42, 0.035, 84, 10, 2, 3);
+    const knotMat = new THREE.MeshStandardMaterial({
       color: 0x7857ff,
+      emissive: 0x3b1f9e,
+      emissiveIntensity: 0.45,
+      metalness: 0.88,
+      roughness: 0.18,
+    });
+    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+    rootGroup.add(knotMesh);
+
+    // 3. Outer precision geodesic lattice
+    const latticeGeo = new THREE.IcosahedronGeometry(1.88, 1);
+    const latticeMat = new THREE.MeshBasicMaterial({
+      color: 0xa78bfa,
       wireframe: true,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.16,
     });
     const latticeMesh = new THREE.Mesh(latticeGeo, latticeMat);
     rootGroup.add(latticeMesh);
 
-    const ring1Geo = new THREE.TorusGeometry(2.15, 0.022, 10, 64);
+    // 4. Precision gimbal rings (Silver, Neon Cyan, Electric Purple)
+    const ring1Geo = new THREE.TorusGeometry(2.22, 0.02, 10, 64);
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0xa78bfa,
-      metalness: 0.94,
-      roughness: 0.16,
+      color: 0xe2e8f0,
+      metalness: 0.96,
+      roughness: 0.14,
     });
     const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
     ring1.rotation.set(Math.PI / 3, 0.35, 0);
     rootGroup.add(ring1);
 
-    const ring2Geo = new THREE.TorusGeometry(2.58, 0.018, 10, 64);
+    const ring2Geo = new THREE.TorusGeometry(2.62, 0.018, 10, 64);
     const ring2Mat = new THREE.MeshStandardMaterial({
       color: 0x00d9ff,
-      emissive: 0x00485a,
-      emissiveIntensity: 0.4,
+      emissive: 0x004e64,
+      emissiveIntensity: 0.45,
       metalness: 0.88,
-      roughness: 0.2,
+      roughness: 0.18,
     });
     const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
     ring2.rotation.set(-Math.PI / 4, -0.45, 0.4);
     rootGroup.add(ring2);
 
-    const ring3Geo = new THREE.TorusGeometry(2.96, 0.014, 8, 56);
+    const ring3Geo = new THREE.TorusGeometry(2.98, 0.014, 8, 56);
     const ring3Mat = new THREE.MeshStandardMaterial({
       color: 0x7857ff,
-      metalness: 0.85,
-      roughness: 0.22,
+      metalness: 0.86,
+      roughness: 0.2,
     });
     const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
     ring3.rotation.set(0.28, Math.PI / 3, -0.22);
     rootGroup.add(ring3);
 
+    // 5. Orbiting metallic satellite spheres
     const sphereConfigs = [
-      {radius: 0.22, orbit: 2.15, speed: 0.6, offset: 0.4, color: 0xf5f3ff, metal: 0.96, rough: 0.1, tilt: 0.45},
-      {radius: 0.16, orbit: 2.58, speed: -0.48, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.16, tilt: -0.6},
-      {radius: 0.15, orbit: 2.58, speed: -0.48, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.15, tilt: -0.6},
-      {radius: 0.19, orbit: 2.96, speed: 0.35, offset: 1.2, color: 0xa78bfa, metal: 0.9, rough: 0.16, tilt: 0.72},
+      {radius: 0.2, orbit: 2.22, speed: 0.58, offset: 0.4, color: 0xf5f3ff, metal: 0.98, rough: 0.08, tilt: 0.45},
+      {radius: 0.15, orbit: 2.62, speed: -0.45, offset: 2.1, color: 0x00d9ff, metal: 0.85, rough: 0.15, tilt: -0.6},
+      {radius: 0.14, orbit: 2.62, speed: -0.45, offset: 5.2, color: 0x7857ff, metal: 0.9, rough: 0.15, tilt: -0.6},
+      {radius: 0.17, orbit: 2.98, speed: 0.34, offset: 1.2, color: 0xa78bfa, metal: 0.92, rough: 0.16, tilt: 0.72},
     ];
 
     const orbitalGeo = new THREE.SphereGeometry(1, 16, 16);
@@ -205,7 +241,7 @@ export function HeroScene3D() {
       });
     }
 
-    // 48 lightweight particles
+    // 6. Lightweight starfield (48 points)
     const particleCount = 48;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -219,7 +255,7 @@ export function HeroScene3D() {
     for (let i = 0; i < particleCount; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      const r = 3.0 + Math.random() * 2.1;
+      const r = 3.1 + Math.random() * 2.1;
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
@@ -234,7 +270,7 @@ export function HeroScene3D() {
     particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const particlesMat = new THREE.PointsMaterial({
-      size: 0.05,
+      size: 0.048,
       vertexColors: true,
       transparent: true,
       opacity: 0.72,
@@ -321,14 +357,16 @@ export function HeroScene3D() {
 
       rootGroup.rotation.x = THREE.MathUtils.damp(rootGroup.rotation.x, targetRotX, 4.5, delta);
       rootGroup.rotation.y = THREE.MathUtils.damp(rootGroup.rotation.y, targetRotY, 4.5, delta);
-      rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.11;
+      rootGroup.position.y = Math.sin(elapsed * 0.9) * 0.1;
 
       sphereCoreMesh.rotation.y += delta * (0.24 + impulseVel * 0.35);
-      latticeMesh.rotation.y -= delta * 0.18;
+      knotMesh.rotation.x += delta * 0.18;
+      knotMesh.rotation.y -= delta * 0.22;
+      latticeMesh.rotation.y -= delta * 0.14;
 
-      ring1.rotation.z += delta * 0.24;
+      ring1.rotation.z += delta * 0.22;
       ring2.rotation.x -= delta * 0.18;
-      ring3.rotation.y += delta * 0.16;
+      ring3.rotation.y += delta * 0.15;
 
       for (const orb of orbitalMeshes) {
         const angle = elapsed * orb.speed + orb.offset;
@@ -344,7 +382,6 @@ export function HeroScene3D() {
     const tick = (now = 0) => {
       if (disposed || !isInViewport || !isTabVisible) return;
 
-      // Cap WebGL render rate to ~30fps on standard GPUs so scrolling & UI stay effortless
       if (!isSoftwareGl && now - lastDrawTime < 30) {
         frameId = requestAnimationFrame(tick);
         return;
@@ -416,8 +453,11 @@ export function HeroScene3D() {
       container.removeEventListener('pointerleave', handlePointerLeave);
       container.removeEventListener('click', handleClick);
 
+      bumpTex.dispose();
       sphereCoreGeo.dispose();
       sphereCoreMat.dispose();
+      knotGeo.dispose();
+      knotMat.dispose();
       latticeGeo.dispose();
       latticeMat.dispose();
       ring1Geo.dispose();
@@ -447,37 +487,19 @@ export function HeroScene3D() {
       className="relative h-full w-full min-h-[420px] lg:min-h-[540px] select-none"
       style={{
         backgroundImage:
-          'radial-gradient(circle at 48% 48%, rgba(120,87,255,0.16), rgba(0,217,255,0.08) 46%, transparent 72%)',
+          'radial-gradient(circle at 48% 48%, rgba(120,87,255,0.18), rgba(0,217,255,0.08) 46%, transparent 72%)',
       }}
     >
       <div
         ref={mountRef}
         className="relative h-full w-full cursor-grab active:cursor-grabbing"
-        aria-label="Interactive 3D abstract sphere — move cursor or click to spin"
+        aria-label="Interactive 3D metallic sculpture — move cursor or click to spin"
         role="img"
       />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-6 left-6 rounded-xl border border-[#A78BFA]/20 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#A78BFA]"
-      >
-        &lt;React /&gt;
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-14 right-6 rounded-xl border border-[#00D9FF]/25 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#00D9FF]"
-      >
-        AI · ML
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-12 left-6 rounded-xl border border-white/12 bg-[#151326] px-3 py-1.5 text-xs font-mono text-[#F5F3FF]"
-      >
-        TypeScript
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 right-5 text-[11px] font-mono text-[#8E89B0]"
+        className="pointer-events-none absolute bottom-5 right-6 text-[11px] font-mono text-[#8E89B0]"
       >
         Move cursor or click to spin
       </div>

@@ -133,7 +133,7 @@ export function SkillsSection() {
             <p className="text-xs font-mono tracking-wider text-[#A78BFA] mb-3">
               Skills &amp; Technologies
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#F5F3FF] max-w-2xl">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#F5F3FF] max-w-2xl">
               Tools Used in Real Builds &amp; Active Exploration.
             </h2>
           </div>
@@ -150,7 +150,7 @@ export function SkillsSection() {
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#7857FF] text-[#F5F3FF]'
                       : 'text-[#A6A2C4] hover:text-[#F5F3FF]'
@@ -203,7 +203,6 @@ export function SkillsSection() {
           })}
         </div>
 
-        {/* Dynamic Technology Cards (Zero continuous JS loops or backdrop-blur overhead) */}
         <AnimatePresence mode="wait">
           <motion.div
             key={`${selectedCategory}-${tierFilter}`}
@@ -215,11 +214,16 @@ export function SkillsSection() {
           >
             {visibleGroups.map((group) => (
               <div key={group.id}>
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
-                  <h3 className="font-display text-xl font-semibold text-[#F5F3FF] flex items-center gap-2.5">
-                    <Wrench className="h-4 w-4 text-[#7857FF]" aria-hidden="true" />
-                    <span>{group.label}</span>
-                  </h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-5 border-b border-white/6">
+                  <div className="flex items-center gap-3">
+                    <h3 className="font-display text-xl font-semibold text-[#F5F3FF] flex items-center gap-2.5">
+                      <Wrench className="h-4 w-4 text-[#7857FF]" aria-hidden="true" />
+                      <span>{group.label}</span>
+                    </h3>
+                    <span className="text-xs font-mono text-[#7857FF] tabular-nums">
+                      {String(group.items.length).padStart(2, '0')}
+                    </span>
+                  </div>
                   <p className="text-sm text-[#8E89B0]">{group.description}</p>
                 </div>
 
@@ -229,7 +233,7 @@ export function SkillsSection() {
                     return (
                       <div
                         key={item.name}
-                        className={`group relative rounded-2xl p-5 border transition-transform transition-colors duration-200 hover:-translate-y-1 ${
+                        className={`group relative rounded-2xl p-5 border transition-transform transition-colors duration-200 hover:-translate-y-0.5 ${
                           isPracticed
                             ? 'bg-[#151326] border-[#A78BFA]/18 hover:border-[#7857FF]/65 hover:shadow-[0_12px_32px_rgba(120,87,255,0.16)]'
                             : 'bg-[#0D0E18] border-white/10 hover:border-[#00D9FF]/55 hover:shadow-[0_12px_32px_rgba(0,217,255,0.12)]'
@@ -261,7 +265,7 @@ export function SkillsSection() {
                           </div>
                         </div>
 
-                        <p className="mt-3.5 text-sm text-[#A6A2C4] leading-relaxed">
+                        <p className="mt-3.5 text-sm text-[#A6A2C4] leading-[1.6]">
                           {item.note}
                         </p>
                       </div>

@@ -18,32 +18,37 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative min-h-[calc(100vh-1rem)] pt-28 pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-between overflow-hidden"
+      className="relative min-h-[calc(100vh-1rem)] pt-28 pb-14 lg:pt-32 lg:pb-16 flex flex-col justify-between overflow-hidden"
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Typographic Column */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <motion.div
-              initial={{opacity: 0, y: 14}}
+              initial={{opacity: 0, y: 12}}
               animate={{opacity: 1, y: 0}}
-              transition={{duration: 0.42, ease: [0.16, 1, 0.3, 1]}}
+              transition={{duration: 0.4, ease: [0.16, 1, 0.3, 1]}}
+              className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
             >
-              <span className="block font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[0.06em] uppercase bg-gradient-to-r from-[#F5F3FF] via-[#A78BFA] to-[#00D9FF] bg-clip-text text-transparent">
+              <span className="font-display text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-[0.08em] uppercase bg-gradient-to-r from-[#F5F3FF] via-[#A78BFA] to-[#00D9FF] bg-clip-text text-transparent">
                 PRATIK GHOSH
               </span>
-              <span className="mt-1.5 block text-xs font-mono tracking-wider text-[#A78BFA]">
-                Kolkata, West Bengal, India
+              <span className="text-xs font-mono text-[#8E89B0]">
+                · Kolkata, India
               </span>
             </motion.div>
 
             <motion.h1
-              initial={{opacity: 0, y: 18}}
+              initial={{opacity: 0, y: 16}}
               animate={{opacity: 1, y: 0}}
               transition={{duration: 0.48, delay: 0.06, ease: [0.16, 1, 0.3, 1]}}
-              className="mt-5 font-display font-semibold tracking-tight text-[#F5F3FF] leading-[1.05] text-[clamp(2.35rem,4.4vw,4.15rem)] max-w-2xl"
+              className="mt-5 font-display font-semibold tracking-[-0.03em] text-[#F5F3FF] leading-[1.03] text-[clamp(2.45rem,4.6vw,4.35rem)] max-w-2xl"
             >
-              Building Digital Experiences, One Idea at a Time.
+              Building{' '}
+              <span className="bg-gradient-to-r from-[#F5F3FF] via-[#D8CEFF] to-[#00D9FF] bg-clip-text text-transparent">
+                Digital Experiences
+              </span>
+              , One Idea at a Time.
             </motion.h1>
 
             <motion.p
@@ -59,7 +64,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
               initial={{opacity: 0, y: 14}}
               animate={{opacity: 1, y: 0}}
               transition={{duration: 0.44, delay: 0.16, ease: [0.16, 1, 0.3, 1]}}
-              className="mt-4 text-base text-[#A6A2C4] leading-relaxed max-w-xl"
+              className="mt-3.5 text-[15px] sm:text-base text-[#A6A2C4] leading-[1.7] max-w-xl"
             >
               {PERSONAL_INFO.supportingText}
             </motion.p>
@@ -74,7 +79,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('projects')}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] px-6 py-3.5 text-sm font-semibold text-[#F5F3FF] transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_10px_30px_rgba(120,87,255,0.3)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] px-6 py-3.5 text-sm font-semibold text-[#F5F3FF] transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_10px_28px_rgba(120,87,255,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
               >
                 <span>Explore My Work</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -110,34 +115,34 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
             transition={{duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1]}}
             className="lg:col-span-5 flex items-stretch"
           >
-            <div className="w-full rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-br from-[#151326] via-[#0C0B16] to-[#08090D] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.5)] min-h-[340px] md:min-h-[420px] lg:min-h-[540px]">
+            <div className="w-full rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-br from-[#151326] via-[#0C0B16] to-[#08090D] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.48)] min-h-[320px] md:min-h-[420px] lg:min-h-[540px]">
               <HeroScene3D />
             </div>
           </motion.div>
         </div>
 
-        {/* Full-width verified identity strip below split */}
+        {/* Full-width architectural identity strip below split */}
         <motion.div
           initial={{opacity: 0, y: 12}}
           animate={{opacity: 1, y: 0}}
           transition={{duration: 0.44, delay: 0.24, ease: [0.16, 1, 0.3, 1]}}
-          className="mt-12 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6"
+          className="mt-12 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/10"
         >
-          <div>
+          <div className="sm:pr-6">
             <p className="text-xs font-mono text-[#8E89B0]">Academic Program</p>
-            <p className="mt-1 text-sm font-medium text-[#F5F3FF]">
+            <p className="mt-1.5 text-sm font-medium text-[#F5F3FF]">
               B.Tech CSE (AI &amp; ML) · First Year
             </p>
           </div>
-          <div>
+          <div className="sm:px-6">
             <p className="text-xs font-mono text-[#8E89B0]">Institution</p>
-            <p className="mt-1 text-sm font-medium text-[#F5F3FF]">
+            <p className="mt-1.5 text-sm font-medium text-[#F5F3FF]">
               JIS University, Kolkata
             </p>
           </div>
-          <div>
+          <div className="sm:pl-6">
             <p className="text-xs font-mono text-[#8E89B0]">Primary Focus</p>
-            <p className="mt-1 text-sm font-medium text-[#F5F3FF]">
+            <p className="mt-1.5 text-sm font-medium text-[#F5F3FF]">
               Web Products, SaaS Workflows &amp; Applied AI
             </p>
           </div>
@@ -145,7 +150,7 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
       </div>
 
       {/* Subtle Scroll Indicator */}
-      <div className="mx-auto mt-10 hidden sm:flex justify-center">
+      <div className="mx-auto mt-8 hidden sm:flex justify-center">
         <a
           href="#about"
           onClick={(e) => {

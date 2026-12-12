@@ -59,7 +59,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       return {
         ...project,
         repoUrl: matchedRepo?.htmlUrl || null,
-        liveUrl: project.fallbackLiveUrl || matchedRepo?.homepage || null,
+        liveUrl: matchedRepo?.homepage || project.fallbackLiveUrl || null,
         stars: matchedRepo ? matchedRepo.stargazersCount : null,
         language: matchedRepo?.language || null,
         pushedAt: matchedRepo?.pushedAt || null,
@@ -93,9 +93,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), 900)}`,
+          end: () => `+=${Math.max(getDistance(), 750)}`,
           onUpdate: (self) => {
-            // Update progress bar directly on GPU compositor without React re-renders
             if (progressBarRef.current) {
               const scale = Math.max(0.08, self.progress);
               progressBarRef.current.style.transform = `scaleX(${scale})`;
@@ -167,8 +166,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         key={project.id}
         className={`${
           isDesktopTrack
-            ? 'w-[760px] xl:w-[840px] shrink-0'
-            : 'snap-start w-[88vw] sm:w-[76vw] md:w-[66vw] shrink-0'
+            ? 'w-[760px] xl:w-[860px] shrink-0'
+            : 'snap-start w-[88vw] sm:w-[76vw] md:w-[68vw] shrink-0'
         } group flex flex-col rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-b from-[#151326] to-[#0D0E17] overflow-hidden hover:border-[#7857FF]/65 transition-colors duration-200 shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
@@ -176,7 +175,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             type="button"
             onClick={() => setSelectedProject(project)}
             aria-label={`Inspect ${project.name} details`}
-            className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[380px] w-full overflow-hidden bg-[#08090D] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+            className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[410px] w-full overflow-hidden bg-[#08090D] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
           >
             {!imgFailed ? (
               <img
@@ -200,9 +199,16 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090D]/65 via-transparent to-transparent"
             />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-4 right-4 inline-flex items-center gap-1 rounded-xl border border-white/15 bg-[#08090D]/80 px-3 py-1.5 text-[11px] font-mono text-[#F5F3FF] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+            >
+              <span>Inspect</span>
+              <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
+            </span>
           </button>
 
-          <div className="md:col-span-5 flex flex-col justify-between p-6 sm:p-7">
+          <div className="md:col-span-5 flex flex-col justify-between p-6 sm:p-7 lg:p-8">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A78BFA]">
                 <span>
@@ -216,17 +222,19 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 )}
               </div>
 
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold text-[#F5F3FF] group-hover:text-white transition-colors">
+              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F5F3FF] group-hover:text-white transition-colors">
                 {project.name}
               </h3>
 
-              <p className="mt-2 text-xs font-medium text-[#00D9FF]">{project.tagline}</p>
+              <p className="mt-2 text-xs font-medium text-[#00D9FF] leading-relaxed">
+                {project.tagline}
+              </p>
 
-              <p className="mt-3.5 text-sm text-[#DED8F7] leading-relaxed">
+              <p className="mt-4 text-sm text-[#DED8F7] leading-[1.65]">
                 {project.description}
               </p>
 
-              <p className="mt-4 pt-4 border-t border-white/10 text-xs font-mono text-[#8E89B0] leading-relaxed">
+              <p className="mt-5 pt-4 border-t border-white/10 text-xs font-mono text-[#8E89B0] leading-relaxed">
                 {project.stack.join(' · ')}
               </p>
             </div>
@@ -296,7 +304,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             <p className="text-xs font-mono tracking-wider text-[#00D9FF] mb-2">
               Featured Projects
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#F5F3FF]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#F5F3FF]">
               Selected Works Showcase.
             </h2>
           </div>
@@ -346,7 +354,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         ref={trackWrapperRef}
         className="hidden lg:block relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-8 overflow-visible"
       >
-        <div ref={trackRef} className="flex items-stretch gap-8 will-change-transform pr-16">
+        <div ref={trackRef} className="flex items-stretch gap-8 will-change-transform pr-12">
           {projects.map((project, idx) => renderCard(project, idx, true))}
         </div>
       </div>
@@ -369,7 +377,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               onClick={() => jumpToProject(activeIndex - 1)}
               disabled={activeIndex === 0}
               aria-label="Previous project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -378,7 +386,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               onClick={() => jumpToProject(activeIndex + 1)}
               disabled={activeIndex === projects.length - 1}
               aria-label="Next project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -439,7 +447,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 <p className="mt-2 text-sm font-medium text-[#00D9FF]">
                   {selectedProject.tagline}
                 </p>
-                <p className="mt-4 text-sm sm:text-base text-[#DED8F7] leading-relaxed">
+                <p className="mt-4 text-sm sm:text-base text-[#DED8F7] leading-[1.7]">
                   {selectedProject.description}
                 </p>
 

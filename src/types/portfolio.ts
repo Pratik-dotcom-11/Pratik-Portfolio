@@ -52,6 +52,8 @@ export interface GitHubPayload {
   stale: boolean;
   cachedAt: string;
   nextRefreshAt: string;
+  authMode?: 'token' | 'public';
+  refreshThrottled?: boolean;
   profile: GitHubUserProfile | null;
   repos: GitHubRepoSummary[];
   languages: LanguageStat[];

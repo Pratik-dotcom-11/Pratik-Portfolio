@@ -11,16 +11,16 @@ export function ExperienceSection() {
             initial={{opacity: 0, y: 18}}
             whileInView={{opacity: 1, y: 0}}
             viewport={{once: true, amount: 0.2}}
-            transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
+            transition={{duration: 0.48, ease: [0.16, 1, 0.3, 1]}}
             className="lg:col-span-4 lg:sticky lg:top-28"
           >
             <p className="text-xs font-mono tracking-wider text-[#A78BFA] mb-3">
               Education &amp; Journey
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5F3FF]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.025em] leading-[1.12] text-[#F5F3FF]">
               Foundations, Hackathons &amp; Continuous Building.
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#A6A2C4] leading-relaxed">
+            <p className="mt-5 text-[15px] sm:text-base text-[#A6A2C4] leading-[1.7]">
               An honest record of my academic path at JIS University, collaborative hackathon
               participation, and independent software engineering practice.
             </p>
@@ -33,14 +33,14 @@ export function ExperienceSection() {
               className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-px bg-gradient-to-b from-[#7857FF] via-[#00D9FF]/70 to-white/10"
             />
 
-            <div className="space-y-8">
+            <div className="space-y-7">
               {EXPERIENCE_TIMELINE.map((item, index) => (
                 <motion.div
                   key={item.title}
-                  initial={{opacity: 0, y: 20}}
+                  initial={{opacity: 0, y: 18}}
                   whileInView={{opacity: 1, y: 0}}
                   viewport={{once: true, amount: 0.2}}
-                  transition={{duration: 0.45, delay: index * 0.07, ease: [0.16, 1, 0.3, 1]}}
+                  transition={{duration: 0.42, delay: index * 0.06, ease: [0.16, 1, 0.3, 1]}}
                   className="relative"
                 >
                   <span
@@ -48,20 +48,25 @@ export function ExperienceSection() {
                     className="absolute -left-[25px] sm:-left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 border-[#7857FF] bg-[#08090D]"
                   />
 
-                  <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326]/80 p-6 sm:p-7 hover:border-[#7857FF]/55 hover:shadow-[0_14px_40px_rgba(120,87,255,0.12)] transition-all">
+                  <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-7 hover:border-[#7857FF]/55 hover:shadow-[0_12px_36px_rgba(120,87,255,0.12)] transition-all">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                      <span className="text-[#A78BFA]">{item.period}</span>
+                      <span className="text-[#A78BFA]">
+                        <span className="text-[#6E698F] mr-2 tabular-nums">
+                          {String(index + 1).padStart(2, '0')} /
+                        </span>
+                        {item.period}
+                      </span>
                       <span className="text-[#8E89B0]">{item.type}</span>
                     </div>
 
-                    <h3 className="mt-2.5 font-display text-xl font-semibold text-[#F5F3FF]">
+                    <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.015em] text-[#F5F3FF]">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-sm font-medium text-[#00D9FF]">
                       {item.organization}
                     </p>
 
-                    <p className="mt-3.5 text-sm text-[#DED8F7] leading-relaxed">
+                    <p className="mt-3.5 text-sm text-[#DED8F7] leading-[1.68]">
                       {item.description}
                     </p>
 

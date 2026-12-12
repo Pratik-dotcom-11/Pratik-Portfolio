@@ -273,7 +273,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     image: '/src/assets/images/project_digital_diya_1797056253308.jpg',
     imageAlt: 'Digital Diya warm illuminated diya lamp creative web preview',
-    fallbackLiveUrl: 'https://diwali-greeting-website-4gc4.vercel.app/',
+    fallbackLiveUrl: 'https://diwali-greeting-website-5f35.vercel.app',
     stack: ['TypeScript', 'React', 'Tailwind CSS', 'Interactive Canvas'],
   },
 ];
