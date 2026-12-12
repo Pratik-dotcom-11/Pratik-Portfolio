@@ -517,11 +517,17 @@ async function startServer() {
   });
 
   app.get('/api/resume/status', (_req, res) => {
-    const resumeFile = path.resolve(process.cwd(), 'public', 'resume', 'Pratik_Ghosh_Resume.pdf');
+    const resumeFile = path.resolve(
+      process.cwd(),
+      'public',
+      'assets',
+      'aistudio',
+      'Pratik_Ghosh_Resume_2__7ed7c9dd.pdf'
+    );
     const available = fs.existsSync(resumeFile);
     res.json({
       available,
-      url: available ? '/resume/Pratik_Ghosh_Resume.pdf' : null,
+      url: available ? '/assets/aistudio/Pratik_Ghosh_Resume_2__7ed7c9dd.pdf' : null,
       filename: 'Pratik_Ghosh_Resume.pdf',
     });
   });
