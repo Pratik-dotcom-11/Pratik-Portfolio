@@ -1,16 +1,16 @@
 import {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 
-const INTRO_SESSION_KEY = 'pratik_portfolio_intro_seen_v1';
+const INTRO_SESSION_KEY = 'pratik_portfolio_intro_seen_v2';
 const EASE_CINEMATIC = [0.16, 1, 0.3, 1] as const;
 
 const SUBTLE_PARTICLES = [
-  {id: 'p1', left: '24%', top: '30%', size: 4, color: '#6455E8', dx: 10, dy: -14, delay: 0.08},
-  {id: 'p2', left: '74%', top: '28%', size: 3.5, color: '#3478F6', dx: -12, dy: -10, delay: 0.14},
-  {id: 'p3', left: '32%', top: '70%', size: 3, color: '#B6A7FF', dx: 8, dy: -16, delay: 0.18},
-  {id: 'p4', left: '68%', top: '68%', size: 4, color: '#6455E8', dx: -10, dy: -12, delay: 0.12},
-  {id: 'p5', left: '48%', top: '20%', size: 3, color: '#3478F6', dx: 6, dy: -10, delay: 0.22},
-  {id: 'p6', left: '56%', top: '78%', size: 3.5, color: '#B6A7FF', dx: -8, dy: -14, delay: 0.2},
+  {id: 'p1', left: '24%', top: '30%', size: 4, color: '#6455E8', dx: 14, dy: -20, delay: 0.16},
+  {id: 'p2', left: '74%', top: '28%', size: 3.5, color: '#3478F6', dx: -16, dy: -16, delay: 0.28},
+  {id: 'p3', left: '32%', top: '70%', size: 3, color: '#B6A7FF', dx: 12, dy: -22, delay: 0.36},
+  {id: 'p4', left: '68%', top: '68%', size: 4, color: '#6455E8', dx: -14, dy: -18, delay: 0.24},
+  {id: 'p5', left: '48%', top: '20%', size: 3, color: '#3478F6', dx: 10, dy: -14, delay: 0.44},
+  {id: 'p6', left: '56%', top: '78%', size: 3.5, color: '#B6A7FF', dx: -12, dy: -20, delay: 0.4},
 ];
 
 const NAME_CHARS = Array.from('PRATIK GHOSH');
@@ -41,7 +41,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
   useEffect(() => {
     if (!visible) return;
 
-    // 1.52s hold for full 0.0–1.5s sequence, then 0.48s smooth exit -> ~2.0s total
+    // 3.45s cinematic sequence + hold, then 0.80s smooth exit -> ~4.25s total
     const exitTimer = window.setTimeout(() => {
       try {
         window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
@@ -49,7 +49,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
         // Ignore storage restrictions in private browsing / iframes
       }
       setVisible(false);
-    }, 1520);
+    }, 3450);
 
     return () => {
       window.clearTimeout(exitTimer);
@@ -65,16 +65,16 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
           aria-label="Pratik Ghosh — Aspiring Software Developer"
           initial={{opacity: 1}}
           exit={{opacity: 0}}
-          transition={{duration: 0.48, ease: EASE_CINEMATIC}}
+          transition={{duration: 0.8, ease: EASE_CINEMATIC}}
           className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#F7F8FC] select-none touch-none overscroll-none"
         >
-          {/* 0.0–0.4s: Pearl-white canvas + subtle electric-indigo radial glow */}
+          {/* 0.0–0.8s: Pearl-white canvas + subtle electric-indigo radial glow */}
           <motion.div
             aria-hidden="true"
-            initial={{opacity: 0, scale: 0.9}}
+            initial={{opacity: 0, scale: 0.88}}
             animate={{opacity: 1, scale: 1}}
             exit={{opacity: 0, scale: 1.06}}
-            transition={{duration: 0.42, ease: EASE_CINEMATIC}}
+            transition={{duration: 0.9, ease: EASE_CINEMATIC}}
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage: [
@@ -90,7 +90,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
             initial={{opacity: 0}}
             animate={{opacity: 0.55}}
             exit={{opacity: 0}}
-            transition={{duration: 0.35, ease: 'easeOut'}}
+            transition={{duration: 0.75, ease: 'easeOut'}}
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
@@ -109,11 +109,11 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                   opacity: [0, 0.42, 0.24],
                   x: particle.dx,
                   y: particle.dy,
-                  scale: [0.6, 1, 0.85],
+                  scale: [0.6, 1, 0.88],
                 }}
                 exit={{opacity: 0}}
                 transition={{
-                  duration: 1.5,
+                  duration: 3.3,
                   delay: particle.delay,
                   ease: EASE_CINEMATIC,
                 }}
@@ -130,18 +130,18 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
             ))}
           </div>
 
-          {/* Centered Branded Composition (scales gently on 1.5–2.0s exit) */}
+          {/* Centered Branded Composition (scales gently on 3.45–4.25s exit) */}
           <motion.div
             initial={{opacity: 1, scale: 1}}
-            exit={{opacity: 0, scale: 1.045, y: -6}}
-            transition={{duration: 0.46, ease: EASE_CINEMATIC}}
+            exit={{opacity: 0, scale: 1.045, y: -8}}
+            transition={{duration: 0.78, ease: EASE_CINEMATIC}}
             className="relative z-10 flex flex-col items-center px-6 text-center will-change-transform"
           >
-            {/* 0.4–0.9s: Minimal developer-inspired brand mark with animated indigo outline & light sweep */}
+            {/* 0.65–1.75s: Minimal developer-inspired brand mark with animated indigo outline & light sweep */}
             <motion.div
               initial={{opacity: 0, scale: 0.82}}
               animate={{opacity: 1, scale: 1}}
-              transition={{duration: 0.46, delay: 0.36, ease: EASE_CINEMATIC}}
+              transition={{duration: 0.85, delay: 0.65, ease: EASE_CINEMATIC}}
               className="relative flex h-[72px] w-[72px] sm:h-[82px] sm:w-[82px] items-center justify-center rounded-2xl border border-[#E7E9F1] bg-[#FFFFFF] shadow-[0_18px_40px_-14px_rgba(100,85,232,0.22),0_2px_6px_rgba(21,23,44,0.05)] overflow-hidden"
             >
               {/* Soft internal lavender tint */}
@@ -178,7 +178,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                   strokeWidth="1.5"
                   initial={{pathLength: 0, opacity: 0.2}}
                   animate={{pathLength: 1, opacity: 1}}
-                  transition={{duration: 0.52, delay: 0.4, ease: EASE_CINEMATIC}}
+                  transition={{duration: 0.95, delay: 0.75, ease: EASE_CINEMATIC}}
                 />
               </svg>
 
@@ -190,7 +190,14 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                 className="relative z-10 h-9 w-9 sm:h-10 sm:w-10"
               >
                 <defs>
-                  <linearGradient id="introCodeGlyph" x1="6" y1="8" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+                  <linearGradient
+                    id="introCodeGlyph"
+                    x1="6"
+                    y1="8"
+                    x2="38"
+                    y2="36"
+                    gradientUnits="userSpaceOnUse"
+                  >
                     <stop offset="0%" stopColor="#6455E8" />
                     <stop offset="100%" stopColor="#3478F6" />
                   </linearGradient>
@@ -204,7 +211,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                   strokeLinejoin="round"
                   initial={{pathLength: 0, opacity: 0}}
                   animate={{pathLength: 1, opacity: 1}}
-                  transition={{duration: 0.36, delay: 0.44, ease: EASE_CINEMATIC}}
+                  transition={{duration: 0.65, delay: 0.85, ease: EASE_CINEMATIC}}
                 />
                 {/* Center slash / */}
                 <motion.path
@@ -214,7 +221,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                   strokeLinecap="round"
                   initial={{pathLength: 0, opacity: 0}}
                   animate={{pathLength: 1, opacity: 1}}
-                  transition={{duration: 0.34, delay: 0.52, ease: EASE_CINEMATIC}}
+                  transition={{duration: 0.62, delay: 1.02, ease: EASE_CINEMATIC}}
                 />
                 {/* Right bracket > */}
                 <motion.path
@@ -225,7 +232,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                   strokeLinejoin="round"
                   initial={{pathLength: 0, opacity: 0}}
                   animate={{pathLength: 1, opacity: 1}}
-                  transition={{duration: 0.36, delay: 0.58, ease: EASE_CINEMATIC}}
+                  transition={{duration: 0.65, delay: 1.16, ease: EASE_CINEMATIC}}
                 />
               </svg>
 
@@ -234,7 +241,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                 aria-hidden="true"
                 initial={{x: '-140%', opacity: 0}}
                 animate={{x: '160%', opacity: [0, 0.85, 0]}}
-                transition={{duration: 0.55, delay: 0.52, ease: EASE_CINEMATIC}}
+                transition={{duration: 0.95, delay: 1.15, ease: EASE_CINEMATIC}}
                 className="pointer-events-none absolute inset-y-0 w-10 -skew-x-18"
                 style={{
                   backgroundImage:
@@ -243,7 +250,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
               />
             </motion.div>
 
-            {/* 0.9–1.5s: Staggered masked reveal of PRATIK GHOSH in Space Grotesk */}
+            {/* 1.65–2.85s: Staggered masked reveal of PRATIK GHOSH in Space Grotesk */}
             <div className="mt-6 sm:mt-7 overflow-hidden">
               <div
                 aria-label="PRATIK GHOSH"
@@ -260,8 +267,8 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
                     initial={{y: '105%', opacity: 0}}
                     animate={{y: '0%', opacity: 1}}
                     transition={{
-                      duration: 0.36,
-                      delay: 0.86 + idx * 0.022,
+                      duration: 0.65,
+                      delay: 1.65 + idx * 0.045,
                       ease: EASE_CINEMATIC,
                     }}
                     className="inline-block will-change-transform"
@@ -277,7 +284,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
               aria-hidden="true"
               initial={{scaleX: 0, opacity: 0}}
               animate={{scaleX: 1, opacity: 1}}
-              transition={{duration: 0.36, delay: 1.08, ease: EASE_CINEMATIC}}
+              transition={{duration: 0.75, delay: 2.15, ease: EASE_CINEMATIC}}
               className="mt-4 h-[2px] w-24 sm:w-32 origin-center rounded-full bg-gradient-to-r from-[#6455E8] via-[#3478F6] to-[#B6A7FF] will-change-transform"
             />
 
@@ -286,7 +293,7 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
               <motion.p
                 initial={{y: '100%', opacity: 0}}
                 animate={{y: '0%', opacity: 1}}
-                transition={{duration: 0.36, delay: 1.14, ease: EASE_CINEMATIC}}
+                transition={{duration: 0.7, delay: 2.35, ease: EASE_CINEMATIC}}
                 className="text-[10px] sm:text-[12px] tracking-[0.26em] uppercase text-[#15172C]/72 will-change-transform"
                 style={{
                   fontFamily: "'Inter', system-ui, sans-serif",
