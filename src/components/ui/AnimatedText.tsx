@@ -15,7 +15,7 @@ export function MaskReveal({children, delay = 0, className = ''}: MaskRevealProp
   }
 
   return (
-    <span className={`inline-block overflow-hidden align-bottom py-1 -my-1 pr-1 -mr-1 ${className}`}>
+    <span className={`inline-block overflow-hidden align-bottom py-2.5 -my-2.5 pr-1 -mr-1 ${className}`}>
       <motion.span
         initial={{y: '105%', opacity: 0}}
         animate={{y: '0%', opacity: 1}}
