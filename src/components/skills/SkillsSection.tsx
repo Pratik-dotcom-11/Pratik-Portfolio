@@ -126,7 +126,7 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] bg-white/50 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] bg-white/30 overflow-hidden"
     >
       {/* Subtle one-shot animated SVG connecting lattice (indigo, coral rose, amber, emerald) */}
       <svg
@@ -294,7 +294,7 @@ export function SkillsSection() {
                             delay: Math.min(cardIdx * 0.04, 0.2),
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className={`group relative rounded-2xl p-5 bg-white border border-[#E8E5EE] shadow-[0_12px_30px_-14px_rgba(23,22,38,0.12)] transition-all duration-200 hover:-translate-y-0.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
+                          className={`group relative rounded-2xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial transition-all duration-200 hover:-translate-y-0.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3.5">

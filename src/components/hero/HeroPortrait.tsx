@@ -122,10 +122,10 @@ export function HeroPortrait() {
               className="pointer-events-none absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-[#059669]/80 rounded-br-lg"
             />
 
-            {/* Main Pure White gallery frame with layered studio shadow */}
-            <div className="relative rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#6455E8]/65 via-[#D6336C]/55 to-[#F59E0B]/60 shadow-[0_34px_75px_-16px_rgba(23,22,38,0.24),0_16px_38px_-10px_rgba(214,51,108,0.18)]">
-              <div className="rounded-[24px] bg-white p-2.5 sm:p-3">
-                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FDF0F5]">
+            {/* Main Pure White gallery frame with refined multi-layer studio shadow */}
+            <div className="relative rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#6455E8]/65 via-[#D6336C]/55 to-[#F59E0B]/60 shadow-[0_2px_6px_rgba(23,22,38,0.08),0_20px_42px_-12px_rgba(23,22,38,0.22),0_36px_80px_-18px_rgba(214,51,108,0.20)]">
+              <div className="rounded-[24px] bg-white p-2.5 sm:p-3 shadow-stage-inset">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FDF0F5] shadow-[0_6px_18px_rgba(23,22,38,0.16)]">
                   <img
                     src={PORTRAIT_SRC}
                     alt="Pratik Ghosh portrait"

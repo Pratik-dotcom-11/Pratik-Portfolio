@@ -163,7 +163,7 @@ export function AboutSection() {
 
           {/* Right Editorial Ledger Column */}
           <div ref={ledgerRef} className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 shadow-[0_26px_65px_-18px_rgba(23,22,38,0.16),0_8px_24px_-8px_rgba(100,85,232,0.10)]">
+            <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 shadow-card-editorial transition-shadow duration-200">
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E8E5EE]">
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#6455E8]">
                   Profile Summary

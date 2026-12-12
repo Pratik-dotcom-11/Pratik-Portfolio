@@ -118,7 +118,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 lg:py-36 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-[#F8F7FA] via-[#FDF0F5]/80 to-[#F1EEFF]"
+      className="relative py-16 sm:py-24 lg:py-36 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-[#F8F7FA]/35 via-[#FDF0F5]/65 to-[#F1EEFF]/80"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 65% 55% at 22% 20%, rgba(182,167,255,0.34), transparent 70%), radial-gradient(ellipse 55% 48% at 82% 85%, rgba(253,215,229,0.52), transparent 70%)',
@@ -167,7 +167,7 @@ export function ContactSection() {
 
             {/* Direct Channels */}
             <div className="mt-8 sm:mt-10 space-y-4">
-              <div className="rounded-2xl border border-[#E8E5EE] bg-white p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 hover:border-[#6455E8]/45 transition-all shadow-[0_14px_34px_-14px_rgba(23,22,38,0.14)]">
+              <div className="rounded-2xl border border-[#E8E5EE] bg-white p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 hover:border-[#6455E8]/45 transition-all shadow-card-editorial">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#5F5D73]">Email</p>
                   <a
@@ -202,7 +202,7 @@ export function ContactSection() {
                   href={PERSONAL_INFO.links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#D6336C]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-[0_14px_34px_-14px_rgba(23,22,38,0.14)] hover:shadow-[0_20px_42px_-14px_rgba(214,51,108,0.18)]"
+                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#D6336C]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-card-editorial"
                 >
                   <div>
                     <p className="text-xs font-medium text-[#5F5D73]">LinkedIn</p>
@@ -220,7 +220,7 @@ export function ContactSection() {
                   href={PERSONAL_INFO.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-[0_14px_34px_-14px_rgba(23,22,38,0.14)] hover:shadow-[0_20px_42px_-14px_rgba(100,85,232,0.18)]"
+                  className="rounded-2xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:-translate-y-0.5 p-5 flex items-center justify-between transition-all group shadow-card-editorial"
                 >
                   <div>
                     <p className="text-xs font-medium text-[#5F5D73]">GitHub</p>
@@ -242,7 +242,7 @@ export function ContactSection() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 space-y-5 shadow-[0_28px_70px_-18px_rgba(23,22,38,0.18),0_10px_28px_-10px_rgba(214,51,108,0.10)]"
+              className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 space-y-5 shadow-card-editorial"
             >
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Website</label>

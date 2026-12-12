@@ -197,16 +197,16 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           isDesktopTrack
             ? 'w-[760px] xl:w-[860px] shrink-0'
             : 'snap-start w-[calc(100vw-2rem)] sm:w-[82vw] md:w-[704px] shrink-0'
-        } group flex flex-col rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-[0_26px_65px_-20px_rgba(23,22,38,0.18),0_8px_24px_-8px_rgba(100,85,232,0.10)] hover:shadow-[0_32px_75px_-18px_rgba(23,22,38,0.22),0_12px_30px_-8px_rgba(214,51,108,0.14)]`}
+        } group flex flex-col rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-card-editorial`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
           {/* Studio-framed Preview Stage with Vignette */}
-          <div className={`md:col-span-7 p-3 sm:p-4 flex ${accent.stage}`}>
+          <div className={`md:col-span-7 p-3 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
             <button
               type="button"
               onClick={() => setSelectedProject(project)}
               aria-label={`Inspect ${project.name} details`}
-              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#171626] shadow-[0_16px_36px_-10px_rgba(23,22,38,0.38)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#171626] shadow-[0_16px_38px_-10px_rgba(23,22,38,0.42)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
               {!imgFailed ? (
                 <img

@@ -12,7 +12,11 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] bg-[#F8F7FA]"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE]"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 65% 50% at 15% 40%, rgba(241,238,255,0.55), transparent 72%)',
+      }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
@@ -63,7 +67,7 @@ export function ExperienceSection() {
                       className={`absolute -left-[25px] sm:-left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 bg-white ring-4 ${accent.ring}`}
                     />
 
-                    <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-[0_16px_42px_-16px_rgba(23,22,38,0.14)] hover:border-[#D6336C]/40 hover:shadow-[0_24px_55px_-16px_rgba(23,22,38,0.18)] transition-all">
+                    <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial hover:border-[#D6336C]/40 transition-all">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className={`font-semibold ${accent.period}`}>
                           <span className="text-[#5F5D73] font-medium mr-2 tabular-nums">
