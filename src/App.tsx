@@ -3,6 +3,8 @@ import {MotionConfig} from 'motion/react';
 import {Navbar} from './components/navigation/Navbar';
 import {HeroSection} from './components/hero/HeroSection';
 import {AboutSection} from './components/about/AboutSection';
+import {PersonalGallery} from './components/gallery/PersonalGallery';
+import {BeyondCodeSection} from './components/hobbies/BeyondCodeSection';
 import {SkillsSection} from './components/skills/SkillsSection';
 import {ProjectsSection} from './components/projects/ProjectsSection';
 import {ExperienceSection} from './components/experience/ExperienceSection';
@@ -36,6 +38,8 @@ export default function App() {
           <main id="main-content" className="relative z-10">
             <HeroSection onOpenResume={() => setResumeOpen(true)} />
             <AboutSection />
+            <PersonalGallery />
+            <BeyondCodeSection />
             <SkillsSection />
             <ProjectsSection repos={githubData?.repos || []} />
             <ExperienceSection />
@@ -56,6 +60,12 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#5F5D73]">
                 <a href="#about" className="hover:text-[#171626] transition-colors">
                   About
+                </a>
+                <a href="#gallery" className="hover:text-[#171626] transition-colors">
+                  Gallery
+                </a>
+                <a href="#beyond-the-code" className="hover:text-[#171626] transition-colors">
+                  Interests
                 </a>
                 <a href="#projects" className="hover:text-[#171626] transition-colors">
                   Projects
