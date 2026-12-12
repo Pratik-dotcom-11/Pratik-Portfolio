@@ -206,6 +206,86 @@
   animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+@keyframes bg-grid-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-64px, -64px, 0);
+  }
+}
+
+@keyframes bg-aurora-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6vw, 5vh, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-4vw, 8vh, 0) scale(0.95);
+  }
+}
+
+@keyframes bg-aurora-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-7vw, 6vh, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(4vw, -5vh, 0) scale(0.94);
+  }
+}
+
+@keyframes bg-aurora-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6vw, -7vh, 0) scale(1.09);
+  }
+}
+
+@keyframes bg-aurora-d {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(7vw, -6vh, 0) scale(1.07);
+  }
+}
+
+.bg-grid-animated {
+  animation: bg-grid-drift 28s linear infinite;
+  will-change: transform;
+}
+
+.bg-aurora-a {
+  animation: bg-aurora-a 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bg-aurora-b {
+  animation: bg-aurora-b 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bg-aurora-c {
+  animation: bg-aurora-c 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bg-aurora-d {
+  animation: bg-aurora-d 20s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -219,7 +299,12 @@
   .marquee-track-right,
   .contact-icon-float,
   .contact-card:hover .contact-icon-pulse,
-  .contact-card:focus-within .contact-icon-pulse {
+  .contact-card:focus-within .contact-icon-pulse,
+  .bg-grid-animated,
+  .bg-aurora-a,
+  .bg-aurora-b,
+  .bg-aurora-c,
+  .bg-aurora-d {
     animation: none;
   }
 }

@@ -49,7 +49,7 @@ export function BeyondCodeSection() {
     <section
       id="beyond-the-code"
       aria-label="Personal Interests and Hobbies"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] bg-[#F8F7FA]/85 overflow-x-clip"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] bg-[#F8F7FA]/35 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
