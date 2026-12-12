@@ -29,6 +29,14 @@ interface EnrichedProject extends ProjectItem {
   pushedAt: string | null;
 }
 
+const PROJECT_ACCENTS = [
+  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
+  {stage: 'bg-[#EEF4FF]', tag: 'text-[#3478F6]'},
+  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
+  {stage: 'bg-[#EEF4FF]', tag: 'text-[#3478F6]'},
+  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
+];
+
 export function ProjectsSection({repos}: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -179,6 +187,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
   const renderCard = (project: EnrichedProject, idx: number, isDesktopTrack: boolean) => {
     const imgFailed = failedImages[project.id];
+    const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
 
     return (
       <article
@@ -187,90 +196,90 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           isDesktopTrack
             ? 'w-[760px] xl:w-[860px] shrink-0'
             : 'snap-start w-[calc(100vw-2rem)] sm:w-[82vw] md:w-[704px] shrink-0'
-        } group flex flex-col rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-b from-[#151326] to-[#0D0E17] overflow-hidden hover:border-[#7857FF]/65 transition-colors duration-200 shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
+        } group flex flex-col rounded-3xl border border-[#E7E9F1] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-[0_22px_55px_-22px_rgba(21,23,44,0.12)]`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-          <button
-            type="button"
-            onClick={() => setSelectedProject(project)}
-            aria-label={`Inspect ${project.name} details`}
-            className="md:col-span-7 relative aspect-[16/10] md:aspect-auto md:min-h-[340px] w-full overflow-hidden bg-[#08090D] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
-          >
-            {!imgFailed ? (
-              <img
-                src={project.image}
-                alt={project.imageAlt}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setFailedImages((prev) => ({...prev, [project.id]: true}))}
-                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-              />
-            ) : (
-              <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#7857FF]/20 via-[#151326] to-[#00D9FF]/15 p-6 text-center">
-                <Layers className="h-8 w-8 text-[#A78BFA] mb-2" aria-hidden="true" />
-                <span className="font-display text-lg font-semibold text-[#F5F3FF]">
-                  {project.name}
-                </span>
-              </div>
-            )}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090D]/65 via-transparent to-transparent"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-4 right-4 inline-flex items-center gap-1 rounded-xl border border-white/15 bg-[#08090D]/80 px-3 py-1.5 text-[11px] font-mono text-[#F5F3FF] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+          {/* Studio-framed Preview Stage */}
+          <div className={`md:col-span-7 p-3 sm:p-4 flex ${accent.stage}`}>
+            <button
+              type="button"
+              onClick={() => setSelectedProject(project)}
+              aria-label={`Inspect ${project.name} details`}
+              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#15172C] shadow-[0_12px_30px_-10px_rgba(21,23,44,0.28)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
-              <span>Inspect</span>
-              <ArrowUpRight className="h-3 w-3 text-[#00D9FF]" />
-            </span>
-          </button>
+              {!imgFailed ? (
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedImages((prev) => ({...prev, [project.id]: true}))}
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F0EEFF] via-white to-[#EEF4FF] p-6 text-center">
+                  <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
+                  <span className="font-display text-lg font-semibold text-[#15172C]">
+                    {project.name}
+                  </span>
+                </div>
+              )}
 
-          <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-8">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-xl border border-[#E7E9F1] bg-white/95 px-3 py-1.5 text-[11px] font-medium text-[#15172C] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              >
+                <span>Inspect</span>
+                <ArrowUpRight className="h-3 w-3 text-[#6455E8]" />
+              </span>
+            </button>
+          </div>
+
+          <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-8 bg-white">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A78BFA]">
-                <span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className={`font-semibold ${accent.tag}`}>
                   {project.indexLabel} · {project.category}
                 </span>
                 {project.stars !== null && (
-                  <span className="inline-flex items-center gap-1 tabular-nums text-[#DED8F7]">
-                    <Star className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 tabular-nums text-[#64748B] font-medium">
+                    <Star className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
                     {project.stars}
                   </span>
                 )}
               </div>
 
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F5F3FF] group-hover:text-white transition-colors">
+              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#15172C] group-hover:text-[#6455E8] transition-colors">
                 {project.name}
               </h3>
 
-              <p className="mt-2 text-xs font-medium text-[#00D9FF] leading-relaxed">
+              <p className="mt-2 text-xs font-medium text-[#3478F6] leading-relaxed">
                 {project.tagline}
               </p>
 
-              <p className="mt-3.5 sm:mt-4 text-sm text-[#DED8F7] leading-[1.65]">
+              <p className="mt-3.5 sm:mt-4 text-sm text-[#64748B] leading-[1.65]">
                 {project.description}
               </p>
 
-              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-white/10 text-xs font-mono text-[#8E89B0] leading-relaxed">
+              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-[#E7E9F1] text-xs font-medium text-[#64748B] leading-relaxed">
                 {project.stack.join(' · ')}
               </p>
             </div>
 
-            <div className="mt-5 sm:mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="mt-5 sm:mt-6 pt-4 border-t border-[#E7E9F1] flex flex-wrap items-center gap-2 sm:gap-2.5">
               {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-[#F5F3FF] transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-white transition-all whitespace-nowrap shrink-0 shadow-[0_6px_18px_rgba(100,85,232,0.24)]"
                 >
                   <span>Live Demo</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               ) : (
-                <span className="inline-flex items-center rounded-xl border border-white/10 px-3 py-2 text-xs text-[#8E89B0]">
+                <span className="inline-flex items-center rounded-xl border border-[#E7E9F1] px-3 py-2 text-xs text-[#64748B]">
                   Demo Unavailable
                 </span>
               )}
@@ -280,13 +289,13 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#151326] hover:border-[#00D9FF]/50 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#F5F3FF] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#15172C] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <FolderGit2 className="h-3.5 w-3.5 text-[#00D9FF]" aria-hidden="true" />
+                  <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                   <span>GitHub</span>
                 </a>
               ) : (
-                <span className="inline-flex items-center rounded-xl border border-white/10 px-3 py-2 text-xs text-[#8E89B0]">
+                <span className="inline-flex items-center rounded-xl border border-[#E7E9F1] px-3 py-2 text-xs text-[#64748B]">
                   Repo Syncing
                 </span>
               )}
@@ -294,7 +303,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               <button
                 type="button"
                 onClick={() => setSelectedProject(project)}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#A78BFA] hover:text-[#00D9FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
+                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
               >
                 <span>Details</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -310,21 +319,24 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     <section
       ref={sectionRef}
       id="projects"
-      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-[#E7E9F1] overflow-hidden"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 65% 55% at 45% 40%, rgba(120,87,255,0.09), transparent 72%)',
+          'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(238,244,255,0.95), rgba(240,238,255,0.45) 48%, transparent 74%)',
       }}
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
         {/* Header + Project Quick Jump / Progress */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
           <div>
-            <p className="text-xs font-mono tracking-wider text-[#00D9FF] mb-2">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2">
               Featured Projects
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#F5F3FF]">
-              Selected Works Showcase.
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#15172C]">
+              Selected Works{' '}
+              <em className="font-serif italic font-medium gradient-text-indigo pr-1">
+                Showcase.
+              </em>
             </h2>
           </div>
 
@@ -336,10 +348,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   key={p.id}
                   type="button"
                   onClick={() => jumpToProject(idx)}
-                  className={`px-3 py-2 min-h-[38px] rounded-lg text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                     isCurrent
-                      ? 'bg-[#7857FF] text-[#F5F3FF]'
-                      : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                      ? 'bg-[#6455E8] text-white shadow-sm'
+                      : 'bg-white text-[#64748B] border border-[#E7E9F1] hover:text-[#15172C] hover:border-[#6455E8]/45'
                   }`}
                 >
                   {p.indexLabel} · {p.name}
@@ -351,10 +363,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
         {/* GPU-composited Progress Bar */}
         <div className="mt-5 flex items-center gap-4">
-          <div className="h-[2px] flex-1 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-[3px] flex-1 rounded-full bg-[#E7E9F1] overflow-hidden">
             <div
               ref={progressBarRef}
-              className="h-full w-full origin-left bg-gradient-to-r from-[#7857FF] to-[#00D9FF]"
+              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] to-[#3478F6]"
               style={{
                 transform: isDesktopPinned
                   ? undefined
@@ -362,7 +374,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               }}
             />
           </div>
-          <span className="text-xs font-mono text-[#A78BFA] tabular-nums shrink-0">
+          <span className="text-xs font-semibold text-[#6455E8] tabular-nums shrink-0">
             {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
           </span>
         </div>
@@ -389,14 +401,16 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         </div>
 
         <div className="mt-3 px-4 sm:px-6 flex items-center justify-between">
-          <span className="text-xs font-mono text-[#8E89B0]">Swipe or step through projects</span>
+          <span className="text-xs font-medium text-[#64748B]">
+            Swipe or step through projects
+          </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => jumpToProject(activeIndex - 1)}
               disabled={activeIndex === 0}
               aria-label="Previous project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 disabled:opacity-35 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -405,7 +419,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               onClick={() => jumpToProject(activeIndex + 1)}
               disabled={activeIndex === projects.length - 1}
               aria-label="Next project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#151326] text-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 disabled:opacity-35 cursor-pointer"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -422,7 +436,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.16}}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#15172C]/55 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
               role="dialog"
@@ -433,60 +447,62 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               exit={{opacity: 0, scale: 0.96, y: 12}}
               transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] shadow-2xl my-auto"
+              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E7E9F1] bg-white shadow-[0_30px_80px_-20px_rgba(21,23,44,0.3)] my-auto"
             >
               <button
                 ref={closeModalButtonRef}
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 border border-[#E7E9F1] text-[#15172C] hover:border-[#6455E8] transition-colors cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="aspect-[16/9] w-full bg-[#08090D] overflow-hidden shrink-0">
-                <img
-                  src={selectedProject.image}
-                  alt={selectedProject.imageAlt}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+              <div className="bg-[#EEF4FF] p-3 sm:p-4">
+                <div className="aspect-[16/9] w-full rounded-xl bg-[#15172C] overflow-hidden shrink-0 shadow-md">
+                  <img
+                    src={selectedProject.image}
+                    alt={selectedProject.imageAlt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
 
               <div className="p-5 sm:p-8">
-                <p className="text-xs font-mono text-[#A78BFA]">
+                <p className="text-xs font-semibold text-[#6455E8]">
                   {selectedProject.indexLabel} · {selectedProject.category}
                 </p>
                 <h3
                   id="project-modal-title"
-                  className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#F5F3FF]"
+                  className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#15172C]"
                 >
                   {selectedProject.name}
                 </h3>
-                <p className="mt-2 text-sm font-medium text-[#00D9FF]">
+                <p className="mt-2 text-sm font-medium text-[#3478F6]">
                   {selectedProject.tagline}
                 </p>
-                <p className="mt-4 text-sm sm:text-base text-[#DED8F7] leading-[1.7]">
+                <p className="mt-4 text-sm sm:text-base text-[#64748B] leading-[1.7]">
                   {selectedProject.description}
                 </p>
 
-                <div className="mt-6 pt-5 border-t border-white/10">
-                  <h4 className="text-xs font-mono text-[#8E89B0] mb-3">
+                <div className="mt-6 pt-5 border-t border-[#E7E9F1]">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B] mb-3">
                     Key Focus Areas
                   </h4>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#DED8F7]">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#15172C]/90">
                     {selectedProject.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#7857FF] shrink-0" />
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#6455E8] shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-xs font-mono text-[#A6A2C4]">
+                <div className="mt-6 pt-5 border-t border-[#E7E9F1] flex flex-wrap items-center justify-between gap-4">
+                  <p className="text-xs font-medium text-[#64748B]">
                     {selectedProject.stack.join(' · ')}
                   </p>
 
@@ -496,7 +512,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                         href={selectedProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-4 py-2.5 text-xs font-semibold text-[#F5F3FF] transition-all"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-[0_8px_20px_rgba(100,85,232,0.22)]"
                       >
                         <span>Open Live Demo</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -507,9 +523,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                         href={selectedProject.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#0D0E18] hover:border-[#00D9FF]/50 px-4 py-2.5 text-xs font-medium text-[#F5F3FF] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white px-4 py-2.5 text-xs font-medium text-[#15172C] transition-colors"
                       >
-                        <FolderGit2 className="h-3.5 w-3.5 text-[#00D9FF]" aria-hidden="true" />
+                        <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                         <span>View Source on GitHub</span>
                       </a>
                     )}

@@ -80,18 +80,18 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E7E9F1] bg-white/45 overflow-hidden"
     >
-      {/* One-shot animated SVG connecting lattice */}
+      {/* Subtle one-shot animated SVG connecting lattice */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1200 600"
         fill="none"
-        className="pointer-events-none absolute inset-x-0 top-12 mx-auto w-full max-w-7xl opacity-30"
+        className="pointer-events-none absolute inset-x-0 top-12 mx-auto w-full max-w-7xl opacity-45"
       >
         <motion.path
           d="M 40 120 C 260 40, 420 220, 620 130 C 820 40, 980 200, 1160 110"
-          stroke="url(#skillLineGrad1)"
+          stroke="url(#skillLineGrad1Light)"
           strokeWidth="1.2"
           strokeDasharray="6 6"
           initial={{pathLength: 0, opacity: 0}}
@@ -100,7 +100,7 @@ export function SkillsSection() {
         />
         <motion.path
           d="M 80 420 C 320 310, 520 490, 740 360 C 920 260, 1040 420, 1150 340"
-          stroke="url(#skillLineGrad2)"
+          stroke="url(#skillLineGrad2Light)"
           strokeWidth="1.2"
           strokeDasharray="4 8"
           initial={{pathLength: 0, opacity: 0}}
@@ -108,15 +108,15 @@ export function SkillsSection() {
           transition={{duration: 1.25, delay: 0.15, ease: 'easeOut'}}
         />
         <defs>
-          <linearGradient id="skillLineGrad1" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#7857FF" stopOpacity="0.1" />
-            <stop offset="0.5" stopColor="#7857FF" stopOpacity="0.8" />
-            <stop offset="1" stopColor="#00D9FF" stopOpacity="0.2" />
+          <linearGradient id="skillLineGrad1Light" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#B6A7FF" stopOpacity="0.15" />
+            <stop offset="0.5" stopColor="#6455E8" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#3478F6" stopOpacity="0.2" />
           </linearGradient>
-          <linearGradient id="skillLineGrad2" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#00D9FF" stopOpacity="0.1" />
-            <stop offset="0.5" stopColor="#00D9FF" stopOpacity="0.65" />
-            <stop offset="1" stopColor="#A78BFA" stopOpacity="0.2" />
+          <linearGradient id="skillLineGrad2Light" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#3478F6" stopOpacity="0.15" />
+            <stop offset="0.5" stopColor="#3478F6" stopOpacity="0.38" />
+            <stop offset="1" stopColor="#B6A7FF" stopOpacity="0.25" />
           </linearGradient>
         </defs>
       </svg>
@@ -130,18 +130,21 @@ export function SkillsSection() {
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
         >
           <div>
-            <p className="text-xs font-mono tracking-wider text-[#A78BFA] mb-3">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-3">
               Skills &amp; Technologies
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#F5F3FF] max-w-2xl">
-              Tools Used in Real Builds &amp; Active Exploration.
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#15172C] max-w-2xl">
+              Tools Used in Real Builds{' '}
+              <em className="font-serif italic font-medium gradient-text-indigo pr-1">
+                &amp; Active Exploration.
+              </em>
             </h2>
           </div>
 
           <div
             role="group"
             aria-label="Filter by familiarity level"
-            className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#A78BFA]/20 bg-[#151326] w-full sm:w-auto self-start lg:self-auto"
+            className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#E7E9F1] bg-[#F0EEFF]/75 w-full sm:w-auto self-start lg:self-auto"
           >
             {(['all', 'Core & Practiced', 'Currently Exploring'] as const).map((tier) => {
               const active = tierFilter === tier;
@@ -150,10 +153,10 @@ export function SkillsSection() {
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#7857FF] text-[#F5F3FF]'
-                      : 'text-[#A6A2C4] hover:text-[#F5F3FF]'
+                      ? 'bg-[#6455E8] text-white shadow-sm'
+                      : 'text-[#64748B] hover:text-[#15172C]'
                   }`}
                 >
                   {tier === 'all' ? 'All Levels' : tier}
@@ -167,7 +170,7 @@ export function SkillsSection() {
         <div
           role="tablist"
           aria-label="Skill categories"
-          className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-white/10 pb-4 sm:pb-5"
+          className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-[#E7E9F1] pb-4 sm:pb-5"
         >
           <button
             type="button"
@@ -176,8 +179,8 @@ export function SkillsSection() {
             onClick={() => setSelectedCategory('all')}
             className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
-                ? 'bg-[#F5F3FF] text-[#08090D]'
-                : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                ? 'bg-[#15172C] text-white shadow-sm'
+                : 'bg-white text-[#64748B] border border-[#E7E9F1] hover:text-[#15172C] hover:border-[#6455E8]/45'
             }`}
           >
             All Categories
@@ -193,8 +196,8 @@ export function SkillsSection() {
                 onClick={() => setSelectedCategory(group.id)}
                 className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#F5F3FF] text-[#08090D]'
-                    : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
+                    ? 'bg-[#15172C] text-white shadow-sm'
+                    : 'bg-white text-[#64748B] border border-[#E7E9F1] hover:text-[#15172C] hover:border-[#6455E8]/45'
                 }`}
               >
                 {group.label}
@@ -214,29 +217,37 @@ export function SkillsSection() {
           >
             {visibleGroups.map((group) => (
               <div key={group.id}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-5 border-b border-white/6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-[#F0EEFF]/65 border border-[#E7E9F1] px-4 py-3 mb-5">
                   <div className="flex items-center gap-3">
-                    <h3 className="font-display text-xl font-semibold text-[#F5F3FF] flex items-center gap-2.5">
-                      <Wrench className="h-4 w-4 text-[#7857FF]" aria-hidden="true" />
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-[#15172C] flex items-center gap-2.5">
+                      <Wrench className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
                       <span>{group.label}</span>
                     </h3>
-                    <span className="text-xs font-mono text-[#7857FF] tabular-nums">
+                    <span className="text-xs font-semibold text-[#6455E8] tabular-nums">
                       {String(group.items.length).padStart(2, '0')}
                     </span>
                   </div>
-                  <p className="text-sm text-[#8E89B0]">{group.description}</p>
+                  <p className="text-xs sm:text-sm text-[#64748B]">{group.description}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {group.items.map((item) => {
+                  {group.items.map((item, cardIdx) => {
                     const isPracticed = item.tier === 'Core & Practiced';
                     return (
-                      <div
+                      <motion.div
                         key={item.name}
-                        className={`group relative rounded-2xl p-5 border transition-transform transition-colors duration-200 hover:-translate-y-0.5 ${
+                        initial={{opacity: 0, y: 12}}
+                        whileInView={{opacity: 1, y: 0}}
+                        viewport={{once: true, amount: 0.1}}
+                        transition={{
+                          duration: 0.35,
+                          delay: Math.min(cardIdx * 0.04, 0.2),
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className={`group relative rounded-2xl p-5 bg-white border border-[#E7E9F1] transition-all duration-200 hover:-translate-y-0.5 ${
                           isPracticed
-                            ? 'bg-[#151326] border-[#A78BFA]/18 hover:border-[#7857FF]/65 hover:shadow-[0_12px_32px_rgba(120,87,255,0.16)]'
-                            : 'bg-[#0D0E18] border-white/10 hover:border-[#00D9FF]/55 hover:shadow-[0_12px_32px_rgba(0,217,255,0.12)]'
+                            ? 'hover:border-[#6455E8]/55 hover:shadow-[0_14px_30px_-14px_rgba(100,85,232,0.22)]'
+                            : 'hover:border-[#3478F6]/55 hover:shadow-[0_14px_30px_-14px_rgba(52,120,246,0.20)]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -244,19 +255,19 @@ export function SkillsSection() {
                             <div
                               className={`h-10 w-10 rounded-xl flex items-center justify-center border transition-transform duration-200 group-hover:rotate-6 group-hover:scale-105 ${
                                 isPracticed
-                                  ? 'bg-[#7857FF]/16 border-[#7857FF]/35 text-[#A78BFA]'
-                                  : 'bg-[#00D9FF]/12 border-[#00D9FF]/30 text-[#00D9FF]'
+                                  ? 'bg-[#F0EEFF] border-[#B6A7FF]/45 text-[#6455E8]'
+                                  : 'bg-[#EEF4FF] border-[#3478F6]/25 text-[#3478F6]'
                               }`}
                             >
                               {getSkillIcon(item.name)}
                             </div>
                             <div>
-                              <h4 className="text-base font-semibold text-[#F5F3FF]">
+                              <h4 className="text-base font-semibold text-[#15172C]">
                                 {item.name}
                               </h4>
                               <p
-                                className={`text-xs font-mono mt-0.5 ${
-                                  isPracticed ? 'text-[#A78BFA]' : 'text-[#00D9FF]'
+                                className={`text-xs font-medium mt-0.5 ${
+                                  isPracticed ? 'text-[#6455E8]' : 'text-[#3478F6]'
                                 }`}
                               >
                                 {item.tier}
@@ -265,10 +276,10 @@ export function SkillsSection() {
                           </div>
                         </div>
 
-                        <p className="mt-3.5 text-sm text-[#A6A2C4] leading-[1.6]">
+                        <p className="mt-3.5 text-sm text-[#64748B] leading-[1.6]">
                           {item.note}
                         </p>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>

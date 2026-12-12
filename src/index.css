@@ -3,31 +3,36 @@
 
 @layer base {
   :root {
-    --color-obsidian: #08090D;
-    --color-midnight-violet: #151326;
-    --color-electric-purple: #7857FF;
-    --color-neon-cyan: #00D9FF;
-    --color-lavender: #A78BFA;
-    --color-cloud-white: #F5F3FF;
+    --color-bg-primary: #F7F8FC;
+    --color-bg-card: #FFFFFF;
+    --color-accent-primary: #6455E8;
+    --color-accent-secondary: #3478F6;
+    --color-accent-lavender: #B6A7FF;
+    --color-text-primary: #15172C;
+    --color-text-secondary: #64748B;
+    --color-border-soft: #E7E9F1;
+    --color-surface-lavender: #F0EEFF;
+    --color-surface-blue: #EEF4FF;
 
-    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
   }
 
   html {
-    background-color: #08090D;
-    color: #F5F3FF;
+    background-color: #F7F8FC;
+    color: #15172C;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    background-color: #08090D;
-    color: #F5F3FF;
+    background-color: #F7F8FC;
+    color: #15172C;
     overflow-x: clip;
-    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -35,17 +40,23 @@
     text-wrap: balance;
   }
 
-  code, pre, .font-mono, .tabular-nums {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+  .font-serif {
+    font-family: var(--font-serif);
   }
 }
 
-.bg-architectural-grid {
+.bg-editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(167, 139, 250, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 139, 250, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(100, 85, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 85, 232, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
+}
+
+.gradient-text-indigo {
+  background-image: linear-gradient(135deg, #6455E8 0%, #3478F6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .tabular-nums {

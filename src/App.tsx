@@ -20,12 +20,12 @@ export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <div className="relative min-h-screen bg-[#08090D] text-[#F5F3FF]">
+        <div className="relative min-h-screen bg-[#F7F8FC] text-[#15172C]">
           <AmbientBackground />
 
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#7857FF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#F5F3FF]"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#6455E8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white shadow-lg"
           >
             Skip to main content
           </a>
@@ -41,29 +41,29 @@ export default function App() {
             <ContactSection />
           </main>
 
-          <footer className="relative z-10 border-t border-white/10 bg-[#08090D] py-10">
+          <footer className="relative z-10 border-t border-[#E7E9F1] bg-white py-10">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <p className="font-display text-sm font-semibold text-[#F5F3FF]">
+                <p className="font-display text-sm font-semibold text-[#15172C]">
                   Pratik Ghosh
                 </p>
-                <p className="mt-1 text-xs text-[#8E89B0]">
+                <p className="mt-1 text-xs text-[#64748B]">
                   Kolkata, West Bengal, India · B.Tech CSE (AI &amp; ML), JIS University
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#A6A2C4]">
-                <a href="#about" className="hover:text-[#F5F3FF] transition-colors">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#64748B]">
+                <a href="#about" className="hover:text-[#15172C] transition-colors">
                   About
                 </a>
-                <a href="#projects" className="hover:text-[#F5F3FF] transition-colors">
+                <a href="#projects" className="hover:text-[#15172C] transition-colors">
                   Projects
                 </a>
                 <a
                   href={PERSONAL_INFO.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#00D9FF] transition-colors"
+                  className="hover:text-[#6455E8] transition-colors"
                 >
                   GitHub
                 </a>
@@ -71,20 +71,20 @@ export default function App() {
                   href={PERSONAL_INFO.links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#00D9FF] transition-colors"
+                  className="hover:text-[#3478F6] transition-colors"
                 >
                   LinkedIn
                 </a>
                 <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="hover:text-[#00D9FF] transition-colors"
+                  className="hover:text-[#6455E8] transition-colors"
                 >
                   Email
                 </a>
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="hover:text-[#00D9FF] transition-colors cursor-pointer"
+                  className="hover:text-[#6455E8] transition-colors cursor-pointer"
                 >
                   Resume
                 </button>

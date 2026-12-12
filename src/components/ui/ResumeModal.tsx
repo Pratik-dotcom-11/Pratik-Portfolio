@@ -84,7 +84,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
           exit={{opacity: 0}}
           transition={{duration: 0.16}}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#15172C]/45 backdrop-blur-sm p-4"
         >
           <motion.div
             role="dialog"
@@ -95,47 +95,47 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
             exit={{opacity: 0, scale: 0.96, y: 10}}
             transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] p-5 sm:p-8 shadow-2xl"
+            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E7E9F1] bg-white p-5 sm:p-8 shadow-[0_28px_70px_-15px_rgba(21,23,44,0.22)]"
           >
             <button
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label="Close resume dialog"
-              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-[#A6A2C4] hover:text-[#F5F3FF] hover:border-[#00D9FF]/45 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] text-[#64748B] hover:text-[#15172C] hover:border-[#6455E8]/45 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-xl border border-[#7857FF]/35 bg-[#7857FF]/15 flex items-center justify-center text-[#A78BFA]">
+            <div className="flex items-center gap-3.5">
+              <div className="h-11 w-11 rounded-xl border border-[#B6A7FF]/40 bg-[#F0EEFF] flex items-center justify-center text-[#6455E8]">
                 <FileText className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
                 <h3
                   id="resume-dialog-title"
-                  className="font-display text-xl font-semibold text-[#F5F3FF]"
+                  className="font-display text-xl font-semibold text-[#15172C]"
                 >
                   Resume &amp; Profile
                 </h3>
-                <p className="text-xs font-mono text-[#8E89B0]">Pratik Ghosh · Kolkata</p>
+                <p className="text-xs text-[#64748B]">Pratik Ghosh · Kolkata</p>
               </div>
             </div>
 
             {checking ? (
-              <p className="mt-6 text-sm text-[#DED8F7]">
+              <p className="mt-6 text-sm text-[#64748B]">
                 Checking resume document availability...
               </p>
             ) : status?.available && status.url ? (
               <div className="mt-6 space-y-4">
-                <p className="text-sm text-[#DED8F7] leading-relaxed">
-                  Your download for <span className="font-mono text-[#F5F3FF]">{status.filename}</span>{' '}
+                <p className="text-sm text-[#64748B] leading-relaxed">
+                  Your download for <span className="font-medium text-[#15172C]">{status.filename}</span>{' '}
                   has started. You can also open or download it directly below.
                 </p>
                 <a
                   href={status.url}
                   download={status.filename}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-5 py-3 text-sm font-semibold text-[#F5F3FF] transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-5 py-3 text-sm font-semibold text-white transition-all shadow-[0_8px_22px_rgba(100,85,232,0.25)]"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Download {status.filename}</span>
@@ -143,7 +143,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
               </div>
             ) : (
               <div className="mt-6 space-y-5">
-                <p className="text-sm text-[#DED8F7] leading-relaxed">
+                <p className="text-sm text-[#64748B] leading-relaxed">
                   A verified PDF resume file has not been uploaded to this portfolio yet. Rather
                   than generating an unverified document, you can request my current resume directly
                   via email or review my live repositories and profile below.
@@ -152,7 +152,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${PERSONAL_INFO.links.email}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-4 py-3 text-xs sm:text-sm font-semibold text-[#F5F3FF] transition-all"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-4 py-3 text-xs sm:text-sm font-semibold text-white transition-all shadow-[0_8px_22px_rgba(100,85,232,0.22)]"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     <span>Request Resume by Email</span>
@@ -162,10 +162,10 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                     href={PERSONAL_INFO.links.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#A78BFA]/25 bg-[#08090D] hover:border-[#00D9FF]/50 px-4 py-3 text-xs sm:text-sm font-medium text-[#F5F3FF] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white px-4 py-3 text-xs sm:text-sm font-medium text-[#15172C] transition-colors"
                   >
                     <span>LinkedIn Profile</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-[#00D9FF]" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5 text-[#3478F6]" aria-hidden="true" />
                   </a>
                 </div>
               </div>
