@@ -37,10 +37,10 @@ export default function App() {
           <main id="main-content" className="relative z-10">
             <HeroSection onOpenResume={() => setResumeOpen(true)} />
             <AboutSection />
-            <BeyondCodeSection />
             <SkillsSection />
             <ProjectsSection repos={githubData?.repos || []} />
             <ExperienceSection />
+            <BeyondCodeSection />
             <ContactSection />
           </main>
 
@@ -59,11 +59,11 @@ export default function App() {
                 <a href="#about" className="hover:text-[#171626] transition-colors">
                   About
                 </a>
-                <a href="#beyond-the-code" className="hover:text-[#171626] transition-colors">
-                  Interests
-                </a>
                 <a href="#projects" className="hover:text-[#171626] transition-colors">
                   Projects
+                </a>
+                <a href="#beyond-the-code" className="hover:text-[#171626] transition-colors">
+                  Interests
                 </a>
                 <a
                   href={PERSONAL_INFO.links.github}
