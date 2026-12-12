@@ -206,12 +206,27 @@
   animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-@keyframes bg-grid-drift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
+@keyframes bg-light-sweep-a {
+  0%,
   100% {
-    transform: translate3d(-64px, -64px, 0);
+    transform: translate3d(-18vw, -6vh, 0) rotate(-18deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(22vw, 6vh, 0) rotate(-18deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes bg-light-sweep-b {
+  0%,
+  100% {
+    transform: translate3d(20vw, 8vh, 0) rotate(-22deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(-20vw, -8vh, 0) rotate(-22deg);
+    opacity: 0.8;
   }
 }
 
@@ -221,10 +236,10 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   33% {
-    transform: translate3d(6vw, 5vh, 0) scale(1.08);
+    transform: translate3d(6vw, 5vh, 0) scale(1.07);
   }
   66% {
-    transform: translate3d(-4vw, 8vh, 0) scale(0.95);
+    transform: translate3d(-4vw, 7vh, 0) scale(0.96);
   }
 }
 
@@ -237,7 +252,7 @@
     transform: translate3d(-7vw, 6vh, 0) scale(1.06);
   }
   66% {
-    transform: translate3d(4vw, -5vh, 0) scale(0.94);
+    transform: translate3d(4vw, -5vh, 0) scale(0.95);
   }
 }
 
@@ -247,7 +262,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-6vw, -7vh, 0) scale(1.09);
+    transform: translate3d(-6vw, -6vh, 0) scale(1.08);
   }
 }
 
@@ -257,13 +272,18 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(7vw, -6vh, 0) scale(1.07);
+    transform: translate3d(6vw, -5vh, 0) scale(1.06);
   }
 }
 
-.bg-grid-animated {
-  animation: bg-grid-drift 28s linear infinite;
-  will-change: transform;
+.bg-light-sweep-a {
+  animation: bg-light-sweep-a 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-light-sweep-b {
+  animation: bg-light-sweep-b 26s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .bg-aurora-a {
@@ -300,7 +320,8 @@
   .contact-icon-float,
   .contact-card:hover .contact-icon-pulse,
   .contact-card:focus-within .contact-icon-pulse,
-  .bg-grid-animated,
+  .bg-light-sweep-a,
+  .bg-light-sweep-b,
   .bg-aurora-a,
   .bg-aurora-b,
   .bg-aurora-c,
