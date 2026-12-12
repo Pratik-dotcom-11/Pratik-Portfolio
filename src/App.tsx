@@ -11,6 +11,7 @@ import {ContactSection} from './components/contact/ContactSection';
 import {ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
+import {PortfolioIntro} from './components/ui/PortfolioIntro';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
 
@@ -22,6 +23,7 @@ export default function App() {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
+          <PortfolioIntro />
           <AmbientBackground />
 
           <a
