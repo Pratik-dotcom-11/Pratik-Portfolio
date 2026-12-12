@@ -206,108 +206,6 @@
   animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-@keyframes bg-contour-wave-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-28px, 14px, 0);
-  }
-}
-
-@keyframes bg-contour-wave-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(28px, -14px, 0);
-  }
-}
-
-@keyframes bg-arc-spin-cw {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes bg-arc-spin-ccw {
-  0% {
-    transform: rotate(360deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes bg-grid-trace-x {
-  0% {
-    transform: translate3d(-220px, 0, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.78;
-  }
-  88% {
-    opacity: 0.78;
-  }
-  100% {
-    transform: translate3d(calc(100vw + 220px), 0, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes bg-grid-trace-y {
-  0% {
-    transform: translate3d(0, -220px, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.72;
-  }
-  88% {
-    opacity: 0.72;
-  }
-  100% {
-    transform: translate3d(0, calc(100vh + 220px), 0);
-    opacity: 0;
-  }
-}
-
-.bg-contour-a {
-  animation: bg-contour-wave-a 16s ease-in-out infinite;
-  will-change: transform;
-}
-
-.bg-contour-b {
-  animation: bg-contour-wave-b 20s ease-in-out infinite;
-  will-change: transform;
-}
-
-.bg-arc-cw {
-  animation: bg-arc-spin-cw 80s linear infinite;
-  will-change: transform;
-}
-
-.bg-arc-ccw {
-  animation: bg-arc-spin-ccw 96s linear infinite;
-  will-change: transform;
-}
-
-.bg-trace-x {
-  animation: bg-grid-trace-x var(--trace-dur, 14s) linear infinite;
-  will-change: transform, opacity;
-}
-
-.bg-trace-y {
-  animation: bg-grid-trace-y var(--trace-dur, 16s) linear infinite;
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -321,13 +219,7 @@
   .marquee-track-right,
   .contact-icon-float,
   .contact-card:hover .contact-icon-pulse,
-  .contact-card:focus-within .contact-icon-pulse,
-  .bg-contour-a,
-  .bg-contour-b,
-  .bg-arc-cw,
-  .bg-arc-ccw,
-  .bg-trace-x,
-  .bg-trace-y {
+  .contact-card:focus-within .contact-icon-pulse {
     animation: none;
   }
 }

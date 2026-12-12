@@ -109,10 +109,10 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-transparent via-[#FDF0F5]/35 to-[#F1EEFF]/45"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-white via-[#FDF0F5]/60 to-[#F1EEFF]/75"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 65% 55% at 22% 20%, rgba(182,167,255,0.22), transparent 70%), radial-gradient(ellipse 55% 48% at 82% 85%, rgba(253,215,229,0.34), transparent 70%)',
+          'radial-gradient(ellipse 65% 55% at 22% 20%, rgba(182,167,255,0.28), transparent 70%), radial-gradient(ellipse 55% 48% at 82% 85%, rgba(253,215,229,0.42), transparent 70%)',
       }}
     >
       {/* Subtle geometric accent markers */}
