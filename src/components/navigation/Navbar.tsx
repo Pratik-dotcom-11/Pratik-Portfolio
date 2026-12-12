@@ -149,7 +149,7 @@ export function Navbar() {
               exit={{opacity: 0}}
               transition={{duration: 0.15}}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-16 z-40 bg-black/55 lg:hidden"
+              className="fixed inset-0 z-40 bg-black/60 lg:hidden"
               aria-hidden="true"
             />
             <motion.div
@@ -157,7 +157,7 @@ export function Navbar() {
               animate={{opacity: 1, y: 0}}
               exit={{opacity: 0, y: -10}}
               transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
-              className="relative z-50 lg:hidden mx-4 sm:mx-6 mt-2 rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 shadow-2xl"
+              className="relative z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-3.5 sm:p-4 shadow-2xl"
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
                 {[...NAV_LINKS, {id: 'contact', label: 'Contact'}].map((item) => {

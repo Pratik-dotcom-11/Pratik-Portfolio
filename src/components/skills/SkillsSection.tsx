@@ -80,7 +80,7 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
-      className="relative py-24 lg:py-32 border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-white/10 overflow-hidden"
     >
       {/* One-shot animated SVG connecting lattice */}
       <svg
@@ -141,7 +141,7 @@ export function SkillsSection() {
           <div
             role="group"
             aria-label="Filter by familiarity level"
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#A78BFA]/20 bg-[#151326] self-start lg:self-auto"
+            className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#A78BFA]/20 bg-[#151326] w-full sm:w-auto self-start lg:self-auto"
           >
             {(['all', 'Core & Practiced', 'Currently Exploring'] as const).map((tier) => {
               const active = tierFilter === tier;
@@ -150,7 +150,7 @@ export function SkillsSection() {
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#7857FF] text-[#F5F3FF]'
                       : 'text-[#A6A2C4] hover:text-[#F5F3FF]'
@@ -167,14 +167,14 @@ export function SkillsSection() {
         <div
           role="tablist"
           aria-label="Skill categories"
-          className="mt-8 flex flex-wrap items-center gap-2 border-b border-white/10 pb-5"
+          className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-white/10 pb-4 sm:pb-5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[#F5F3FF] text-[#08090D]'
                 : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
@@ -191,7 +191,7 @@ export function SkillsSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(group.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#F5F3FF] text-[#08090D]'
                     : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'

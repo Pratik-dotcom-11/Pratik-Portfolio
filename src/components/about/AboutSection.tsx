@@ -93,14 +93,14 @@ export function AboutSection() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative py-24 lg:py-32 border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-white/10 overflow-hidden"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 75% 65% at 25% 50%, rgba(21,19,38,0.85), rgba(120,87,255,0.06) 45%, transparent 75%)',
       }}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
           {/* Editorial Left Column */}
           <div className="lg:col-span-7">
             <div ref={headingRef}>
@@ -150,40 +150,40 @@ export function AboutSection() {
 
           {/* Right Editorial Ledger Column */}
           <div ref={ledgerRef} className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.38)]">
+            <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.38)]">
               <p className="text-xs font-mono text-[#00D9FF]">Profile Summary</p>
               <p className="mt-3 text-sm text-[#DED8F7] leading-[1.7]">
                 {PERSONAL_INFO.aboutDescription}
               </p>
 
-              <dl className="mt-8 divide-y divide-white/10 border-t border-white/10">
-                <div className="py-4 flex items-baseline justify-between gap-4">
+              <dl className="mt-6 sm:mt-8 divide-y divide-white/10 border-t border-white/10">
+                <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Education</dt>
-                  <dd className="text-sm font-medium text-[#F5F3FF] text-right">
+                  <dd className="text-sm font-medium text-[#F5F3FF] sm:text-right">
                     {PERSONAL_INFO.education.degree}
                   </dd>
                 </div>
-                <div className="py-4 flex items-baseline justify-between gap-4">
+                <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Institution</dt>
-                  <dd className="text-sm font-medium text-[#F5F3FF] text-right">
+                  <dd className="text-sm font-medium text-[#F5F3FF] sm:text-right">
                     {PERSONAL_INFO.education.institution}
                   </dd>
                 </div>
-                <div className="py-4 flex items-baseline justify-between gap-4">
+                <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Academic Level</dt>
-                  <dd className="text-sm font-medium text-[#F5F3FF] text-right">
+                  <dd className="text-sm font-medium text-[#F5F3FF] sm:text-right">
                     {PERSONAL_INFO.education.level}
                   </dd>
                 </div>
-                <div className="py-4 flex items-baseline justify-between gap-4">
+                <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Location</dt>
-                  <dd className="text-sm font-medium text-[#F5F3FF] text-right">
+                  <dd className="text-sm font-medium text-[#F5F3FF] sm:text-right">
                     {PERSONAL_INFO.education.location}
                   </dd>
                 </div>
-                <div className="py-4 flex items-baseline justify-between gap-4">
+                <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
                   <dt className="text-xs font-mono text-[#8E89B0] shrink-0">Core Interests</dt>
-                  <dd className="text-sm font-medium text-[#A78BFA] text-right">
+                  <dd className="text-sm font-medium text-[#A78BFA] sm:text-right">
                     Web Engineering · SaaS · AI/ML
                   </dd>
                 </div>

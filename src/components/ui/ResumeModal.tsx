@@ -84,13 +84,13 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
             exit={{opacity: 0, scale: 0.96, y: 10}}
             transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-2xl border border-[#A78BFA]/25 bg-[#151326] p-6 sm:p-8 shadow-2xl"
+            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] p-5 sm:p-8 shadow-2xl"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close resume dialog"
-              className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-[#A6A2C4] hover:text-[#F5F3FF] hover:border-[#00D9FF]/45 transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-[#A6A2C4] hover:text-[#F5F3FF] hover:border-[#00D9FF]/45 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>

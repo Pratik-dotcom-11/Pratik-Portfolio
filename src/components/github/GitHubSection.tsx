@@ -134,7 +134,7 @@ export function GitHubSection({
   const profile = data?.profile;
 
   return (
-    <section id="github" className="relative py-24 lg:py-32 border-t border-white/10">
+    <section id="github" className="relative py-16 sm:py-24 lg:py-32 border-t border-white/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{opacity: 0, y: 18}}
@@ -225,16 +225,16 @@ export function GitHubSection({
         {data?.available && (
           <div className="mt-10 space-y-6">
             {/* Count-up Metrics Row */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <motion.div
                 initial={{opacity: 0, y: 14}}
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.04}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 sm:p-6 flex flex-col justify-between hover:border-[#7857FF]/55 transition-colors"
               >
-                <p className="text-xs font-mono text-[#8E89B0]">Public Repositories</p>
-                <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
+                <p className="text-[11px] sm:text-xs font-mono text-[#8E89B0]">Public Repositories</p>
+                <p className="mt-2 font-display text-2xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
                   <AnimatedCounter value={profile?.publicRepos ?? null} />
                 </p>
               </motion.div>
@@ -244,10 +244,10 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.1}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#00D9FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 sm:p-6 flex flex-col justify-between hover:border-[#00D9FF]/55 transition-colors"
               >
-                <p className="text-xs font-mono text-[#8E89B0]">Contributions (Last Year)</p>
-                <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#00D9FF] tabular-nums">
+                <p className="text-[11px] sm:text-xs font-mono text-[#8E89B0]">Contributions (Last Year)</p>
+                <p className="mt-2 font-display text-2xl sm:text-4xl font-semibold text-[#00D9FF] tabular-nums">
                   <AnimatedCounter value={data.contributions.totalLastYear} />
                 </p>
               </motion.div>
@@ -257,10 +257,10 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.16}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 sm:p-6 flex flex-col justify-between hover:border-[#7857FF]/55 transition-colors"
               >
-                <p className="text-xs font-mono text-[#8E89B0]">Followers</p>
-                <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
+                <p className="text-[11px] sm:text-xs font-mono text-[#8E89B0]">Followers</p>
+                <p className="mt-2 font-display text-2xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
                   <AnimatedCounter value={profile?.followers ?? null} />
                 </p>
               </motion.div>
@@ -270,10 +270,10 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.2}}
                 transition={{duration: 0.4, delay: 0.22}}
-                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6 hover:border-[#7857FF]/55 transition-colors"
+                className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 sm:p-6 flex flex-col justify-between hover:border-[#7857FF]/55 transition-colors"
               >
-                <p className="text-xs font-mono text-[#8E89B0]">Following</p>
-                <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
+                <p className="text-[11px] sm:text-xs font-mono text-[#8E89B0]">Following</p>
+                <p className="mt-2 font-display text-2xl sm:text-4xl font-semibold text-[#F5F3FF] tabular-nums">
                   <AnimatedCounter value={profile?.following ?? null} />
                 </p>
               </motion.div>
@@ -314,34 +314,40 @@ export function GitHubSection({
               </div>
 
               {weeks.length > 0 ? (
-                <div className="overflow-x-auto pb-2">
-                  <div className="inline-grid grid-flow-col gap-1 min-w-max">
-                    {weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-1">
-                        {week.map((day, dIdx) =>
-                          day ? (
-                            <button
-                              key={day.date}
-                              type="button"
-                              onMouseEnter={() => setHoveredDay(day)}
-                              onFocus={() => setHoveredDay(day)}
-                              aria-label={`${day.count} contributions on ${day.date}`}
-                              className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF] ${
-                                LEVEL_CLASSES[day.level]
-                              }`}
-                            />
-                          ) : (
-                            <span
-                              key={`empty-${wIdx}-${dIdx}`}
-                              className="h-3 w-3"
-                              aria-hidden="true"
-                            />
-                          )
-                        )}
-                      </div>
-                    ))}
+                <>
+                  <div className="overflow-x-auto pb-2">
+                    <div className="inline-grid grid-flow-col gap-1 min-w-max">
+                      {weeks.map((week, wIdx) => (
+                        <div key={wIdx} className="grid grid-rows-7 gap-1">
+                          {week.map((day, dIdx) =>
+                            day ? (
+                              <button
+                                key={day.date}
+                                type="button"
+                                onClick={() => setHoveredDay(day)}
+                                onMouseEnter={() => setHoveredDay(day)}
+                                onFocus={() => setHoveredDay(day)}
+                                aria-label={`${day.count} contributions on ${day.date}`}
+                                className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D9FF] ${
+                                  LEVEL_CLASSES[day.level]
+                                }`}
+                              />
+                            ) : (
+                              <span
+                                key={`empty-${wIdx}-${dIdx}`}
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                            )
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                  <p className="mt-2 text-[11px] font-mono text-[#8E89B0] lg:hidden">
+                    Swipe horizontally to inspect full 53-week calendar · Tap any square for details
+                  </p>
+                </>
               ) : (
                 <div className="rounded-xl border border-white/10 bg-[#08090D] p-6 text-center text-sm text-[#A6A2C4]">
                   Contribution graph data could not be loaded right now.
@@ -412,9 +418,9 @@ export function GitHubSection({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 0.15}}
                 transition={{duration: 0.45, delay: 0.08}}
-                className="lg:col-span-7 rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6"
+                className="lg:col-span-7 rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-6"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-semibold text-[#F5F3FF] flex items-center gap-2">
                     <Activity className="h-4 w-4 text-[#00D9FF]" aria-hidden="true" />
                     <span>Recent Public Activity</span>

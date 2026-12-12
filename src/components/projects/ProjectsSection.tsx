@@ -167,7 +167,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         className={`${
           isDesktopTrack
             ? 'w-[760px] xl:w-[860px] shrink-0'
-            : 'snap-start w-[88vw] sm:w-[76vw] md:w-[68vw] shrink-0'
+            : 'snap-start w-[calc(100vw-2rem)] sm:w-[82vw] md:w-[704px] shrink-0'
         } group flex flex-col rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-b from-[#151326] to-[#0D0E17] overflow-hidden hover:border-[#7857FF]/65 transition-colors duration-200 shadow-[0_20px_60px_rgba(0,0,0,0.45)]`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
@@ -175,7 +175,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             type="button"
             onClick={() => setSelectedProject(project)}
             aria-label={`Inspect ${project.name} details`}
-            className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[410px] w-full overflow-hidden bg-[#08090D] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
+            className="md:col-span-7 relative aspect-[16/10] md:aspect-auto md:min-h-[340px] w-full overflow-hidden bg-[#08090D] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D9FF]"
           >
             {!imgFailed ? (
               <img
@@ -208,7 +208,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             </span>
           </button>
 
-          <div className="md:col-span-5 flex flex-col justify-between p-6 sm:p-7 lg:p-8">
+          <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-8">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A78BFA]">
                 <span>
@@ -230,22 +230,22 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 {project.tagline}
               </p>
 
-              <p className="mt-4 text-sm text-[#DED8F7] leading-[1.65]">
+              <p className="mt-3.5 sm:mt-4 text-sm text-[#DED8F7] leading-[1.65]">
                 {project.description}
               </p>
 
-              <p className="mt-5 pt-4 border-t border-white/10 text-xs font-mono text-[#8E89B0] leading-relaxed">
+              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-white/10 text-xs font-mono text-[#8E89B0] leading-relaxed">
                 {project.stack.join(' · ')}
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 sm:mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2 sm:gap-2.5">
               {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-4 py-2.5 text-xs font-semibold text-[#F5F3FF] transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-[#F5F3FF] transition-all whitespace-nowrap shrink-0"
                 >
                   <span>Live Demo</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#151326] hover:border-[#00D9FF]/50 px-4 py-2.5 text-xs font-medium text-[#F5F3FF] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#151326] hover:border-[#00D9FF]/50 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#F5F3FF] transition-colors whitespace-nowrap shrink-0"
                 >
                   <FolderGit2 className="h-3.5 w-3.5 text-[#00D9FF]" aria-hidden="true" />
                   <span>GitHub</span>
@@ -275,7 +275,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               <button
                 type="button"
                 onClick={() => setSelectedProject(project)}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#A78BFA] hover:text-[#00D9FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2"
+                className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#A78BFA] hover:text-[#00D9FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
               >
                 <span>Details</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -291,7 +291,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     <section
       ref={sectionRef}
       id="projects"
-      className="relative py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-white/10 overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-white/10 overflow-hidden"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 65% 55% at 45% 40%, rgba(120,87,255,0.09), transparent 72%)',
@@ -299,7 +299,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
         {/* Header + Project Quick Jump / Progress */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
           <div>
             <p className="text-xs font-mono tracking-wider text-[#00D9FF] mb-2">
               Featured Projects
@@ -309,7 +309,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
             {projects.map((p, idx) => {
               const isCurrent = activeIndex === idx;
               return (
@@ -317,7 +317,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   key={p.id}
                   type="button"
                   onClick={() => jumpToProject(idx)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-2 min-h-[38px] rounded-lg text-xs font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isCurrent
                       ? 'bg-[#7857FF] text-[#F5F3FF]'
                       : 'bg-[#151326] text-[#A6A2C4] border border-white/10 hover:text-[#F5F3FF] hover:border-[#A78BFA]/35'
@@ -403,7 +403,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.16}}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
               role="dialog"
@@ -414,18 +414,18 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               exit={{opacity: 0, scale: 0.96, y: 12}}
               transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl rounded-2xl border border-[#A78BFA]/25 bg-[#151326] overflow-hidden shadow-2xl my-auto"
+              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#A78BFA]/25 bg-[#151326] shadow-2xl my-auto"
             >
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#08090D]/90 border border-white/15 text-[#F5F3FF] hover:bg-[#1E1B36] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="aspect-[16/9] w-full bg-[#08090D] overflow-hidden">
+              <div className="aspect-[16/9] w-full bg-[#08090D] overflow-hidden shrink-0">
                 <img
                   src={selectedProject.image}
                   alt={selectedProject.imageAlt}
@@ -434,7 +434,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 />
               </div>
 
-              <div className="p-6 sm:p-8">
+              <div className="p-5 sm:p-8">
                 <p className="text-xs font-mono text-[#A78BFA]">
                   {selectedProject.indexLabel} · {selectedProject.category}
                 </p>

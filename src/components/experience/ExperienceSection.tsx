@@ -3,9 +3,9 @@ import {EXPERIENCE_TIMELINE} from '../../data/portfolioData';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="relative py-24 lg:py-32 border-t border-white/10">
+    <section id="experience" className="relative py-16 sm:py-24 lg:py-32 border-t border-white/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
           {/* Left Sticky Header */}
           <motion.div
             initial={{opacity: 0, y: 18}}
@@ -48,7 +48,7 @@ export function ExperienceSection() {
                     className="absolute -left-[25px] sm:-left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 border-[#7857FF] bg-[#08090D]"
                   />
 
-                  <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-7 hover:border-[#7857FF]/55 hover:shadow-[0_12px_36px_rgba(120,87,255,0.12)] transition-all">
+                  <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-7 hover:border-[#7857FF]/55 hover:shadow-[0_12px_36px_rgba(120,87,255,0.12)] transition-all">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                       <span className="text-[#A78BFA]">
                         <span className="text-[#6E698F] mr-2 tabular-nums">

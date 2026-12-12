@@ -41,7 +41,7 @@ function createBrushedMetalBumpTexture(maxAnisotropy: number): THREE.CanvasTextu
 function MobileSphereFallback() {
   return (
     <div
-      className="relative h-full w-full min-h-[320px] flex items-center justify-center overflow-hidden"
+      className="relative h-full w-full min-h-[260px] sm:min-h-[300px] flex items-center justify-center overflow-hidden"
       style={{
         backgroundImage:
           'radial-gradient(circle at 50% 50%, rgba(120,87,255,0.22), rgba(0,217,255,0.08) 45%, transparent 72%)',
@@ -49,11 +49,11 @@ function MobileSphereFallback() {
       aria-label="Abstract geometric sphere artwork"
       role="img"
     >
-      <div className="relative h-44 w-44 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#322863_0%,#151326_52%,#08090D_100%)] shadow-[0_0_50px_rgba(120,87,255,0.26)] flex items-center justify-center">
-        <div className="h-56 w-56 rounded-full border border-[#00D9FF]/35 rotate-12 scale-x-125 scale-y-50" />
-        <div className="absolute h-48 w-48 rounded-full border border-[#A78BFA]/25 -rotate-12 scale-x-125 scale-y-45" />
-        <div className="absolute h-3 w-3 -top-2 right-10 rounded-full bg-[#00D9FF]" />
-        <div className="absolute h-2.5 w-2.5 bottom-5 left-2 rounded-full bg-[#A78BFA]" />
+      <div className="relative h-36 w-36 sm:h-44 sm:w-44 rounded-full border border-[#A78BFA]/35 bg-[radial-gradient(circle_at_32%_28%,#322863_0%,#151326_52%,#08090D_100%)] shadow-[0_0_50px_rgba(120,87,255,0.26)] flex items-center justify-center">
+        <div className="h-44 w-44 sm:h-56 sm:w-56 rounded-full border border-[#00D9FF]/35 rotate-12 scale-x-125 scale-y-50" />
+        <div className="absolute h-40 w-40 sm:h-48 sm:w-48 rounded-full border border-[#A78BFA]/25 -rotate-12 scale-x-125 scale-y-45" />
+        <div className="absolute h-2.5 w-2.5 sm:h-3 sm:w-3 -top-1.5 right-8 sm:right-10 rounded-full bg-[#00D9FF]" />
+        <div className="absolute h-2 w-2 sm:h-2.5 sm:w-2.5 bottom-4 left-2 rounded-full bg-[#A78BFA]" />
       </div>
     </div>
   );
@@ -112,8 +112,9 @@ export function HeroScene3D() {
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 7.8);
+    const aspect = width / height;
+    const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
+    camera.position.set(0, 0.12, aspect < 1 ? 9.4 : 8.8);
 
     const hemiLight = new THREE.HemisphereLight(0xa78bfa, 0x08090d, 1.05);
     scene.add(hemiLight);
@@ -314,7 +315,9 @@ export function HeroScene3D() {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      camera.aspect = nextAspect;
+      camera.position.z = nextAspect < 1 ? 9.4 : 8.8;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -499,9 +502,9 @@ export function HeroScene3D() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-5 right-6 text-[11px] font-mono text-[#8E89B0]"
+        className="pointer-events-none absolute bottom-4 right-5 text-[11px] font-mono text-[#8E89B0]"
       >
-        Move cursor or click to spin
+        Interactive · Tap or move to spin
       </div>
     </div>
   );

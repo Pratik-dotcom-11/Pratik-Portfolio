@@ -118,7 +118,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative py-24 lg:py-36 border-t border-white/10 overflow-hidden bg-gradient-to-b from-[#08090D] via-[#151326]/75 to-[#08090D]"
+      className="relative py-16 sm:py-24 lg:py-36 border-t border-white/10 overflow-hidden bg-gradient-to-b from-[#08090D] via-[#151326]/75 to-[#08090D]"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 65% 55% at 25% 20%, rgba(120,87,255,0.14), transparent 70%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(0,217,255,0.09), transparent 70%)',
@@ -163,13 +163,13 @@ export function ContactSection() {
             </p>
 
             {/* Direct Channels */}
-            <div className="mt-10 space-y-4">
-              <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 flex items-center justify-between gap-4 hover:border-[#7857FF]/55 transition-colors">
+            <div className="mt-8 sm:mt-10 space-y-4">
+              <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 hover:border-[#7857FF]/55 transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs font-mono text-[#8E89B0]">Email</p>
                   <a
                     href={`mailto:${PERSONAL_INFO.links.email}`}
-                    className="mt-1 block text-sm sm:text-base font-medium text-[#F5F3FF] hover:text-[#00D9FF] transition-colors truncate"
+                    className="mt-1 block text-xs sm:text-base font-medium text-[#F5F3FF] hover:text-[#00D9FF] transition-colors truncate"
                   >
                     {PERSONAL_INFO.links.email}
                   </a>
@@ -178,7 +178,7 @@ export function ContactSection() {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#08090D] hover:border-[#00D9FF]/55 px-3.5 py-2 text-xs font-medium text-[#DED8F7] hover:text-[#F5F3FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#A78BFA]/25 bg-[#08090D] hover:border-[#00D9FF]/55 px-3 sm:px-3.5 py-2 min-h-[40px] text-xs font-medium text-[#DED8F7] hover:text-[#F5F3FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -239,7 +239,7 @@ export function ContactSection() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-6 sm:p-8 space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+              className="rounded-2xl border border-[#A78BFA]/20 bg-[#151326] p-5 sm:p-8 space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
             >
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Website</label>
@@ -268,7 +268,7 @@ export function ContactSection() {
                     value={form.name}
                     onChange={(e) => setForm((f) => ({...f, name: e.target.value}))}
                     placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export function ContactSection() {
                     value={form.email}
                     onChange={(e) => setForm((f) => ({...f, email: e.target.value}))}
                     placeholder="alex@example.com"
-                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                    className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                   />
                 </div>
               </div>
@@ -305,7 +305,7 @@ export function ContactSection() {
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({...f, subject: e.target.value}))}
                   placeholder="Project collaboration or quick hello"
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors"
                 />
               </div>
 
@@ -323,7 +323,7 @@ export function ContactSection() {
                   value={form.message}
                   onChange={(e) => setForm((f) => ({...f, message: e.target.value}))}
                   placeholder="Share what you're building or how we can collaborate..."
-                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors resize-y"
+                  className="w-full rounded-xl border border-white/12 bg-[#08090D] px-4 py-3 text-base sm:text-sm text-[#F5F3FF] placeholder:text-[#5C587A] focus:outline-none focus:border-[#00D9FF] focus:ring-1 focus:ring-[#00D9FF]/35 transition-colors resize-y"
                 />
               </div>
 
@@ -349,10 +349,10 @@ export function ContactSection() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+              <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 pt-1">
                 <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="text-xs font-mono text-[#8E89B0] hover:text-[#00D9FF] transition-colors"
+                  className="text-center sm:text-left text-xs font-mono text-[#8E89B0] hover:text-[#00D9FF] transition-colors py-1"
                 >
                   Prefer email? Open mailto link
                 </a>
@@ -360,7 +360,7 @@ export function ContactSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 px-6 py-3 text-sm font-semibold text-[#F5F3FF] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(120,87,255,0.3)]"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7857FF] to-[#5E3DF5] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 px-6 py-3 min-h-[46px] text-sm font-semibold text-[#F5F3FF] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(120,87,255,0.3)]"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   <span>{submitting ? 'Sending...' : 'Send Message'}</span>
