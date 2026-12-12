@@ -27,7 +27,6 @@
     background-color: #F8F7FA;
     color: #171626;
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     overflow-x: clip;
   }
 
@@ -63,26 +62,22 @@
   color: transparent;
 }
 
-/* Realistic 3-layer editorial shadow depth (contact + ambient + directional) */
+/* Crisp GPU-friendly editorial shadow depth */
 .shadow-card-editorial {
   box-shadow:
-    0 1px 2px rgba(23, 22, 38, 0.05),
-    0 10px 24px -8px rgba(23, 22, 38, 0.11),
-    0 24px 56px -18px rgba(23, 22, 38, 0.15);
+    0 1px 3px rgba(23, 22, 38, 0.06),
+    0 12px 26px -10px rgba(23, 22, 38, 0.12);
 }
 
 .shadow-card-editorial:hover {
   box-shadow:
-    0 2px 4px rgba(23, 22, 38, 0.06),
-    0 16px 34px -10px rgba(23, 22, 38, 0.15),
-    0 32px 68px -18px rgba(100, 85, 232, 0.16);
+    0 2px 6px rgba(23, 22, 38, 0.07),
+    0 18px 34px -12px rgba(100, 85, 232, 0.16);
 }
 
 /* Subtle recessed inner stage depth for framed media containers */
 .shadow-stage-inset {
-  box-shadow:
-    inset 0 2px 14px rgba(23, 22, 38, 0.08),
-    inset 0 0 0 1px rgba(23, 22, 38, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(23, 22, 38, 0.05);
 }
 
 /* Smooth multi-stop cinematic vignette for portrait and project screenshots */
@@ -94,21 +89,18 @@
     rgba(23, 22, 38, 0.36) 88%,
     rgba(23, 22, 38, 0.56) 100%
   );
-  box-shadow: inset 0 0 28px rgba(23, 22, 38, 0.24);
 }
 
-/* Refined light-theme perimeter cinematic vignette */
+/* Refined light-theme perimeter cinematic vignette (pure radial gradient for 60fps compositing) */
 .vignette-viewport {
   background-image: radial-gradient(
-    ellipse 86% 82% at 50% 48%,
+    ellipse 88% 84% at 50% 48%,
     transparent 52%,
-    rgba(23, 22, 38, 0.04) 74%,
-    rgba(23, 22, 38, 0.105) 90%,
-    rgba(23, 22, 38, 0.185) 100%
+    rgba(23, 22, 38, 0.045) 74%,
+    rgba(23, 22, 38, 0.115) 90%,
+    rgba(23, 22, 38, 0.19) 100%
   );
-  box-shadow:
-    inset 0 0 130px rgba(23, 22, 38, 0.10),
-    inset 0 0 46px rgba(100, 85, 232, 0.055);
+  transform: translate3d(0, 0, 0);
 }
 
 .tabular-nums {
@@ -139,6 +131,10 @@
   100% {
     transform: translate3d(0, 0, 0);
   }
+}
+
+.marquee-viewport {
+  contain: layout style paint;
 }
 
 .marquee-mask {

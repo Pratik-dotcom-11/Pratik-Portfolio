@@ -95,7 +95,7 @@ export function HeroPortrait() {
                 scale: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
               }
         }
-        className="pointer-events-none absolute inset-0 will-change-transform"
+        className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: [
             'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.44), rgba(214,51,108,0.18) 40%, rgba(254,235,200,0.44) 60%, transparent 78%)',
@@ -115,7 +115,7 @@ export function HeroPortrait() {
             x: glowX,
             y: glowY,
           }}
-          className="pointer-events-none absolute w-[390px] sm:w-[460px] lg:w-[520px] aspect-square will-change-transform"
+          className="pointer-events-none absolute w-[390px] sm:w-[460px] lg:w-[520px] aspect-square"
         >
           <div
             className="h-full w-full rounded-full"
@@ -149,7 +149,7 @@ export function HeroPortrait() {
                 rotate: {duration: 46, repeat: Infinity, ease: 'linear'},
               }
         }
-        className="pointer-events-none absolute w-[360px] sm:w-[440px] lg:w-[500px] aspect-square will-change-transform"
+        className="pointer-events-none absolute w-[360px] sm:w-[440px] lg:w-[500px] aspect-square"
       >
         <circle
           cx="240"
@@ -237,7 +237,7 @@ export function HeroPortrait() {
                   ? undefined
                   : {duration: 5.2, repeat: Infinity, ease: 'easeInOut'}
               }
-              className="pointer-events-none absolute -inset-5 sm:-inset-6 rounded-[40px] will-change-transform"
+              className="pointer-events-none absolute -inset-5 sm:-inset-6 rounded-[40px]"
               style={{
                 backgroundImage:
                   'radial-gradient(ellipse at 50% 50%, rgba(214,51,108,0.16) 28%, rgba(100,85,232,0.18) 54%, rgba(23,22,38,0.08) 76%, transparent 92%)',
@@ -249,7 +249,7 @@ export function HeroPortrait() {
               <motion.div
                 aria-hidden="true"
                 style={{opacity: hoverSpring}}
-                className="pointer-events-none absolute -inset-2 rounded-[32px] will-change-transform"
+                className="pointer-events-none absolute -inset-2 rounded-[32px]"
               >
                 <div
                   className="h-full w-full rounded-[32px]"
@@ -304,7 +304,7 @@ export function HeroPortrait() {
                     initial={prefersReducedMotion ? undefined : {scale: 1.08, opacity: 0}}
                     animate={prefersReducedMotion ? undefined : {scale: 1, opacity: 1}}
                     transition={{duration: 0.92, delay: 0.18, ease: EASE_EDITORIAL}}
-                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035] will-change-transform"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
 
                   {/* Pulsating Vignette Layer 1: Breathing elliptical photographic corner falloff */}
@@ -320,7 +320,7 @@ export function HeroPortrait() {
                         ? undefined
                         : {duration: 4.8, repeat: Infinity, ease: 'easeInOut'}
                     }
-                    className="pointer-events-none absolute inset-0 will-change-transform"
+                    className="pointer-events-none absolute inset-0"
                     style={{
                       backgroundImage:
                         'radial-gradient(ellipse 76% 74% at 52% 38%, transparent 34%, rgba(23,22,38,0.20) 62%, rgba(23,22,38,0.46) 84%, rgba(23,22,38,0.74) 100%)',

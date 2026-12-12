@@ -2,7 +2,7 @@ export function AmbientBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F8F7FA]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F8F7FA] transform-gpu [contain:strict]"
     >
       {/* Fine multi-tone architectural grid */}
       <div className="absolute inset-0 bg-editorial-grid opacity-75" />

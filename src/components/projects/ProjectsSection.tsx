@@ -20,6 +20,7 @@ import type {
 } from '../../types/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize: true});
 
 interface ProjectsSectionProps {
   repos: GitHubRepoSummary[];
@@ -56,8 +57,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const counterRef = useRef<HTMLSpanElement | null>(null);
+  const prevBtnRef = useRef<HTMLButtonElement | null>(null);
+  const nextBtnRef = useRef<HTMLButtonElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
   const activeIndexRef = useRef<number>(0);
 
   const closeModalButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -66,8 +69,15 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktopPinned, setIsDesktopPinned] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -127,15 +137,42 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     return allProjects.filter((p) => p.filterCategory === selectedCategory);
   }, [allProjects, selectedCategory]);
 
+  const syncDomProgress = (idx: number, total: number, progressRatio?: number) => {
+    const clampedIdx = Math.max(0, Math.min(total - 1, idx));
+    activeIndexRef.current = clampedIdx;
+
+    if (counterRef.current) {
+      counterRef.current.textContent = `${String(clampedIdx + 1).padStart(2, '0')} / ${String(
+        total
+      ).padStart(2, '0')}`;
+    }
+
+    if (progressBarRef.current) {
+      const scale =
+        progressRatio !== undefined
+          ? Math.max(0.08, Math.min(1, progressRatio))
+          : total > 0
+            ? (clampedIdx + 1) / total
+            : 1;
+      progressBarRef.current.style.transform = `scale3d(${scale}, 1, 1)`;
+    }
+
+    if (prevBtnRef.current) {
+      prevBtnRef.current.disabled = clampedIdx <= 0;
+    }
+    if (nextBtnRef.current) {
+      nextBtnRef.current.disabled = clampedIdx >= total - 1;
+    }
+  };
+
   const handleCategoryChange = (category: CategoryFilterValue) => {
     setSelectedCategory(category);
     activeIndexRef.current = 0;
-    setActiveIndex(0);
     if (trackRef.current) {
       gsap.set(trackRef.current, {x: 0});
     }
-    if (mobileCarouselRef.current) {
-      mobileCarouselRef.current.scrollTo({left: 0, behavior: 'auto'});
+    if (trackWrapperRef.current) {
+      trackWrapperRef.current.scrollLeft = 0;
     }
   };
 
@@ -145,25 +182,31 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     const track = trackRef.current;
     if (!section || !wrapper || !track) return;
 
-    gsap.set(track, {x: 0});
+    gsap.ticker.lagSmoothing(0);
+    gsap.set(track, {x: 0, force3D: true});
+    syncDomProgress(0, projects.length, projects.length <= 1 ? 1 : 0.08);
+
+    if (reducedMotion || projects.length <= 1) {
+      scrollTriggerRef.current = null;
+      const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+      return () => cancelAnimationFrame(raf);
+    }
+
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    const setupScrollTrigger = (isMobileOrTablet: boolean) => {
       const getDistance = () => {
-        return Math.max(0, track.scrollWidth - wrapper.clientWidth);
+        const styles = window.getComputedStyle(wrapper);
+        const padX =
+          (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+        const visibleWidth = Math.max(240, wrapper.clientWidth - padX);
+        return Math.max(0, track.scrollWidth - visibleWidth);
       };
 
-      if (projects.length <= 1 || getDistance() <= 24) {
-        setIsDesktopPinned(false);
-        if (progressBarRef.current) {
-          progressBarRef.current.style.transform = 'scaleX(1)';
-        }
+      const dist = getDistance();
+      if (dist <= 20) {
+        syncDomProgress(0, projects.length, 1);
         return undefined;
-      }
-
-      setIsDesktopPinned(true);
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = 'scaleX(0.08)';
       }
 
       const tween = gsap.to(track, {
@@ -173,24 +216,23 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         scrollTrigger: {
           trigger: section,
           pin: true,
-          scrub: 0.6,
+          pinSpacing: true,
+          scrub: isMobileOrTablet ? 0.2 : 0.35,
           anticipatePin: 1,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), 650)}`,
+          end: () => {
+            const d = getDistance();
+            const minEnd = isMobileOrTablet ? 520 : 680;
+            return `+=${Math.max(isMobileOrTablet ? d * 0.92 : d, minEnd)}`;
+          },
           onUpdate: (self) => {
-            if (progressBarRef.current) {
-              const scale = Math.max(0.08, self.progress);
-              progressBarRef.current.style.transform = `scaleX(${scale})`;
-            }
             const idx = Math.max(
               0,
-              Math.min(projects.length - 1, Math.floor(self.progress * projects.length + 0.15))
+              Math.min(projects.length - 1, Math.round(self.progress * Math.max(1, projects.length - 1)))
             );
-            if (idx !== activeIndexRef.current) {
-              activeIndexRef.current = idx;
-              setActiveIndex(idx);
-            }
+            syncDomProgress(idx, projects.length, self.progress);
           },
         },
       });
@@ -199,20 +241,26 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
       return () => {
         scrollTriggerRef.current = null;
-        setIsDesktopPinned(false);
       };
+    };
+
+    mm.add('(max-width: 1023px)', () => setupScrollTrigger(true));
+    mm.add('(min-width: 1024px)', () => setupScrollTrigger(false));
+
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
     });
 
-    ScrollTrigger.refresh();
-
     return () => {
+      cancelAnimationFrame(raf);
       mm.revert();
     };
-  }, [projects.length, selectedCategory]);
+  }, [projects.length, selectedCategory, reducedMotion]);
 
   const jumpToProject = (index: number) => {
     const clamped = Math.max(0, Math.min(projects.length - 1, index));
-    if (isDesktopPinned && scrollTriggerRef.current) {
+
+    if (!reducedMotion && scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
       const ratio = projects.length > 1 ? clamped / (projects.length - 1) : 0;
       const targetY = st.start + (st.end - st.start) * ratio;
@@ -220,183 +268,48 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       return;
     }
 
-    if (mobileCarouselRef.current) {
-      const el = mobileCarouselRef.current.children[clamped] as HTMLElement | undefined;
-      if (el) {
-        el.scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'});
+    if (trackWrapperRef.current && trackRef.current) {
+      const card = trackRef.current.children[clamped] as HTMLElement | undefined;
+      if (card) {
+        card.scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'});
       }
-      activeIndexRef.current = clamped;
-      setActiveIndex(clamped);
+      syncDomProgress(clamped, projects.length);
     }
   };
 
-  const handleMobileScroll = () => {
-    const el = mobileCarouselRef.current;
-    if (!el || el.children.length === 0) return;
-    const firstCard = el.children[0] as HTMLElement;
-    const step = firstCard.offsetWidth + 20;
+  const handleReducedMotionScroll = () => {
+    if (!reducedMotion) return;
+    const wrapper = trackWrapperRef.current;
+    const track = trackRef.current;
+    if (!wrapper || !track || track.children.length === 0) return;
+    const firstCard = track.children[0] as HTMLElement;
+    const step = firstCard.offsetWidth + 16;
     if (step > 0) {
-      const idx = Math.max(0, Math.min(projects.length - 1, Math.round(el.scrollLeft / step)));
-      if (idx !== activeIndexRef.current) {
-        activeIndexRef.current = idx;
-        setActiveIndex(idx);
-      }
+      const idx = Math.max(
+        0,
+        Math.min(projects.length - 1, Math.round(wrapper.scrollLeft / step))
+      );
+      syncDomProgress(idx, projects.length);
     }
-  };
-
-  const renderCard = (project: EnrichedProject, idx: number, isDesktopTrack: boolean) => {
-    const imgFailed = failedImages[project.id];
-    const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
-
-    return (
-      <article
-        key={project.id}
-        className={`${
-          isDesktopTrack
-            ? 'w-[760px] xl:w-[860px] shrink-0'
-            : 'snap-start w-[calc(100vw-2rem)] sm:w-[82vw] md:w-[704px] shrink-0'
-        } group flex flex-col rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-card-editorial`}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-          {/* Studio-framed Preview Stage with Vignette */}
-          <div className={`md:col-span-7 p-3 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
-            <button
-              type="button"
-              onClick={() => setSelectedProject(project)}
-              aria-label={`Inspect ${project.name} details`}
-              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#171626] shadow-[0_16px_38px_-10px_rgba(23,22,38,0.42)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-            >
-              {!imgFailed ? (
-                <img
-                  src={project.image}
-                  alt={project.imageAlt}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedImages((prev) => ({...prev, [project.id]: true}))}
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
-                  <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
-                  <span className="font-display text-lg font-semibold text-[#171626]">
-                    {project.name}
-                  </span>
-                </div>
-              )}
-
-              {/* Studio vignette inside project frame */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 vignette-media"
-              />
-
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-3 py-1.5 text-[11px] font-medium text-[#171626] shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-              >
-                <span>Inspect</span>
-                <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
-              </span>
-            </button>
-          </div>
-
-          <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-8 bg-white">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className={`font-semibold ${accent.indexColor}`}>
-                  {project.indexLabel} · {project.category}
-                </span>
-                {project.stars !== null && (
-                  <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium">
-                    <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-                    {project.stars}
-                  </span>
-                )}
-              </div>
-
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
-                {project.name}
-              </h3>
-
-              <p className={`mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed`}>
-                {project.tagline}
-              </p>
-
-              <p className="mt-3.5 sm:mt-4 text-sm text-[#5F5D73] leading-[1.65]">
-                {project.description}
-              </p>
-
-              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-[#E8E5EE] text-xs font-medium text-[#5F5D73] leading-relaxed">
-                {project.stack.join(' · ')}
-              </p>
-            </div>
-
-            <div className="mt-5 sm:mt-6 pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center gap-2 sm:gap-2.5">
-              {project.liveUrl ? (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-white transition-all whitespace-nowrap shrink-0 shadow-[0_8px_20px_-4px_rgba(214,51,108,0.32)]"
-                >
-                  <span>Live Demo</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              ) : (
-                <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
-                  Demo Unavailable
-                </span>
-              )}
-
-              {project.repoUrl ? (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0 shadow-xs"
-                >
-                  <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
-                  <span>GitHub</span>
-                </a>
-              ) : (
-                <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
-                  Repo Syncing
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setSelectedProject(project)}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
-              >
-                <span>Details</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-    );
   };
 
   return (
     <section
       ref={sectionRef}
       id="projects"
-      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-[#E8E5EE] overflow-hidden"
+      className="relative min-h-[100svh] lg:min-h-screen pt-18 pb-6 sm:pt-20 sm:pb-8 lg:py-0 flex flex-col justify-center border-t border-[#E8E5EE] overflow-x-clip"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(254,243,225,0.75), rgba(241,238,255,0.55) 48%, transparent 74%)',
       }}
     >
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-16">
         {/* Section Header */}
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-2">
+          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-1.5">
             Featured Projects
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626]">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
             Selected Works{' '}
             <em className="font-serif italic font-medium gradient-text-editorial pr-1">
               Showcase.
@@ -408,7 +321,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         <div
           role="tablist"
           aria-label="Filter projects by category"
-          className="mt-6 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2"
+          className="mt-4 sm:mt-5 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2"
         >
           {CATEGORY_TABS.map((tab) => {
             const active = selectedCategory === tab.value;
@@ -420,9 +333,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(tab.value)}
-                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#171626] text-white shadow-[0_8px_18px_-4px_rgba(23,22,38,0.28)]'
+                    ? 'bg-[#171626] text-white shadow-[0_6px_16px_-4px_rgba(23,22,38,0.24)]'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
                 }`}
               >
@@ -439,73 +352,196 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           })}
         </div>
 
-        {/* GPU-composited Progress Bar */}
-        <div className="mt-5 flex items-center gap-4">
+        {/* GPU-composited Progress Bar + Step Controls */}
+        <div className="mt-3.5 sm:mt-4 flex items-center gap-3 sm:gap-4">
           <div className="h-[3px] flex-1 rounded-full bg-[#E8E5EE] overflow-hidden">
             <div
               ref={progressBarRef}
-              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B] transition-transform duration-200"
-              style={{
-                transform: isDesktopPinned
-                  ? undefined
-                  : `scaleX(${projects.length > 0 ? (activeIndex + 1) / projects.length : 1})`,
-              }}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B] will-change-transform"
+              style={{transform: 'scale3d(0.08, 1, 1)'}}
             />
           </div>
-          <span className="text-xs font-semibold text-[#D6336C] tabular-nums shrink-0">
-            {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+          <span
+            ref={counterRef}
+            className="text-xs font-semibold text-[#D6336C] tabular-nums shrink-0"
+          >
+            01 / {String(projects.length).padStart(2, '0')}
           </span>
+          {projects.length > 1 && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                ref={prevBtnRef}
+                type="button"
+                onClick={() => jumpToProject(activeIndexRef.current - 1)}
+                aria-label="Previous project"
+                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </button>
+              <button
+                ref={nextBtnRef}
+                type="button"
+                onClick={() => jumpToProject(activeIndexRef.current + 1)}
+                aria-label="Next project"
+                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-colors"
+              >
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Desktop Pinned Horizontal Scroll Track */}
+      {/* Unified Horizontal Scroll Track (Desktop + Tablet + Mobile) */}
       <div
         ref={trackWrapperRef}
-        className="hidden lg:block relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-8 overflow-visible"
+        onScroll={handleReducedMotionScroll}
+        className={`relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-5 sm:mt-7 ${
+          reducedMotion
+            ? 'overflow-x-auto snap-x snap-mandatory no-scrollbar'
+            : 'overflow-visible'
+        }`}
       >
         <div
           key={selectedCategory}
           ref={trackRef}
-          className="flex items-stretch gap-8 will-change-transform pr-12"
+          className="flex items-stretch gap-4 sm:gap-6 lg:gap-8 w-max will-change-transform transform-gpu"
         >
-          {projects.map((project, idx) => renderCard(project, idx, true))}
-        </div>
-      </div>
+          {projects.map((project, idx) => {
+            const imgFailed = failedImages[project.id];
+            const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
 
-      {/* Mobile & Tablet Touch-Friendly Horizontal Snap Carousel */}
-      <div className="lg:hidden mt-8">
-        <div
-          ref={mobileCarouselRef}
-          onScroll={handleMobileScroll}
-          className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory px-4 sm:px-6 pb-4 no-scrollbar"
-        >
-          {projects.map((project, idx) => renderCard(project, idx, false))}
-        </div>
+            return (
+              <article
+                key={project.id}
+                className={`${
+                  reducedMotion ? 'snap-start' : ''
+                } w-[calc(100vw-2rem)] sm:w-[560px] md:w-[680px] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-[border-color] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
+                  {/* Studio-framed Preview Stage with Vignette */}
+                  <div className={`md:col-span-7 p-2.5 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      aria-label={`Inspect ${project.name} details`}
+                      className="relative aspect-[16/9] max-h-[185px] sm:max-h-[240px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                    >
+                      {!imgFailed ? (
+                        <img
+                          src={project.image}
+                          alt={project.imageAlt}
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) => ({...prev, [project.id]: true}))
+                          }
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
+                          <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
+                          <span className="font-display text-lg font-semibold text-[#171626]">
+                            {project.name}
+                          </span>
+                        </div>
+                      )}
 
-        <div className="mt-3 px-4 sm:px-6 flex items-center justify-between">
-          <span className="text-xs font-medium text-[#5F5D73]">
-            Swipe or step through projects
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => jumpToProject(activeIndex - 1)}
-              disabled={activeIndex === 0}
-              aria-label="Previous project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#D6336C]/45 disabled:opacity-35 cursor-pointer shadow-xs"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToProject(activeIndex + 1)}
-              disabled={activeIndex === projects.length - 1}
-              aria-label="Next project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#D6336C]/45 disabled:opacity-35 cursor-pointer shadow-xs"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+                      {/* Studio vignette inside project frame */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 vignette-media"
+                      />
+
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      >
+                        <span>Inspect</span>
+                        <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="md:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-white">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className={`font-semibold ${accent.indexColor}`}>
+                          {project.indexLabel} · {project.category}
+                        </span>
+                        {project.stars !== null && (
+                          <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium">
+                            <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+                            {project.stars}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="mt-2 sm:mt-3 font-display text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[-0.02em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
+                        {project.name}
+                      </h3>
+
+                      <p className={`mt-1 sm:mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed`}>
+                        {project.tagline}
+                      </p>
+
+                      <p className="mt-2.5 sm:mt-3.5 text-xs sm:text-sm text-[#5F5D73] leading-[1.6] line-clamp-3 md:line-clamp-none">
+                        {project.description}
+                      </p>
+
+                      <p className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#E8E5EE] text-[11px] sm:text-xs font-medium text-[#5F5D73] leading-relaxed truncate sm:whitespace-normal">
+                        {project.stack.join(' · ')}
+                      </p>
+                    </div>
+
+                    <div className="mt-3.5 sm:mt-5 pt-3 sm:pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center gap-2">
+                      {project.liveUrl ? (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-[42px] text-xs font-semibold text-white transition-opacity whitespace-nowrap shrink-0 shadow-sm"
+                        >
+                          <span>Live Demo</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
+                          Demo Unavailable
+                        </span>
+                      )}
+
+                      {project.repoUrl ? (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-[42px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
+                          <span>GitHub</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
+                          Repo Syncing
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5 px-1 min-h-[38px] sm:min-h-[42px]"
+                      >
+                        <span>Details</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
 

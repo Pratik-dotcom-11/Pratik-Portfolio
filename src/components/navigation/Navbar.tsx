@@ -56,10 +56,10 @@ export function Navbar() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
         <div
-          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-all duration-200 ${
+          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-colors duration-200 ${
             scrolled
-              ? 'bg-white/95 backdrop-blur-md border border-[#E8E5EE] shadow-[0_16px_40px_-12px_rgba(23,22,38,0.16),0_4px_14px_-4px_rgba(100,85,232,0.08)]'
-              : 'bg-white/75 backdrop-blur-sm border border-[#E8E5EE]/85 shadow-[0_8px_24px_-10px_rgba(23,22,38,0.08)]'
+              ? 'bg-white/95 md:backdrop-blur-sm border border-[#E8E5EE] shadow-[0_12px_30px_-12px_rgba(23,22,38,0.14)]'
+              : 'bg-white/90 md:backdrop-blur-sm border border-[#E8E5EE]/85 shadow-[0_6px_18px_-8px_rgba(23,22,38,0.08)]'
           }`}
         >
           {/* Zone 1: Clean wordmark */}
