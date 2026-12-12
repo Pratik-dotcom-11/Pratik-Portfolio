@@ -20,7 +20,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <div className="relative min-h-screen bg-[#F7F8FC] text-[#15172C]">
+        <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
           <AmbientBackground />
 
           <a
@@ -41,22 +41,22 @@ export default function App() {
             <ContactSection />
           </main>
 
-          <footer className="relative z-10 border-t border-[#E7E9F1] bg-white py-10">
+          <footer className="relative z-10 border-t border-[#E8E5EE] bg-white py-10 shadow-[0_-12px_36px_-18px_rgba(23,22,38,0.08)]">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <p className="font-display text-sm font-semibold text-[#15172C]">
+                <p className="font-display text-sm font-semibold text-[#171626]">
                   Pratik Ghosh
                 </p>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-[#5F5D73]">
                   Kolkata, West Bengal, India · B.Tech CSE (AI &amp; ML), JIS University
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#64748B]">
-                <a href="#about" className="hover:text-[#15172C] transition-colors">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#5F5D73]">
+                <a href="#about" className="hover:text-[#171626] transition-colors">
                   About
                 </a>
-                <a href="#projects" className="hover:text-[#15172C] transition-colors">
+                <a href="#projects" className="hover:text-[#171626] transition-colors">
                   Projects
                 </a>
                 <a
@@ -71,20 +71,20 @@ export default function App() {
                   href={PERSONAL_INFO.links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#3478F6] transition-colors"
+                  className="hover:text-[#D6336C] transition-colors"
                 >
                   LinkedIn
                 </a>
                 <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="hover:text-[#6455E8] transition-colors"
+                  className="hover:text-[#D97706] transition-colors"
                 >
                   Email
                 </a>
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="hover:text-[#6455E8] transition-colors cursor-pointer"
+                  className="hover:text-[#059669] transition-colors cursor-pointer"
                 >
                   Resume
                 </button>

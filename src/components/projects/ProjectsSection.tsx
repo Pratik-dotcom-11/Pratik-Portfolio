@@ -29,12 +29,13 @@ interface EnrichedProject extends ProjectItem {
   pushedAt: string | null;
 }
 
+// Distinct warm & botanical accents per project (zero blue)
 const PROJECT_ACCENTS = [
-  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
-  {stage: 'bg-[#EEF4FF]', tag: 'text-[#3478F6]'},
-  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
-  {stage: 'bg-[#EEF4FF]', tag: 'text-[#3478F6]'},
-  {stage: 'bg-[#F0EEFF]', tag: 'text-[#6455E8]'},
+  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]'},
+  {stage: 'bg-[#FDF0F5]', indexColor: 'text-[#D6336C]', taglineColor: 'text-[#B45309]'},
+  {stage: 'bg-[#ECFDF5]', indexColor: 'text-[#047857]', taglineColor: 'text-[#6455E8]'},
+  {stage: 'bg-[#FFF7ED]', indexColor: 'text-[#B45309]', taglineColor: 'text-[#047857]'},
+  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]'},
 ];
 
 export function ProjectsSection({repos}: ProjectsSectionProps) {
@@ -196,16 +197,16 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           isDesktopTrack
             ? 'w-[760px] xl:w-[860px] shrink-0'
             : 'snap-start w-[calc(100vw-2rem)] sm:w-[82vw] md:w-[704px] shrink-0'
-        } group flex flex-col rounded-3xl border border-[#E7E9F1] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-[0_22px_55px_-22px_rgba(21,23,44,0.12)]`}
+        } group flex flex-col rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden hover:border-[#6455E8]/50 transition-all duration-200 shadow-[0_26px_65px_-20px_rgba(23,22,38,0.18),0_8px_24px_-8px_rgba(100,85,232,0.10)] hover:shadow-[0_32px_75px_-18px_rgba(23,22,38,0.22),0_12px_30px_-8px_rgba(214,51,108,0.14)]`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-          {/* Studio-framed Preview Stage */}
+          {/* Studio-framed Preview Stage with Vignette */}
           <div className={`md:col-span-7 p-3 sm:p-4 flex ${accent.stage}`}>
             <button
               type="button"
               onClick={() => setSelectedProject(project)}
               aria-label={`Inspect ${project.name} details`}
-              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#15172C] shadow-[0_12px_30px_-10px_rgba(21,23,44,0.28)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-2xl bg-[#171626] shadow-[0_16px_36px_-10px_rgba(23,22,38,0.38)] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
               {!imgFailed ? (
                 <img
@@ -218,20 +219,26 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
               ) : (
-                <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F0EEFF] via-white to-[#EEF4FF] p-6 text-center">
+                <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
                   <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
-                  <span className="font-display text-lg font-semibold text-[#15172C]">
+                  <span className="font-display text-lg font-semibold text-[#171626]">
                     {project.name}
                   </span>
                 </div>
               )}
 
+              {/* Studio vignette inside project frame */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 vignette-media"
+              />
+
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-xl border border-[#E7E9F1] bg-white/95 px-3 py-1.5 text-[11px] font-medium text-[#15172C] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                className="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-3 py-1.5 text-[11px] font-medium text-[#171626] shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200"
               >
                 <span>Inspect</span>
-                <ArrowUpRight className="h-3 w-3 text-[#6455E8]" />
+                <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
               </span>
             </button>
           </div>
@@ -239,47 +246,47 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-7 lg:p-8 bg-white">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className={`font-semibold ${accent.tag}`}>
+                <span className={`font-semibold ${accent.indexColor}`}>
                   {project.indexLabel} · {project.category}
                 </span>
                 {project.stars !== null && (
-                  <span className="inline-flex items-center gap-1 tabular-nums text-[#64748B] font-medium">
-                    <Star className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium">
+                    <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
                     {project.stars}
                   </span>
                 )}
               </div>
 
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#15172C] group-hover:text-[#6455E8] transition-colors">
+              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
                 {project.name}
               </h3>
 
-              <p className="mt-2 text-xs font-medium text-[#3478F6] leading-relaxed">
+              <p className={`mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed`}>
                 {project.tagline}
               </p>
 
-              <p className="mt-3.5 sm:mt-4 text-sm text-[#64748B] leading-[1.65]">
+              <p className="mt-3.5 sm:mt-4 text-sm text-[#5F5D73] leading-[1.65]">
                 {project.description}
               </p>
 
-              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-[#E7E9F1] text-xs font-medium text-[#64748B] leading-relaxed">
+              <p className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-[#E8E5EE] text-xs font-medium text-[#5F5D73] leading-relaxed">
                 {project.stack.join(' · ')}
               </p>
             </div>
 
-            <div className="mt-5 sm:mt-6 pt-4 border-t border-[#E7E9F1] flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="mt-5 sm:mt-6 pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center gap-2 sm:gap-2.5">
               {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-white transition-all whitespace-nowrap shrink-0 shadow-[0_6px_18px_rgba(100,85,232,0.24)]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-semibold text-white transition-all whitespace-nowrap shrink-0 shadow-[0_8px_20px_-4px_rgba(214,51,108,0.32)]"
                 >
                   <span>Live Demo</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               ) : (
-                <span className="inline-flex items-center rounded-xl border border-[#E7E9F1] px-3 py-2 text-xs text-[#64748B]">
+                <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
                   Demo Unavailable
                 </span>
               )}
@@ -289,13 +296,13 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#15172C] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3.5 sm:px-4 py-2.5 min-h-[42px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0 shadow-xs"
                 >
                   <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                   <span>GitHub</span>
                 </a>
               ) : (
-                <span className="inline-flex items-center rounded-xl border border-[#E7E9F1] px-3 py-2 text-xs text-[#64748B]">
+                <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 text-xs text-[#5F5D73]">
                   Repo Syncing
                 </span>
               )}
@@ -303,7 +310,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               <button
                 type="button"
                 onClick={() => setSelectedProject(project)}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
+                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-1 min-h-[42px]"
               >
                 <span>Details</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -319,22 +326,22 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     <section
       ref={sectionRef}
       id="projects"
-      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-[#E7E9F1] overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-0 lg:min-h-screen flex flex-col justify-center border-t border-[#E8E5EE] overflow-hidden"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(238,244,255,0.95), rgba(240,238,255,0.45) 48%, transparent 74%)',
+          'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(254,243,225,0.75), rgba(241,238,255,0.55) 48%, transparent 74%)',
       }}
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-20">
         {/* Header + Project Quick Jump / Progress */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-2">
               Featured Projects
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#15172C]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626]">
               Selected Works{' '}
-              <em className="font-serif italic font-medium gradient-text-indigo pr-1">
+              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
                 Showcase.
               </em>
             </h2>
@@ -350,8 +357,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   onClick={() => jumpToProject(idx)}
                   className={`px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                     isCurrent
-                      ? 'bg-[#6455E8] text-white shadow-sm'
-                      : 'bg-white text-[#64748B] border border-[#E7E9F1] hover:text-[#15172C] hover:border-[#6455E8]/45'
+                      ? 'bg-gradient-to-r from-[#6455E8] to-[#D6336C] text-white shadow-[0_8px_18px_-4px_rgba(100,85,232,0.3)]'
+                      : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#D6336C]/45 shadow-xs'
                   }`}
                 >
                   {p.indexLabel} · {p.name}
@@ -363,10 +370,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
         {/* GPU-composited Progress Bar */}
         <div className="mt-5 flex items-center gap-4">
-          <div className="h-[3px] flex-1 rounded-full bg-[#E7E9F1] overflow-hidden">
+          <div className="h-[3px] flex-1 rounded-full bg-[#E8E5EE] overflow-hidden">
             <div
               ref={progressBarRef}
-              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] to-[#3478F6]"
+              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B]"
               style={{
                 transform: isDesktopPinned
                   ? undefined
@@ -374,7 +381,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               }}
             />
           </div>
-          <span className="text-xs font-semibold text-[#6455E8] tabular-nums shrink-0">
+          <span className="text-xs font-semibold text-[#D6336C] tabular-nums shrink-0">
             {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
           </span>
         </div>
@@ -401,7 +408,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         </div>
 
         <div className="mt-3 px-4 sm:px-6 flex items-center justify-between">
-          <span className="text-xs font-medium text-[#64748B]">
+          <span className="text-xs font-medium text-[#5F5D73]">
             Swipe or step through projects
           </span>
           <div className="flex items-center gap-2">
@@ -410,7 +417,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               onClick={() => jumpToProject(activeIndex - 1)}
               disabled={activeIndex === 0}
               aria-label="Previous project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#D6336C]/45 disabled:opacity-35 cursor-pointer shadow-xs"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -419,7 +426,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               onClick={() => jumpToProject(activeIndex + 1)}
               disabled={activeIndex === projects.length - 1}
               aria-label="Next project"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 disabled:opacity-35 cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#D6336C]/45 disabled:opacity-35 cursor-pointer shadow-xs"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -436,7 +443,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.16}}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#15172C]/55 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#171626]/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
               role="dialog"
@@ -447,25 +454,29 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               exit={{opacity: 0, scale: 0.96, y: 12}}
               transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E7E9F1] bg-white shadow-[0_30px_80px_-20px_rgba(21,23,44,0.3)] my-auto"
+              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E8E5EE] bg-white shadow-[0_34px_90px_-18px_rgba(23,22,38,0.36)] my-auto"
             >
               <button
                 ref={closeModalButtonRef}
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 border border-[#E7E9F1] text-[#15172C] hover:border-[#6455E8] transition-colors cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 border border-[#E8E5EE] text-[#171626] hover:border-[#D6336C] transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="bg-[#EEF4FF] p-3 sm:p-4">
-                <div className="aspect-[16/9] w-full rounded-xl bg-[#15172C] overflow-hidden shrink-0 shadow-md">
+              <div className="bg-gradient-to-br from-[#F1EEFF] via-[#FDF0F5] to-[#FFF7ED] p-3 sm:p-4">
+                <div className="relative aspect-[16/9] w-full rounded-xl bg-[#171626] overflow-hidden shrink-0 shadow-[0_14px_34px_-10px_rgba(23,22,38,0.35)]">
                   <img
                     src={selectedProject.image}
                     alt={selectedProject.imageAlt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 vignette-media"
                   />
                 </div>
               </div>
@@ -476,33 +487,33 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 </p>
                 <h3
                   id="project-modal-title"
-                  className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#15172C]"
+                  className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#171626]"
                 >
                   {selectedProject.name}
                 </h3>
-                <p className="mt-2 text-sm font-medium text-[#3478F6]">
+                <p className="mt-2 text-sm font-medium text-[#D6336C]">
                   {selectedProject.tagline}
                 </p>
-                <p className="mt-4 text-sm sm:text-base text-[#64748B] leading-[1.7]">
+                <p className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.7]">
                   {selectedProject.description}
                 </p>
 
-                <div className="mt-6 pt-5 border-t border-[#E7E9F1]">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B] mb-3">
+                <div className="mt-6 pt-5 border-t border-[#E8E5EE]">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#5F5D73] mb-3">
                     Key Focus Areas
                   </h4>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#15172C]/90">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#171626]/90">
                     {selectedProject.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#6455E8] shrink-0" />
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#D6336C] shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#E7E9F1] flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-xs font-medium text-[#64748B]">
+                <div className="mt-6 pt-5 border-t border-[#E8E5EE] flex flex-wrap items-center justify-between gap-4">
+                  <p className="text-xs font-medium text-[#5F5D73]">
                     {selectedProject.stack.join(' · ')}
                   </p>
 
@@ -512,7 +523,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                         href={selectedProject.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-[0_8px_20px_rgba(100,85,232,0.22)]"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-4 py-2.5 text-xs font-semibold text-white transition-all shadow-[0_10px_22px_-6px_rgba(214,51,108,0.3)]"
                       >
                         <span>Open Live Demo</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -523,7 +534,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                         href={selectedProject.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white px-4 py-2.5 text-xs font-medium text-[#15172C] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-4 py-2.5 text-xs font-medium text-[#171626] transition-colors shadow-xs"
                       >
                         <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                         <span>View Source on GitHub</span>

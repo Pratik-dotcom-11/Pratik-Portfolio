@@ -3,16 +3,20 @@
 
 @layer base {
   :root {
-    --color-bg-primary: #F7F8FC;
+    --color-bg-primary: #F8F7FA;
     --color-bg-card: #FFFFFF;
-    --color-accent-primary: #6455E8;
-    --color-accent-secondary: #3478F6;
+    --color-accent-indigo: #6455E8;
+    --color-accent-rose: #D6336C;
+    --color-accent-amber: #D97706;
+    --color-accent-emerald: #059669;
     --color-accent-lavender: #B6A7FF;
-    --color-text-primary: #15172C;
-    --color-text-secondary: #64748B;
-    --color-border-soft: #E7E9F1;
-    --color-surface-lavender: #F0EEFF;
-    --color-surface-blue: #EEF4FF;
+    --color-text-primary: #171626;
+    --color-text-secondary: #5F5D73;
+    --color-border-soft: #E8E5EE;
+    --color-surface-lavender: #F1EEFF;
+    --color-surface-blush: #FDF0F5;
+    --color-surface-mint: #ECFDF5;
+    --color-surface-amber: #FFF7ED;
 
     --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -20,16 +24,16 @@
   }
 
   html {
-    background-color: #F7F8FC;
-    color: #15172C;
+    background-color: #F8F7FA;
+    color: #171626;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    background-color: #F7F8FC;
-    color: #15172C;
+    background-color: #F8F7FA;
+    color: #171626;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -48,15 +52,24 @@
 .bg-editorial-grid {
   background-image:
     linear-gradient(to right, rgba(100, 85, 232, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(100, 85, 232, 0.045) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(214, 51, 108, 0.035) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-.gradient-text-indigo {
-  background-image: linear-gradient(135deg, #6455E8 0%, #3478F6 100%);
+.gradient-text-editorial {
+  background-image: linear-gradient(135deg, #6455E8 0%, #D6336C 58%, #EA580C 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.vignette-media {
+  background-image: radial-gradient(
+    ellipse 86% 82% at 50% 45%,
+    transparent 48%,
+    rgba(23, 22, 38, 0.28) 84%,
+    rgba(23, 22, 38, 0.54) 100%
+  );
 }
 
 .tabular-nums {

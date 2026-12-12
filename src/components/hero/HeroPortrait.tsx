@@ -22,17 +22,17 @@ export function HeroPortrait() {
       ref={stageRef}
       className="relative w-full flex items-center justify-center py-4 lg:py-2 select-none"
     >
-      {/* Soft lavender & sky studio radial wash behind floating frame */}
+      {/* Warm multi-color studio aura (lavender, blush rose, amber peach — zero blue) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 50% 48%, rgba(182,167,255,0.34), rgba(238,244,255,0.75) 48%, transparent 74%)',
+            'radial-gradient(circle at 46% 45%, rgba(182,167,255,0.34), rgba(253,215,229,0.52) 44%, rgba(254,235,200,0.36) 62%, transparent 76%)',
         }}
       />
 
-      {/* Lightweight geometric orbit rings (GPU-only, crisp light-theme sculpture accent) */}
+      {/* Lightweight geometric orbit ring with Indigo, Coral Rose, and Emerald accents */}
       <motion.svg
         aria-hidden="true"
         viewBox="0 0 460 460"
@@ -43,23 +43,24 @@ export function HeroPortrait() {
             ? undefined
             : {duration: 42, repeat: Infinity, ease: 'linear'}
         }
-        className="pointer-events-none absolute w-[360px] sm:w-[430px] lg:w-[490px] aspect-square opacity-70 will-change-transform"
+        className="pointer-events-none absolute w-[360px] sm:w-[430px] lg:w-[490px] aspect-square opacity-75 will-change-transform"
       >
         <circle
           cx="230"
           cy="230"
           r="214"
-          stroke="url(#portraitOrbitGrad)"
-          strokeWidth="1"
+          stroke="url(#portraitOrbitWarmGrad)"
+          strokeWidth="1.2"
           strokeDasharray="6 10"
         />
-        <circle cx="444" cy="230" r="4" fill="#6455E8" fillOpacity="0.65" />
-        <circle cx="16" cy="230" r="3" fill="#3478F6" fillOpacity="0.55" />
+        <circle cx="444" cy="230" r="4.5" fill="#6455E8" fillOpacity="0.7" />
+        <circle cx="16" cy="230" r="3.5" fill="#D6336C" fillOpacity="0.68" />
+        <circle cx="230" cy="16" r="3" fill="#D97706" fillOpacity="0.65" />
         <defs>
-          <linearGradient id="portraitOrbitGrad" x1="0" y1="0" x2="460" y2="460" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#6455E8" stopOpacity="0.32" />
-            <stop offset="0.5" stopColor="#B6A7FF" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#3478F6" stopOpacity="0.28" />
+          <linearGradient id="portraitOrbitWarmGrad" x1="0" y1="0" x2="460" y2="460" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#6455E8" stopOpacity="0.38" />
+            <stop offset="0.5" stopColor="#D6336C" stopOpacity="0.42" />
+            <stop offset="1" stopColor="#F59E0B" stopOpacity="0.34" />
           </linearGradient>
         </defs>
       </motion.svg>
@@ -93,38 +94,38 @@ export function HeroPortrait() {
             }
             className="relative group"
           >
-            {/* Offset light editorial backing frames for layered gallery depth */}
+            {/* Offset multi-color backing frames with soft studio drop shadows */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#B6A7FF]/45 bg-[#F0EEFF]/80 rotate-[2.5deg] transition-transform duration-500 group-hover:rotate-[1deg]"
+              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#B6A7FF]/55 bg-[#F1EEFF]/85 rotate-[2.5deg] shadow-[0_18px_40px_-14px_rgba(100,85,232,0.18)] transition-transform duration-500 group-hover:rotate-[1deg]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#3478F6]/20 bg-[#EEF4FF]/70 -rotate-[2deg] transition-transform duration-500 group-hover:-rotate-[0.8deg]"
+              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#D6336C]/25 bg-[#FDF0F5]/85 -rotate-[2deg] shadow-[0_18px_40px_-14px_rgba(214,51,108,0.16)] transition-transform duration-500 group-hover:-rotate-[0.8deg]"
             />
 
-            {/* Precision editorial corner brackets */}
+            {/* Precision corner brackets */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 -left-2 h-5 w-5 border-t-2 border-l-2 border-[#6455E8]/75 rounded-tl-lg"
+              className="pointer-events-none absolute -top-2 -left-2 h-5 w-5 border-t-2 border-l-2 border-[#6455E8]/80 rounded-tl-lg"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 -right-2 h-5 w-5 border-t-2 border-r-2 border-[#3478F6]/75 rounded-tr-lg"
+              className="pointer-events-none absolute -top-2 -right-2 h-5 w-5 border-t-2 border-r-2 border-[#D6336C]/80 rounded-tr-lg"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -left-2 h-5 w-5 border-b-2 border-l-2 border-[#3478F6]/75 rounded-bl-lg"
+              className="pointer-events-none absolute -bottom-2 -left-2 h-5 w-5 border-b-2 border-l-2 border-[#D97706]/80 rounded-bl-lg"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-[#6455E8]/75 rounded-br-lg"
+              className="pointer-events-none absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-[#059669]/80 rounded-br-lg"
             />
 
-            {/* Main Pure White gallery frame */}
-            <div className="relative rounded-[26px] p-[2px] bg-gradient-to-br from-[#6455E8]/55 via-[#B6A7FF]/55 to-[#3478F6]/55 shadow-[0_28px_65px_-18px_rgba(21,23,44,0.16),0_12px_30px_-10px_rgba(100,85,232,0.18)]">
+            {/* Main Pure White gallery frame with layered studio shadow */}
+            <div className="relative rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#6455E8]/65 via-[#D6336C]/55 to-[#F59E0B]/60 shadow-[0_34px_75px_-16px_rgba(23,22,38,0.24),0_16px_38px_-10px_rgba(214,51,108,0.18)]">
               <div className="rounded-[24px] bg-white p-2.5 sm:p-3">
-                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#EEF4FF]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#FDF0F5]">
                   <img
                     src={PORTRAIT_SRC}
                     alt="Pratik Ghosh portrait"
@@ -133,10 +134,14 @@ export function HeroPortrait() {
                     className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
 
-                  {/* Measured contrast scrim at bottom edge */}
+                  {/* Deep photographic vignette + edge contrast scrim */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#15172C]/85 via-[#15172C]/15 to-transparent"
+                    className="pointer-events-none absolute inset-0 vignette-media"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171626]/88 via-[#171626]/20 to-transparent"
                   />
 
                   {/* Clean frame caption overlay */}
@@ -145,11 +150,11 @@ export function HeroPortrait() {
                       <p className="font-display text-sm sm:text-base font-semibold text-white leading-tight">
                         Pratik Ghosh
                       </p>
-                      <p className="mt-0.5 text-[11px] sm:text-xs text-[#E7E9F1]">
+                      <p className="mt-0.5 text-[11px] sm:text-xs text-[#F1EEFF]">
                         CSE (AI &amp; ML) · JIS University
                       </p>
                     </div>
-                    <span className="text-[11px] font-medium text-[#EEF4FF] shrink-0">
+                    <span className="text-[11px] font-medium text-[#FDE68A] shrink-0">
                       Kolkata
                     </span>
                   </div>

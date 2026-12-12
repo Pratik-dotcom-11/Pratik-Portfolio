@@ -93,16 +93,20 @@ export function AboutSection() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E7E9F1] overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 68% 60% at 80% 35%, rgba(240,238,255,0.95), rgba(238,244,255,0.5) 45%, transparent 75%)',
+          'radial-gradient(ellipse 68% 60% at 82% 35%, rgba(253,240,245,0.92), rgba(241,238,255,0.7) 46%, transparent 76%)',
       }}
     >
-      {/* Subtle decorative soft-lavender architectural curve */}
+      {/* Subtle decorative warm lavender & rose architectural shapes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute -right-24 top-16 h-80 w-80 rounded-[48px] border border-[#B6A7FF]/30 bg-[#F0EEFF]/55 rotate-12"
+        className="pointer-events-none hidden lg:block absolute -right-24 top-16 h-80 w-80 rounded-[48px] border border-[#D6336C]/20 bg-[#FDF0F5]/75 rotate-12 shadow-[0_24px_60px_-20px_rgba(214,51,108,0.18)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute right-10 top-32 h-56 w-56 rounded-[36px] border border-[#B6A7FF]/35 bg-[#F1EEFF]/70 -rotate-6"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -110,19 +114,19 @@ export function AboutSection() {
           {/* Editorial Left Column */}
           <div className="lg:col-span-7">
             <div ref={headingRef}>
-              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-3">
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3">
                 About Me
               </p>
-              <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.025em] text-[#15172C]">
+              <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.025em] text-[#171626]">
                 Beyond{' '}
-                <em className="font-serif italic font-medium gradient-text-indigo pr-1">
+                <em className="font-serif italic font-medium gradient-text-editorial pr-1">
                   the Code.
                 </em>
               </h2>
             </div>
 
             <div className="mt-9 space-y-6 max-w-2xl">
-              <p className="font-display text-xl sm:text-2xl lg:text-[26px] font-medium leading-[1.38] text-[#15172C]">
+              <p className="font-display text-xl sm:text-2xl lg:text-[26px] font-medium leading-[1.38] text-[#171626]">
                 {renderWordSpans(LEAD_STATEMENT, 0)}
               </p>
 
@@ -130,7 +134,7 @@ export function AboutSection() {
                 <p
                   key={idx}
                   className={`text-base sm:text-lg leading-[1.7] ${
-                    idx === 1 ? 'text-[#6455E8] font-medium' : 'text-[#64748B]'
+                    idx === 1 ? 'text-[#6455E8] font-medium' : 'text-[#5F5D73]'
                   }`}
                 >
                   {renderWordSpans(paragraph, idx + 1)}
@@ -138,18 +142,18 @@ export function AboutSection() {
               ))}
             </div>
 
-            <div className="mt-12 pt-8 border-t border-[#E7E9F1] grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl">
+            <div className="mt-12 pt-8 border-t border-[#E8E5EE] grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl">
               <div>
-                <h3 className="text-sm font-semibold text-[#15172C]">How I Approach Problems</h3>
-                <p className="mt-2.5 text-sm text-[#64748B] leading-[1.68]">
+                <h3 className="text-sm font-semibold text-[#171626]">How I Approach Problems</h3>
+                <p className="mt-2.5 text-sm text-[#5F5D73] leading-[1.68]">
                   I start by breaking an idea down into what a user actually needs to do first,
                   building a working prototype early, and iterating on structure, clarity, and
                   real data flows.
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-[#15172C]">What I&apos;m Learning Next</h3>
-                <p className="mt-2.5 text-sm text-[#64748B] leading-[1.68]">
+                <h3 className="text-sm font-semibold text-[#171626]">What I&apos;m Learning Next</h3>
+                <p className="mt-2.5 text-sm text-[#5F5D73] leading-[1.68]">
                   Alongside my first-year CSE (AI &amp; ML) studies, I am deepening my understanding
                   of full-stack architecture, TypeScript, Next.js, and practical AI integrations.
                 </p>
@@ -159,46 +163,46 @@ export function AboutSection() {
 
           {/* Right Editorial Ledger Column */}
           <div ref={ledgerRef} className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#E7E9F1] bg-white p-5 sm:p-8 shadow-[0_24px_60px_-20px_rgba(21,23,44,0.10)]">
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E7E9F1]">
+            <div className="rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-8 shadow-[0_26px_65px_-18px_rgba(23,22,38,0.16),0_8px_24px_-8px_rgba(100,85,232,0.10)]">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E8E5EE]">
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#6455E8]">
                   Profile Summary
                 </p>
-                <span className="text-xs font-medium text-[#64748B]">Kolkata · India</span>
+                <span className="text-xs font-medium text-[#D6336C]">Kolkata · India</span>
               </div>
 
-              <p className="mt-4 text-sm text-[#64748B] leading-[1.7]">
+              <p className="mt-4 text-sm text-[#5F5D73] leading-[1.7]">
                 {PERSONAL_INFO.aboutDescription}
               </p>
 
-              <dl className="mt-6 sm:mt-8 divide-y divide-[#E7E9F1] border-t border-[#E7E9F1]">
+              <dl className="mt-6 sm:mt-8 divide-y divide-[#E8E5EE] border-t border-[#E8E5EE]">
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                  <dt className="text-xs font-medium text-[#64748B] shrink-0">Education</dt>
-                  <dd className="text-sm font-semibold text-[#15172C] sm:text-right">
+                  <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Education</dt>
+                  <dd className="text-sm font-semibold text-[#171626] sm:text-right">
                     {PERSONAL_INFO.education.degree}
                   </dd>
                 </div>
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                  <dt className="text-xs font-medium text-[#64748B] shrink-0">Institution</dt>
-                  <dd className="text-sm font-semibold text-[#15172C] sm:text-right">
+                  <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Institution</dt>
+                  <dd className="text-sm font-semibold text-[#171626] sm:text-right">
                     {PERSONAL_INFO.education.institution}
                   </dd>
                 </div>
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                  <dt className="text-xs font-medium text-[#64748B] shrink-0">Academic Level</dt>
-                  <dd className="text-sm font-semibold text-[#15172C] sm:text-right">
+                  <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Academic Level</dt>
+                  <dd className="text-sm font-semibold text-[#171626] sm:text-right">
                     {PERSONAL_INFO.education.level}
                   </dd>
                 </div>
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                  <dt className="text-xs font-medium text-[#64748B] shrink-0">Location</dt>
-                  <dd className="text-sm font-semibold text-[#15172C] sm:text-right">
+                  <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Location</dt>
+                  <dd className="text-sm font-semibold text-[#171626] sm:text-right">
                     {PERSONAL_INFO.education.location}
                   </dd>
                 </div>
                 <div className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
-                  <dt className="text-xs font-medium text-[#64748B] shrink-0">Core Interests</dt>
-                  <dd className="text-sm font-semibold text-[#6455E8] sm:text-right">
+                  <dt className="text-xs font-medium text-[#5F5D73] shrink-0">Core Interests</dt>
+                  <dd className="text-sm font-semibold text-[#047857] sm:text-right">
                     Web Engineering · SaaS · AI/ML
                   </dd>
                 </div>
