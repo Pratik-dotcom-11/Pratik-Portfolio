@@ -95,7 +95,7 @@ export function HeroPortrait() {
                 scale: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
               }
         }
-        className="pointer-events-none absolute -inset-8 sm:-inset-10 lg:inset-0"
+        className="pointer-events-none hidden lg:block absolute inset-0"
         style={{
           backgroundImage: [
             'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.44), rgba(214,51,108,0.18) 40%, rgba(254,235,200,0.44) 60%, transparent 78%)',
@@ -105,34 +105,7 @@ export function HeroPortrait() {
         }}
       />
 
-      {/* Layer 1M (Mobile & Tablet only): Subtle breathing studio aura since touch devices do not hover */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          prefersReducedMotion
-            ? {opacity: 0.42}
-            : {
-                opacity: [0.32, 0.52, 0.32],
-                scale: [0.96, 1.04, 0.96],
-                x: [-6, 6, -6],
-                y: [5, -5, 5],
-              }
-        }
-        transition={
-          prefersReducedMotion
-            ? undefined
-            : {duration: 5.8, repeat: Infinity, ease: 'easeInOut'}
-        }
-        className="pointer-events-none lg:hidden absolute w-[420px] sm:w-[470px] aspect-square rounded-full"
-        style={{
-          backgroundImage: [
-            'radial-gradient(circle at 50% 48%, rgba(214,51,108,0.16) 0%, rgba(100,85,232,0.14) 36%, rgba(245,158,11,0.11) 58%, transparent 74%)',
-            'radial-gradient(circle at 35% 32%, rgba(253,224,152,0.22), transparent 48%)',
-          ].join(', '),
-        }}
-      />
-
-      {/* Layer 1B: Hover-reactive cursor-tracking radiant bloom */}
+      {/* Layer 1B: Hover-reactive cursor-tracking radiant bloom (desktop only) */}
       {!prefersReducedMotion && (
         <motion.div
           aria-hidden="true"
@@ -142,7 +115,7 @@ export function HeroPortrait() {
             x: glowX,
             y: glowY,
           }}
-          className="pointer-events-none absolute w-[390px] sm:w-[460px] lg:w-[520px] aspect-square"
+          className="pointer-events-none hidden lg:block absolute w-[390px] sm:w-[460px] lg:w-[520px] aspect-square"
         >
           <div
             className="h-full w-full rounded-full"
@@ -265,7 +238,7 @@ export function HeroPortrait() {
                   ? undefined
                   : {duration: 5.2, repeat: Infinity, ease: 'easeInOut'}
               }
-              className="pointer-events-none absolute -inset-5 sm:-inset-6 rounded-[40px]"
+              className="pointer-events-none hidden lg:block absolute -inset-5 sm:-inset-6 rounded-[40px]"
               style={{
                 backgroundImage:
                   'radial-gradient(ellipse at 50% 50%, rgba(214,51,108,0.16) 28%, rgba(100,85,232,0.18) 54%, rgba(23,22,38,0.08) 76%, transparent 92%)',
@@ -288,26 +261,6 @@ export function HeroPortrait() {
                 />
               </motion.div>
             )}
-
-            {/* Subtle pulsating luminous ring behind the gallery bezel (mobile & tablet) */}
-            <motion.div
-              aria-hidden="true"
-              animate={
-                prefersReducedMotion
-                  ? {opacity: 0.35}
-                  : {opacity: [0.2, 0.42, 0.2], scale: [0.99, 1.015, 0.99]}
-              }
-              transition={
-                prefersReducedMotion
-                  ? undefined
-                  : {duration: 4.8, repeat: Infinity, ease: 'easeInOut'}
-              }
-              className="pointer-events-none lg:hidden absolute -inset-2 rounded-[32px]"
-              style={{
-                boxShadow:
-                  '0 0 28px 2px rgba(214,51,108,0.16), 0 0 44px 4px rgba(100,85,232,0.15), 0 0 18px 1px rgba(245,158,11,0.12)',
-              }}
-            />
 
             {/* Staggered fan-out backing plates with ambient shadows */}
             <motion.div
