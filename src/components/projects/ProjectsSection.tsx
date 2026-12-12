@@ -217,7 +217,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           trigger: section,
           pin: true,
           pinSpacing: true,
-          scrub: isMobileOrTablet ? 0.2 : 0.35,
+          scrub: isMobileOrTablet ? 0.1 : 0.15,
           anticipatePin: 1,
           fastScrollEnd: true,
           invalidateOnRefresh: true,

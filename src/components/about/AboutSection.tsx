@@ -13,14 +13,6 @@ const SECONDARY_PARAGRAPHS = [
   'My journey is driven by curiosity, creativity, and the desire to turn interesting ideas into useful solutions.',
 ];
 
-function renderWordSpans(text: string, paragraphIndex: number) {
-  return text.split(' ').map((word, wordIdx) => (
-    <span key={`${paragraphIndex}-${wordIdx}`} className="about-word inline-block mr-[0.28em]">
-      {word}
-    </span>
-  ));
-}
-
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLDivElement | null>(null);
@@ -49,24 +41,21 @@ export function AboutSection() {
         });
       }
 
-      const words = section.querySelectorAll('.about-word');
-      if (words.length > 0) {
-        gsap.fromTo(
-          words,
-          {opacity: 0.25},
-          {
-            opacity: 1,
-            stagger: 0.014,
-            duration: 0.45,
-            ease: 'power2.out',
-            clearProps: 'opacity',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 74%',
-              once: true,
-            },
-          }
-        );
+      const paragraphs = section.querySelectorAll('.about-para');
+      if (paragraphs.length > 0) {
+        gsap.from(paragraphs, {
+          y: 16,
+          opacity: 0,
+          stagger: 0.08,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 76%',
+            once: true,
+          },
+        });
       }
 
       if (ledgerRef.current) {
@@ -126,18 +115,18 @@ export function AboutSection() {
             </div>
 
             <div className="mt-9 space-y-6 max-w-2xl">
-              <p className="text-xl sm:text-2xl lg:text-[26px] font-semibold leading-[1.38] tracking-[-0.015em] text-[#171626]">
-                {renderWordSpans(LEAD_STATEMENT, 0)}
+              <p className="about-para text-xl sm:text-2xl lg:text-[26px] font-semibold leading-[1.38] tracking-[-0.015em] text-[#171626]">
+                {LEAD_STATEMENT}
               </p>
 
               {SECONDARY_PARAGRAPHS.map((paragraph, idx) => (
                 <p
                   key={idx}
-                  className={`text-base sm:text-lg leading-[1.7] ${
+                  className={`about-para text-base sm:text-lg leading-[1.7] ${
                     idx === 1 ? 'text-[#6455E8] font-medium' : 'text-[#5F5D73]'
                   }`}
                 >
-                  {renderWordSpans(paragraph, idx + 1)}
+                  {paragraph}
                 </p>
               ))}
             </div>

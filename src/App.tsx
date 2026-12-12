@@ -10,7 +10,7 @@ import {ExperienceSection} from './components/experience/ExperienceSection';
 import {ContactSection} from './components/contact/ContactSection';
 import {ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
-import {AmbientBackground, ViewportVignette} from './components/ui/AmbientBackground';
+import {AmbientBackground} from './components/ui/AmbientBackground';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
 
@@ -23,7 +23,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
           <AmbientBackground />
-          <ViewportVignette />
 
           <a
             href="#main-content"

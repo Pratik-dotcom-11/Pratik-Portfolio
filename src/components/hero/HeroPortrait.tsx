@@ -1,9 +1,9 @@
 import {useRef} from 'react';
 import {
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
 } from 'motion/react';
@@ -16,17 +16,9 @@ const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const;
 export function HeroPortrait() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isInView = useInView(stageRef, {once: false, margin: '150px 0px'});
 
-  const {scrollYProgress} = useScroll({
-    target: stageRef,
-    offset: ['start 12%', 'end start'],
-  });
-
-  const scrollOpacity = useTransform(scrollYProgress, [0, 0.28, 0.78, 1], [1, 1, 0.4, 0]);
-  const scrollScale = useTransform(scrollYProgress, [0, 0.25, 0.85, 1], [1, 1.03, 0.92, 0.85]);
-  const scrollY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-
-  // GPU-composited pointer physics (zero React re-renders on hover/move)
+  // GPU-composited pointer physics (desktop hover only, zero React re-renders)
   const rawHover = useMotionValue(0);
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -69,33 +61,21 @@ export function HeroPortrait() {
     rawGlowY.set(0);
   };
 
+  const pauseClass = !isInView || prefersReducedMotion ? 'anim-paused' : '';
+
   return (
     <div
       ref={stageRef}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full flex items-center justify-center py-10 sm:py-12 lg:py-2 select-none"
+      className={`relative w-full flex items-center justify-center py-10 sm:py-12 lg:py-2 select-none ${pauseClass}`}
       style={{perspective: 1100}}
     >
-      {/* Layer 1: Base breathing studio ambient glow (lavender, coral rose, amber — zero blue) */}
-      <motion.div
+      {/* Layer 1: Base breathing studio ambient glow (desktop only, pure CSS GPU loop) */}
+      <div
         aria-hidden="true"
-        initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.9}}
-        animate={
-          prefersReducedMotion
-            ? {opacity: 1}
-            : {opacity: [0.85, 1, 0.85], scale: [1, 1.04, 1]}
-        }
-        transition={
-          prefersReducedMotion
-            ? undefined
-            : {
-                opacity: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
-                scale: {duration: 6.5, repeat: Infinity, ease: 'easeInOut'},
-              }
-        }
-        className="pointer-events-none hidden lg:block absolute inset-0"
+        className="hero-glow-breathe pointer-events-none hidden lg:block absolute inset-0"
         style={{
           backgroundImage: [
             'radial-gradient(circle at 48% 46%, rgba(182,167,255,0.44), rgba(214,51,108,0.18) 40%, rgba(254,235,200,0.44) 60%, transparent 78%)',
@@ -129,28 +109,12 @@ export function HeroPortrait() {
         </motion.div>
       )}
 
-      {/* Layer 2: Soft counter-rotating dual orbital rings */}
-      <motion.svg
+      {/* Layer 2: Soft rotating dual orbital rings (pure CSS GPU transform) */}
+      <svg
         aria-hidden="true"
         viewBox="0 0 480 480"
         fill="none"
-        initial={prefersReducedMotion ? {opacity: 0.78} : {opacity: 0, scale: 0.92}}
-        animate={
-          prefersReducedMotion
-            ? {opacity: 0.78}
-            : {opacity: 0.84, scale: 1, rotate: 360}
-        }
-        transition={
-          prefersReducedMotion
-            ? {duration: 0.6}
-            : {
-                opacity: {duration: 0.8, delay: 0.06, ease: EASE_EDITORIAL},
-                scale: {duration: 0.9, delay: 0.06, ease: EASE_EDITORIAL},
-                rotate: {duration: 46, repeat: Infinity, ease: 'linear'},
-              }
-        }
-        style={{transformOrigin: '50% 50%'}}
-        className="pointer-events-none absolute w-[430px] sm:w-[475px] lg:w-[500px] aspect-square"
+        className="hero-orbit-spin pointer-events-none absolute w-[430px] sm:w-[475px] lg:w-[500px] aspect-square opacity-80"
       >
         <circle
           cx="240"
@@ -173,37 +137,40 @@ export function HeroPortrait() {
         <circle cx="240" cy="16" r="3.2" fill="#D97706" fillOpacity="0.7" />
         <circle cx="240" cy="464" r="3" fill="#059669" fillOpacity="0.65" />
         <defs>
-          <linearGradient id="portraitOrbitOuter" x1="0" y1="0" x2="480" y2="480" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="portraitOrbitOuter"
+            x1="0"
+            y1="0"
+            x2="480"
+            y2="480"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop stopColor="#6455E8" stopOpacity="0.44" />
             <stop offset="0.5" stopColor="#D6336C" stopOpacity="0.46" />
             <stop offset="1" stopColor="#F59E0B" stopOpacity="0.40" />
           </linearGradient>
-          <linearGradient id="portraitOrbitInner" x1="480" y1="0" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="portraitOrbitInner"
+            x1="480"
+            y1="0"
+            x2="0"
+            y2="480"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop stopColor="#D6336C" stopOpacity="0.30" />
             <stop offset="0.5" stopColor="#059669" stopOpacity="0.28" />
             <stop offset="1" stopColor="#6455E8" stopOpacity="0.32" />
           </linearGradient>
         </defs>
-      </motion.svg>
+      </svg>
 
-      {/* Scroll-driven pop-up & fade-out layer */}
-      <motion.div
-        style={
-          prefersReducedMotion
-            ? undefined
-            : {
-                opacity: scrollOpacity,
-                scale: scrollScale,
-                y: scrollY,
-              }
-        }
-        className="relative w-full max-w-[330px] sm:max-w-[385px] lg:max-w-[420px] will-change-transform"
-      >
+      {/* Portrait container */}
+      <div className="relative w-full max-w-[330px] sm:max-w-[385px] lg:max-w-[420px]">
         {/* Smooth entrance pop-up transition + interactive desktop tilt */}
         <motion.div
-          initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.9, y: 26}}
+          initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.92, y: 22}}
           animate={{opacity: 1, scale: 1, y: 0}}
-          transition={{duration: 0.78, delay: 0.12, ease: EASE_EDITORIAL}}
+          transition={{duration: 0.72, delay: 0.1, ease: EASE_EDITORIAL}}
           style={
             prefersReducedMotion
               ? undefined
@@ -215,31 +182,14 @@ export function HeroPortrait() {
           }
           className="will-change-transform"
         >
-          {/* Gentle continuous float */}
-          <motion.div
-            animate={prefersReducedMotion ? undefined : {y: [0, -9, 0]}}
-            transition={
-              prefersReducedMotion
-                ? undefined
-                : {duration: 6.2, repeat: Infinity, ease: 'easeInOut'}
-            }
-            className="relative group"
-          >
-            {/* Pulsating outer frame shadow halo for atmospheric perimeter depth */}
-            <motion.div
+          {/* Gentle continuous float (pure CSS GPU transform) */}
+          <div className="hero-portrait-float relative group">
+            {/* Outer frame shadow halo for atmospheric perimeter depth (desktop only) */}
+            <div
               aria-hidden="true"
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {opacity: [0.5, 0.85, 0.5], scale: [0.985, 1.025, 0.985]}
-              }
-              transition={
-                prefersReducedMotion
-                  ? undefined
-                  : {duration: 5.2, repeat: Infinity, ease: 'easeInOut'}
-              }
-              className="pointer-events-none hidden lg:block absolute -inset-5 sm:-inset-6 rounded-[40px]"
+              className="hero-glow-breathe pointer-events-none hidden lg:block absolute -inset-5 sm:-inset-6 rounded-[40px]"
               style={{
+                animationDelay: '-2.2s',
                 backgroundImage:
                   'radial-gradient(ellipse at 50% 50%, rgba(214,51,108,0.16) 28%, rgba(100,85,232,0.18) 54%, rgba(23,22,38,0.08) 76%, transparent 92%)',
               }}
@@ -262,100 +212,56 @@ export function HeroPortrait() {
               </motion.div>
             )}
 
-            {/* Staggered fan-out backing plates with ambient shadows */}
-            <motion.div
+            {/* Staggered fan-out backing plates */}
+            <div
               aria-hidden="true"
-              initial={prefersReducedMotion ? undefined : {opacity: 0, rotate: 0, scale: 0.94}}
-              animate={prefersReducedMotion ? undefined : {opacity: 1, rotate: 2.6, scale: 1}}
-              transition={{duration: 0.72, delay: 0.2, ease: EASE_EDITORIAL}}
-              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#B6A7FF]/60 bg-[#F1EEFF]/88 shadow-[0_18px_42px_-12px_rgba(100,85,232,0.22)] transition-transform duration-500 group-hover:rotate-[1deg]"
+              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#B6A7FF]/60 bg-[#F1EEFF]/88 shadow-[0_14px_30px_-12px_rgba(100,85,232,0.20)] rotate-[2.6deg] transition-transform duration-500 group-hover:rotate-[1deg]"
             />
-            <motion.div
+            <div
               aria-hidden="true"
-              initial={prefersReducedMotion ? undefined : {opacity: 0, rotate: 0, scale: 0.94}}
-              animate={prefersReducedMotion ? undefined : {opacity: 1, rotate: -2.1, scale: 1}}
-              transition={{duration: 0.72, delay: 0.25, ease: EASE_EDITORIAL}}
-              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#D6336C]/28 bg-[#FDF0F5]/88 shadow-[0_18px_42px_-12px_rgba(214,51,108,0.20)] transition-transform duration-500 group-hover:-rotate-[0.8deg]"
+              className="pointer-events-none absolute -inset-2.5 sm:-inset-3 rounded-[30px] border border-[#D6336C]/28 bg-[#FDF0F5]/88 shadow-[0_14px_30px_-12px_rgba(214,51,108,0.18)] -rotate-[2.1deg] transition-transform duration-500 group-hover:-rotate-[0.8deg]"
             />
 
             {/* Precision corner brackets */}
-            <motion.div
-              aria-hidden="true"
-              initial={prefersReducedMotion ? undefined : {opacity: 0, scale: 0.96}}
-              animate={prefersReducedMotion ? undefined : {opacity: 1, scale: 1}}
-              transition={{duration: 0.55, delay: 0.34, ease: EASE_EDITORIAL}}
-              className="pointer-events-none"
-            >
+            <div aria-hidden="true" className="pointer-events-none">
               <span className="absolute -top-2 -left-2 h-5 w-5 border-t-2 border-l-2 border-[#6455E8]/85 rounded-tl-lg" />
               <span className="absolute -top-2 -right-2 h-5 w-5 border-t-2 border-r-2 border-[#D6336C]/85 rounded-tr-lg" />
               <span className="absolute -bottom-2 -left-2 h-5 w-5 border-b-2 border-l-2 border-[#D97706]/85 rounded-bl-lg" />
               <span className="absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-[#059669]/85 rounded-br-lg" />
-            </motion.div>
+            </div>
 
-            {/* Main Pure White gallery frame with luminous multi-color bezel & 3-layer studio shadow */}
-            <div className="relative rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#6455E8]/70 via-[#D6336C]/60 to-[#F59E0B]/65 shadow-[0_2px_6px_rgba(23,22,38,0.08),0_22px_48px_-12px_rgba(23,22,38,0.24),0_42px_90px_-20px_rgba(214,51,108,0.22)]">
+            {/* Main Pure White gallery frame with luminous multi-color bezel */}
+            <div className="relative rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#6455E8]/70 via-[#D6336C]/60 to-[#F59E0B]/65 shadow-[0_2px_6px_rgba(23,22,38,0.08),0_22px_48px_-12px_rgba(23,22,38,0.22)]">
               <div className="rounded-[24px] bg-white p-2.5 sm:p-3 shadow-stage-inset">
-                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#171626] shadow-[0_8px_24px_rgba(23,22,38,0.22)]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#171626] shadow-[0_8px_24px_rgba(23,22,38,0.20)]">
                   {/* Smooth scale-settle portrait entrance */}
-                  <motion.img
+                  <img
                     src={PORTRAIT_SRC}
                     alt="Pratik Ghosh portrait"
                     loading="eager"
                     decoding="async"
-                    initial={prefersReducedMotion ? undefined : {scale: 1.08, opacity: 0}}
-                    animate={prefersReducedMotion ? undefined : {scale: 1, opacity: 1}}
-                    transition={{duration: 0.92, delay: 0.18, ease: EASE_EDITORIAL}}
                     className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
 
-                  {/* Pulsating Vignette Layer 1: Breathing elliptical photographic corner falloff */}
-                  <motion.div
+                  {/* Static multi-layer photographic vignette & warm studio rim */}
+                  <div
                     aria-hidden="true"
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : {opacity: [0.76, 1, 0.76], scale: [1.03, 0.99, 1.03]}
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? undefined
-                        : {duration: 4.8, repeat: Infinity, ease: 'easeInOut'}
-                    }
                     className="pointer-events-none absolute inset-0"
                     style={{
-                      backgroundImage:
+                      backgroundImage: [
                         'radial-gradient(ellipse 76% 74% at 52% 38%, transparent 34%, rgba(23,22,38,0.20) 62%, rgba(23,22,38,0.46) 84%, rgba(23,22,38,0.74) 100%)',
+                        'radial-gradient(circle at 18% 18%, rgba(253,230,138,0.20), transparent 46%)',
+                        'radial-gradient(circle at 84% 78%, rgba(214,51,108,0.16), transparent 52%)',
+                      ].join(', '),
                     }}
                   />
 
-                  {/* Pulsating Vignette Layer 2: Counter-phase warm rose/gold rim & deep edge vignette */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : {opacity: [0.68, 1, 0.68]}
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? undefined
-                        : {duration: 6.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut'}
-                    }
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      backgroundImage:
-                        'radial-gradient(circle at 18% 18%, rgba(253,230,138,0.22), transparent 46%), radial-gradient(circle at 84% 78%, rgba(214,51,108,0.18), transparent 52%)',
-                      boxShadow:
-                        'inset 0 0 42px rgba(23,22,38,0.38), inset 0 1px 0 rgba(255,255,255,0.26)',
-                    }}
-                  />
-
-                  {/* Vignette Layer 3: Hover-reactive aperture vignette tightening */}
+                  {/* Hover-reactive aperture vignette tightening (desktop) */}
                   {!prefersReducedMotion && (
                     <motion.div
                       aria-hidden="true"
                       style={{opacity: hoverVignetteBoost}}
-                      className="pointer-events-none absolute inset-0"
+                      className="pointer-events-none hidden lg:block absolute inset-0"
                     >
                       <div
                         className="h-full w-full"
@@ -367,7 +273,7 @@ export function HeroPortrait() {
                     </motion.div>
                   )}
 
-                  {/* Interactive Hover Specular Light Sweep across the portrait glass */}
+                  {/* Interactive Hover Specular Light Sweep across the portrait glass (desktop) */}
                   {!prefersReducedMotion && (
                     <motion.div
                       aria-hidden="true"
@@ -375,7 +281,7 @@ export function HeroPortrait() {
                         opacity: hoverSheenOpacity,
                         x: sheenTranslateX,
                       }}
-                      className="pointer-events-none absolute -inset-8 will-change-transform"
+                      className="pointer-events-none hidden lg:block absolute -inset-8 will-change-transform"
                     >
                       <div
                         className="h-full w-full"
@@ -387,19 +293,14 @@ export function HeroPortrait() {
                     </motion.div>
                   )}
 
-                  {/* Vignette Layer 4: Measured bottom contrast scrim for caption legibility */}
+                  {/* Measured bottom contrast scrim for caption legibility */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171626]/90 via-[#171626]/28 to-transparent"
                   />
 
                   {/* Clean frame caption overlay */}
-                  <motion.div
-                    initial={prefersReducedMotion ? undefined : {opacity: 0, y: 8}}
-                    animate={prefersReducedMotion ? undefined : {opacity: 1, y: 0}}
-                    transition={{duration: 0.52, delay: 0.36, ease: EASE_EDITORIAL}}
-                    className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-end justify-between gap-3"
-                  >
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-end justify-between gap-3">
                     <div>
                       <p className="font-display text-sm sm:text-base font-semibold text-white leading-tight">
                         Pratik Ghosh
@@ -411,13 +312,13 @@ export function HeroPortrait() {
                     <span className="text-[11px] font-medium text-[#FDE68A] shrink-0">
                       Kolkata
                     </span>
-                  </motion.div>
+                  </div>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 }

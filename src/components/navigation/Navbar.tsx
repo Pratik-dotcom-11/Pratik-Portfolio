@@ -1,5 +1,5 @@
-import {useEffect, useState} from 'react';
-import {AnimatePresence, motion, useScroll, useSpring} from 'motion/react';
+import {useEffect, useRef, useState} from 'react';
+import {AnimatePresence, motion} from 'motion/react';
 import {ArrowUpRight, Menu, X} from 'lucide-react';
 import {useActiveSection} from '../../hooks/useActiveSection';
 
@@ -16,17 +16,41 @@ const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'contact'];
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const activeSection = useActiveSection(ALL_SECTION_IDS);
-  const {scrollYProgress} = useScroll();
-  const scaleX = useSpring(scrollYProgress, {stiffness: 260, damping: 34, restDelta: 0.001});
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+    let rafId = 0;
+
+    const updateScrollUi = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled((prev) => {
+        const next = y > 24;
+        return prev === next ? prev : next;
+      });
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const progress = Math.min(1, Math.max(0, y / maxScroll));
+        progressBarRef.current.style.transform = `scale3d(${progress}, 1, 1)`;
+      }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollUi);
+      }
+    };
+
+    updateScrollUi();
     window.addEventListener('scroll', onScroll, {passive: true});
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -47,19 +71,20 @@ export function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      {/* Hairline multi-color scroll progress */}
-      <motion.div
+      {/* Hairline multi-color scroll progress (direct GPU scale3d) */}
+      <div
+        ref={progressBarRef}
         aria-hidden="true"
-        className="h-[2.5px] w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B]"
-        style={{scaleX}}
+        className="h-[2.5px] w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B] will-change-transform"
+        style={{transform: 'scale3d(0, 1, 1)'}}
       />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
         <div
-          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-colors duration-200 ${
+          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-shadow duration-200 ${
             scrolled
-              ? 'bg-white/95 md:backdrop-blur-sm border border-[#E8E5EE] shadow-[0_12px_30px_-12px_rgba(23,22,38,0.14)]'
-              : 'bg-white/90 md:backdrop-blur-sm border border-[#E8E5EE]/85 shadow-[0_6px_18px_-8px_rgba(23,22,38,0.08)]'
+              ? 'bg-white/98 border border-[#E8E5EE] shadow-[0_12px_30px_-12px_rgba(23,22,38,0.14)]'
+              : 'bg-white/95 border border-[#E8E5EE]/85 shadow-[0_6px_18px_-8px_rgba(23,22,38,0.08)]'
           }`}
         >
           {/* Zone 1: Clean wordmark */}

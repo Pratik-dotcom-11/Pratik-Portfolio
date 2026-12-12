@@ -49,6 +49,7 @@ const GROUP_THEMES: Record<
 export function SkillsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, {once: true, amount: 0.15});
+  const isMarqueeVisible = useInView(sectionRef, {once: false, margin: '200px 0px'});
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [tierFilter, setTierFilter] = useState<'all' | 'Core & Practiced' | 'Currently Exploring'>(
     'all'
@@ -254,7 +255,21 @@ export function SkillsSection() {
                   </div>
                 </div>
 
-                <div className="marquee-viewport marquee-mask overflow-hidden py-4">
+                <div
+                  className={`marquee-viewport relative overflow-hidden py-4 ${
+                    isMarqueeVisible ? '' : 'anim-paused'
+                  }`}
+                >
+                  {/* Lightweight static edge fades (zero per-frame CSS alpha mask recompositing) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14 bg-gradient-to-r from-[#F8F7FA] to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14 bg-gradient-to-l from-[#F8F7FA] to-transparent"
+                  />
+
                   <div
                     className={`flex w-max ${
                       direction === 'right' ? 'marquee-track-right' : 'marquee-track-left'
@@ -274,17 +289,12 @@ export function SkillsSection() {
                           return (
                             <article
                               key={`${group.id}-${halfIdx}-${itemIdx}-${item.name}`}
-                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
+                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 ${theme.hoverBorder}`}
                             >
                               {/* Official Graphical Logo Showcase Pedestal */}
                               <div className="relative flex items-center justify-center">
                                 <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute -inset-2 rounded-3xl opacity-0 blur-md transition-opacity duration-300 group-hover/card:opacity-100"
-                                  style={{backgroundColor: accent.glow}}
-                                />
-                                <div
-                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_8px_20px_-8px_rgba(23,22,38,0.16)] transition-transform duration-300 ease-out group-hover/card:scale-110 group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
+                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_6px_16px_-8px_rgba(23,22,38,0.14)] transition-transform duration-300 ease-out group-hover/card:scale-110 group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
                                 >
                                   <SkillBrandLogo name={item.name} className="h-11 w-11" />
                                 </div>

@@ -1,5 +1,5 @@
-import {useState, type ReactNode} from 'react';
-import {motion} from 'motion/react';
+import {useRef, useState, type ReactNode} from 'react';
+import {motion, useInView} from 'motion/react';
 import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
 import {siGithub, siGmail, siInstagram} from 'simple-icons';
 import {PERSONAL_INFO} from '../../data/portfolioData';
@@ -94,6 +94,8 @@ function FloatingAppIconBadge({
 }
 
 export function ContactSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInView = useInView(sectionRef, {once: false, margin: '150px 0px'});
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -108,8 +110,11 @@ export function ContactSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
-      className="relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-white via-[#FDF0F5]/60 to-[#F1EEFF]/75"
+      className={`relative py-16 sm:py-24 lg:py-32 border-t border-[#E8E5EE] overflow-hidden bg-gradient-to-b from-white via-[#FDF0F5]/60 to-[#F1EEFF]/75 ${
+        isInView ? '' : 'anim-paused'
+      }`}
       style={{
         backgroundImage:
           'radial-gradient(ellipse 65% 55% at 22% 20%, rgba(182,167,255,0.28), transparent 70%), radial-gradient(ellipse 55% 48% at 82% 85%, rgba(253,215,229,0.42), transparent 70%)',
