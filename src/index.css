@@ -18,9 +18,9 @@
     --color-surface-mint: #ECFDF5;
     --color-surface-amber: #FFF7ED;
 
-    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-display: 'Caprasimo', Georgia, serif;
+    --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Caprasimo', Georgia, serif;
   }
 
   html {
@@ -38,14 +38,23 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
   }
+}
 
-  .font-serif {
-    font-family: var(--font-serif);
-  }
+.font-display,
+.font-serif,
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  letter-spacing: 0.005em;
 }
 
 .bg-editorial-grid {

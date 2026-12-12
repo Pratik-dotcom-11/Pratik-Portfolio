@@ -126,7 +126,7 @@ export function AboutSection() {
             </div>
 
             <div className="mt-9 space-y-6 max-w-2xl">
-              <p className="font-display text-xl sm:text-2xl lg:text-[26px] font-medium leading-[1.38] text-[#171626]">
+              <p className="text-xl sm:text-2xl lg:text-[26px] font-semibold leading-[1.38] tracking-[-0.015em] text-[#171626]">
                 {renderWordSpans(LEAD_STATEMENT, 0)}
               </p>
 

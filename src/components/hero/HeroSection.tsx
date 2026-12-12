@@ -86,12 +86,12 @@ export function HeroSection({onOpenResume}: HeroSectionProps) {
             </div>
 
             {/* Hero Statement Headline */}
-            <h1 className="mt-2 sm:mt-3 font-display font-semibold tracking-[-0.03em] text-[#171626] leading-[1.06] sm:leading-[1.03] text-[clamp(2.25rem,5vw,4.35rem)] max-w-2xl">
+            <h1 className="mt-2 sm:mt-3 font-display text-[#171626] leading-[1.12] sm:leading-[1.08] text-[clamp(2.05rem,4.7vw,4.05rem)] max-w-2xl">
               <MaskReveal delay={0.14}>
                 <span>Building </span>
               </MaskReveal>
               <MaskReveal delay={0.19}>
-                <em className="font-serif italic font-medium gradient-text-editorial pr-1.5">
+                <em className="font-serif gradient-text-editorial pr-1">
                   Digital
                 </em>
               </MaskReveal>{' '}
