@@ -183,6 +183,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'Subpilot',
     repoName: 'Subpilot',
     category: 'SaaS / Subscription Management',
+    filterCategory: 'SaaS',
     tagline: 'Unified recurring subscription tracking, renewal monitoring, and spend clarity.',
     description:
       'A subscription management platform designed to help users organize and monitor their recurring digital subscriptions.',
@@ -204,6 +205,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'CafeOS',
     repoName: 'CafeOS',
     category: 'Restaurant Management System',
+    filterCategory: 'SaaS',
     tagline: 'Dual-portal restaurant operations connecting customer ordering and kitchen flow.',
     description:
       'A restaurant management application designed around customer and restaurant-facing experiences.',
@@ -225,6 +227,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'QuantumHost',
     repoName: 'QuantumHost',
     category: 'Cloud Hosting Platform Concept',
+    filterCategory: 'SaaS',
     tagline: 'Streamlined frontend deployment workflow with health insights and upload flows.',
     description:
       'A modern hosting platform concept focused on simplifying the project deployment experience.',
@@ -244,6 +247,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'Mivo',
     repoName: 'Mivo',
     category: 'Productivity Application',
+    filterCategory: 'Productivity',
     tagline: 'Voice-first note capture turning spoken recordings into searchable text.',
     description:
       'A minimal productivity application focused on providing a clean and practical user experience.',
@@ -263,6 +267,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     name: 'Digital Diya',
     repoName: 'Digital_Diya',
     category: 'Creative Web Experience',
+    filterCategory: 'Web Experience',
     tagline: 'Interactive Diwali greeting studio with digital rangoli, glowing diyas, and cards.',
     description:
       'An interactive digital Diwali greeting experience designed with a festive visual identity.',

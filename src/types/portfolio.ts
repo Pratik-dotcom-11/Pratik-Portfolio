@@ -66,12 +66,15 @@ export interface GitHubPayload {
   error?: string;
 }
 
+export type ProjectFilterCategory = 'SaaS' | 'Web Experience' | 'Productivity';
+
 export interface ProjectItem {
   id: string;
   indexLabel: string;
   name: string;
   repoName: string;
   category: string;
+  filterCategory: ProjectFilterCategory;
   tagline: string;
   description: string;
   highlights: string[];

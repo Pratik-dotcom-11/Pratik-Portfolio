@@ -13,7 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import {FEATURED_PROJECTS} from '../../data/portfolioData';
-import type {GitHubRepoSummary, ProjectItem} from '../../types/portfolio';
+import type {
+  GitHubRepoSummary,
+  ProjectFilterCategory,
+  ProjectItem,
+} from '../../types/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +32,15 @@ interface EnrichedProject extends ProjectItem {
   language: string | null;
   pushedAt: string | null;
 }
+
+type CategoryFilterValue = 'all' | ProjectFilterCategory;
+
+const CATEGORY_TABS: {value: CategoryFilterValue; label: string}[] = [
+  {value: 'all', label: 'All Projects'},
+  {value: 'SaaS', label: 'SaaS'},
+  {value: 'Web Experience', label: 'Web Experience'},
+  {value: 'Productivity', label: 'Productivity'},
+];
 
 // Distinct warm & botanical accents per project (zero blue)
 const PROJECT_ACCENTS = [
@@ -50,6 +63,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const closeModalButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeIndex, setActiveIndex] = useState(0);
@@ -79,7 +93,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     }
   }, [selectedProject]);
 
-  const projects = useMemo<EnrichedProject[]>(() => {
+  const allProjects = useMemo<EnrichedProject[]>(() => {
     return FEATURED_PROJECTS.map((project) => {
       const matchedRepo = repos.find(
         (r) => r.name.toLowerCase() === project.repoName.toLowerCase()
@@ -95,20 +109,62 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     });
   }, [repos]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<CategoryFilterValue, number> = {
+      all: allProjects.length,
+      SaaS: 0,
+      'Web Experience': 0,
+      Productivity: 0,
+    };
+    for (const project of allProjects) {
+      counts[project.filterCategory] += 1;
+    }
+    return counts;
+  }, [allProjects]);
+
+  const projects = useMemo<EnrichedProject[]>(() => {
+    if (selectedCategory === 'all') return allProjects;
+    return allProjects.filter((p) => p.filterCategory === selectedCategory);
+  }, [allProjects, selectedCategory]);
+
+  const handleCategoryChange = (category: CategoryFilterValue) => {
+    setSelectedCategory(category);
+    activeIndexRef.current = 0;
+    setActiveIndex(0);
+    if (trackRef.current) {
+      gsap.set(trackRef.current, {x: 0});
+    }
+    if (mobileCarouselRef.current) {
+      mobileCarouselRef.current.scrollTo({left: 0, behavior: 'auto'});
+    }
+  };
+
   useEffect(() => {
     const section = sectionRef.current;
     const wrapper = trackWrapperRef.current;
     const track = trackRef.current;
     if (!section || !wrapper || !track) return;
 
+    gsap.set(track, {x: 0});
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      setIsDesktopPinned(true);
-
       const getDistance = () => {
         return Math.max(0, track.scrollWidth - wrapper.clientWidth);
       };
+
+      if (projects.length <= 1 || getDistance() <= 24) {
+        setIsDesktopPinned(false);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = 'scaleX(1)';
+        }
+        return undefined;
+      }
+
+      setIsDesktopPinned(true);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = 'scaleX(0.08)';
+      }
 
       const tween = gsap.to(track, {
         x: () => -getDistance(),
@@ -121,7 +177,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), 750)}`,
+          end: () => `+=${Math.max(getDistance(), 650)}`,
           onUpdate: (self) => {
             if (progressBarRef.current) {
               const scale = Math.max(0.08, self.progress);
@@ -147,10 +203,12 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       };
     });
 
+    ScrollTrigger.refresh();
+
     return () => {
       mm.revert();
     };
-  }, [projects.length]);
+  }, [projects.length, selectedCategory]);
 
   const jumpToProject = (index: number) => {
     const clamped = Math.max(0, Math.min(projects.length - 1, index));
@@ -368,16 +426,51 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           </div>
         </div>
 
+        {/* Category Filtering Tabs */}
+        <div
+          role="tablist"
+          aria-label="Filter projects by category"
+          className="mt-6 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const active = selectedCategory === tab.value;
+            const count = categoryCounts[tab.value];
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleCategoryChange(tab.value)}
+                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[#171626] text-white shadow-[0_8px_18px_-4px_rgba(23,22,38,0.28)]'
+                    : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    active ? 'text-[#FDE68A]' : 'text-[#5F5D73]/80'
+                  }`}
+                >
+                  {String(count).padStart(2, '0')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* GPU-composited Progress Bar */}
         <div className="mt-5 flex items-center gap-4">
           <div className="h-[3px] flex-1 rounded-full bg-[#E8E5EE] overflow-hidden">
             <div
               ref={progressBarRef}
-              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B]"
+              className="h-full w-full origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B] transition-transform duration-200"
               style={{
                 transform: isDesktopPinned
                   ? undefined
-                  : `scaleX(${(activeIndex + 1) / projects.length})`,
+                  : `scaleX(${projects.length > 0 ? (activeIndex + 1) / projects.length : 1})`,
               }}
             />
           </div>
@@ -392,7 +485,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         ref={trackWrapperRef}
         className="hidden lg:block relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-8 overflow-visible"
       >
-        <div ref={trackRef} className="flex items-stretch gap-8 will-change-transform pr-12">
+        <div
+          key={selectedCategory}
+          ref={trackRef}
+          className="flex items-stretch gap-8 will-change-transform pr-12"
+        >
           {projects.map((project, idx) => renderCard(project, idx, true))}
         </div>
       </div>
