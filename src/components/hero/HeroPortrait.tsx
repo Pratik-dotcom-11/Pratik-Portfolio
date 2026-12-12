@@ -105,17 +105,17 @@ export function HeroPortrait() {
         }}
       />
 
-      {/* Layer 1M (Mobile & Tablet only): Continuous breathing studio aura since touch devices do not hover */}
+      {/* Layer 1M (Mobile & Tablet only): Subtle breathing studio aura since touch devices do not hover */}
       <motion.div
         aria-hidden="true"
         animate={
           prefersReducedMotion
-            ? {opacity: 0.9}
+            ? {opacity: 0.42}
             : {
-                opacity: [0.75, 1, 0.75],
-                scale: [0.95, 1.07, 0.95],
-                x: [-8, 8, -8],
-                y: [6, -6, 6],
+                opacity: [0.32, 0.52, 0.32],
+                scale: [0.96, 1.04, 0.96],
+                x: [-6, 6, -6],
+                y: [5, -5, 5],
               }
         }
         transition={
@@ -123,11 +123,11 @@ export function HeroPortrait() {
             ? undefined
             : {duration: 5.8, repeat: Infinity, ease: 'easeInOut'}
         }
-        className="pointer-events-none lg:hidden absolute w-[440px] sm:w-[490px] aspect-square rounded-full"
+        className="pointer-events-none lg:hidden absolute w-[420px] sm:w-[470px] aspect-square rounded-full"
         style={{
           backgroundImage: [
-            'radial-gradient(circle at 50% 48%, rgba(214,51,108,0.34) 0%, rgba(100,85,232,0.30) 36%, rgba(245,158,11,0.24) 58%, transparent 74%)',
-            'radial-gradient(circle at 35% 32%, rgba(253,224,152,0.48), transparent 48%)',
+            'radial-gradient(circle at 50% 48%, rgba(214,51,108,0.16) 0%, rgba(100,85,232,0.14) 36%, rgba(245,158,11,0.11) 58%, transparent 74%)',
+            'radial-gradient(circle at 35% 32%, rgba(253,224,152,0.22), transparent 48%)',
           ].join(', '),
         }}
       />
@@ -289,23 +289,23 @@ export function HeroPortrait() {
               </motion.div>
             )}
 
-            {/* Pulsating luminous ring behind the gallery bezel (mobile & tablet) */}
+            {/* Subtle pulsating luminous ring behind the gallery bezel (mobile & tablet) */}
             <motion.div
               aria-hidden="true"
               animate={
                 prefersReducedMotion
-                  ? {opacity: 0.7}
-                  : {opacity: [0.48, 0.92, 0.48], scale: [0.99, 1.02, 0.99]}
+                  ? {opacity: 0.35}
+                  : {opacity: [0.2, 0.42, 0.2], scale: [0.99, 1.015, 0.99]}
               }
               transition={
                 prefersReducedMotion
                   ? undefined
-                  : {duration: 4.6, repeat: Infinity, ease: 'easeInOut'}
+                  : {duration: 4.8, repeat: Infinity, ease: 'easeInOut'}
               }
               className="pointer-events-none lg:hidden absolute -inset-2 rounded-[32px]"
               style={{
                 boxShadow:
-                  '0 0 38px 4px rgba(214,51,108,0.28), 0 0 60px 8px rgba(100,85,232,0.26), 0 0 24px 2px rgba(245,158,11,0.22)',
+                  '0 0 28px 2px rgba(214,51,108,0.16), 0 0 44px 4px rgba(100,85,232,0.15), 0 0 18px 1px rgba(245,158,11,0.12)',
               }}
             />
 
