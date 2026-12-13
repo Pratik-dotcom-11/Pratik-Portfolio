@@ -13,6 +13,8 @@ import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
 import {CustomCursor} from './components/ui/CustomCursor';
 import {PortfolioIntro, willPlayIntro} from './components/ui/PortfolioIntro';
+import {SectionContextManager} from './components/avatar/SectionContextManager';
+import {AvatarController} from './components/avatar/AvatarController';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
 
@@ -24,7 +26,8 @@ export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
+        <SectionContextManager>
+          <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
           <PortfolioIntro
             onExitStart={() => setHeroReady(true)}
             onComplete={() => setHeroReady(true)}
@@ -113,8 +116,10 @@ export default function App() {
             </div>
           </footer>
 
-          <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
-        </div>
+            <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+            <AvatarController ready={heroReady} />
+          </div>
+        </SectionContextManager>
       </MotionConfig>
     </ErrorBoundary>
   );

@@ -15,6 +15,7 @@ import {
 import {FEATURED_PROJECTS} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
+import {useAvatarGuide} from '../avatar/SectionContextManager';
 import type {
   GitHubRepoSummary,
   ProjectFilterCategory,
@@ -72,6 +73,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [reducedMotion, setReducedMotion] = useState(false);
+  const {triggerReaction} = useAvatarGuide();
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,6 +93,11 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
   useEffect(() => {
     if (selectedProject) {
+      triggerReaction({
+        label: `Project · ${selectedProject.name}`,
+        message: `Take a look at ${selectedProject.name}—you can inspect its stack, highlights, and live links here.`,
+        animationState: 'explaining',
+      });
       lastFocusedRef.current = document.activeElement as HTMLElement | null;
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
@@ -103,7 +110,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         lastFocusedRef.current?.focus();
       };
     }
-  }, [selectedProject]);
+  }, [selectedProject, triggerReaction]);
 
   const allProjects = useMemo<EnrichedProject[]>(() => {
     return FEATURED_PROJECTS.map((project) => {

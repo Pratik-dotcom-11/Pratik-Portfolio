@@ -12,6 +12,7 @@ import {MusicScene} from './scenes/MusicScene';
 import {PoetryScene} from './scenes/PoetryScene';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
+import {useAvatarGuide} from '../avatar/SectionContextManager';
 
 function renderActiveScene(hobbyId: HobbyId) {
   switch (hobbyId) {
@@ -33,17 +34,26 @@ function renderActiveScene(hobbyId: HobbyId) {
 export function BeyondCodeSection() {
   const [selectedId, setSelectedId] = useState<HobbyId | null>(null);
   const [replaySeed, setReplaySeed] = useState(0);
+  const {triggerReaction} = useAvatarGuide();
 
   const selectedHobby = selectedId
     ? HOBBY_SCENES.find((item) => item.id === selectedId) || null
     : null;
 
   const handleSelectHobby = (id: HobbyId) => {
+    const picked = HOBBY_SCENES.find((item) => item.id === id);
     if (selectedId === id) {
       setReplaySeed((prev) => prev + 1);
     } else {
       setSelectedId(id);
       setReplaySeed(0);
+    }
+    if (picked) {
+      triggerReaction({
+        label: `Interest · ${picked.title}`,
+        message: `${picked.title} is one of my favorite ways to unwind outside coding—hit Replay anytime to watch it again.`,
+        animationState: 'celebrating',
+      });
     }
   };
 
