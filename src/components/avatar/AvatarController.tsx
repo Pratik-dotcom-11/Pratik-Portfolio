@@ -36,13 +36,11 @@ function getPreferredMaleEnglishVoice(
   const englishVoices = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
   const pool = englishVoices.length ? englishVoices : voices;
 
-  // 1. Indian English explicit male voice (e.g. Prabhat, Rishi, Ravi)
   const enInMale = pool.find(
     (v) => /^en[-_]in/i.test(v.lang) && KNOWN_MALE_VOICE_RE.test(v.name) && !isFemaleVoice(v)
   );
   if (enInMale) return {voice: enInMale, isExplicitMale: true};
 
-  // 2. High-quality Natural / Google / Online English male voice (e.g. Google UK English Male, Guy, Ryan, Daniel)
   const naturalMale = pool.find(
     (v) =>
       KNOWN_MALE_VOICE_RE.test(v.name) &&
@@ -51,11 +49,9 @@ function getPreferredMaleEnglishVoice(
   );
   if (naturalMale) return {voice: naturalMale, isExplicitMale: true};
 
-  // 3. Any explicit male English voice (e.g. Microsoft David, Daniel, Alex, Mark)
   const anyMale = pool.find((v) => KNOWN_MALE_VOICE_RE.test(v.name) && !isFemaleVoice(v));
   if (anyMale) return {voice: anyMale, isExplicitMale: true};
 
-  // 4. Neutral/non-female English voice fallback (preferring en-IN, then en-GB/en-US)
   const nonFemaleEnIn = pool.find(
     (v) => /^en[-_]in/i.test(v.lang) && !isFemaleVoice(v)
   );
@@ -65,6 +61,16 @@ function getPreferredMaleEnglishVoice(
   if (nonFemale) return {voice: nonFemale, isExplicitMale: false};
 
   return {voice: pool[0] || null, isExplicitMale: false};
+}
+
+function base64ToWavUrl(base64Audio: string): string {
+  const binary = window.atob(base64Audio);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], {type: 'audio/wav'});
+  return URL.createObjectURL(blob);
 }
 
 export function AvatarController({ready}: AvatarControllerProps) {
@@ -82,12 +88,17 @@ export function AvatarController({ready}: AvatarControllerProps) {
 
   // Opt-in voice narration (never auto-plays without visitor interaction)
   const [voiceSupported] = useState<boolean>(
-    () => typeof window !== 'undefined' && 'speechSynthesis' in window
+    () =>
+      typeof window !== 'undefined' &&
+      (typeof Audio !== 'undefined' || 'speechSynthesis' in window)
   );
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const ttsBlobCacheRef = useRef<Map<string, string>>(new Map());
+  const speechRequestIdRef = useRef(0);
   const idleTimerRef = useRef<number | null>(null);
   const reactionResetTimerRef = useRef<number | null>(null);
   const voiceEnabledRef = useRef(false);
@@ -97,9 +108,9 @@ export function AvatarController({ready}: AvatarControllerProps) {
   isDismissedRef.current = isDismissed;
   isBubbleOpenRef.current = isBubbleOpen;
 
-  // Populate browser speech synthesis voices asynchronously (needed in Chrome/Edge)
+  // Populate browser speech synthesis voices for offline/fallback mode
   useEffect(() => {
-    if (!voiceSupported || typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const loadVoices = () => {
       const list = window.speechSynthesis.getVoices();
       if (list.length) {
@@ -111,7 +122,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
     return () => {
       window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
     };
-  }, [voiceSupported]);
+  }, []);
 
   const sectionConfig = AVATAR_SECTION_CONFIGS[activeSection];
   const currentSpeech = reaction ? reaction.message : sectionConfig.speech;
@@ -121,6 +132,12 @@ export function AvatarController({ready}: AvatarControllerProps) {
     : `section-${activeSection}-${replayCount}`;
 
   const stopSpeech = useCallback(() => {
+    speechRequestIdRef.current += 1;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -137,40 +154,152 @@ export function AvatarController({ready}: AvatarControllerProps) {
     }, durationMs);
   }, []);
 
-  const speakText = useCallback(
-    (text: string) => {
-      if (!voiceSupported || typeof window === 'undefined') return;
-      window.speechSynthesis.cancel();
+  const speakFallbackWebSpeech = useCallback(
+    (text: string, requestId: number) => {
+      if (
+        typeof window === 'undefined' ||
+        !('speechSynthesis' in window) ||
+        requestId !== speechRequestIdRef.current
+      ) {
+        setIsSpeaking(false);
+        return;
+      }
 
+      window.speechSynthesis.cancel();
       const {voice, isExplicitMale} = getPreferredMaleEnglishVoice(voicesRef.current);
       const utterance = new SpeechSynthesisUtterance(text);
 
       if (voice) {
         utterance.voice = voice;
-        // Match the selected voice's lang so the browser doesn't fall back to a default female voice
         utterance.lang = voice.lang;
       } else {
         utterance.lang = 'en-IN';
       }
 
-      // Natural male vocal pitch & pace; deeper fallback if OS only ships an unlabelled/neutral voice
-      utterance.pitch = isExplicitMale ? 0.9 : 0.72;
-      utterance.rate = isExplicitMale ? 0.99 : 0.96;
+      // Heavier male register fallback if browser doesn't expose an explicit male voice
+      utterance.pitch = isExplicitMale ? 0.8 : 0.56;
+      utterance.rate = isExplicitMale ? 0.96 : 0.94;
 
       utterance.onstart = () => {
-        setIsSpeaking(true);
+        if (requestId === speechRequestIdRef.current) {
+          setIsSpeaking(true);
+        }
       };
       utterance.onend = () => {
-        setIsSpeaking(false);
-        scheduleReturnToIdle(1200);
+        if (requestId === speechRequestIdRef.current) {
+          setIsSpeaking(false);
+          scheduleReturnToIdle(1200);
+        }
       };
       utterance.onerror = () => {
-        setIsSpeaking(false);
+        if (requestId === speechRequestIdRef.current) {
+          setIsSpeaking(false);
+        }
       };
 
       window.speechSynthesis.speak(utterance);
     },
-    [voiceSupported, scheduleReturnToIdle]
+    [scheduleReturnToIdle]
+  );
+
+  const playAudioUrl = useCallback(
+    (url: string, requestId: number): Promise<void> => {
+      return new Promise((resolve, reject) => {
+        if (requestId !== speechRequestIdRef.current) {
+          resolve();
+          return;
+        }
+
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        audio.preload = 'auto';
+
+        audio.onplay = () => {
+          if (requestId === speechRequestIdRef.current) {
+            setIsSpeaking(true);
+          }
+        };
+        audio.onended = () => {
+          if (audioRef.current === audio) {
+            audioRef.current = null;
+          }
+          if (requestId === speechRequestIdRef.current) {
+            setIsSpeaking(false);
+            scheduleReturnToIdle(1200);
+          }
+          resolve();
+        };
+        audio.onerror = () => {
+          if (audioRef.current === audio) {
+            audioRef.current = null;
+          }
+          reject(new Error('Audio playback failed'));
+        };
+
+        const playPromise = audio.play();
+        if (playPromise) {
+          playPromise.catch((err) => {
+            if (audioRef.current === audio) {
+              audioRef.current = null;
+            }
+            reject(err);
+          });
+        }
+      });
+    },
+    [scheduleReturnToIdle]
+  );
+
+  const speakText = useCallback(
+    async (text: string) => {
+      if (!voiceSupported || typeof window === 'undefined') return;
+
+      stopSpeech();
+      const requestId = speechRequestIdRef.current;
+
+      const cachedUrl = ttsBlobCacheRef.current.get(text);
+      if (cachedUrl) {
+        try {
+          await playAudioUrl(cachedUrl, requestId);
+          return;
+        } catch {
+          // Fall through to re-fetch or fallback
+        }
+      }
+
+      try {
+        setIsSpeaking(true);
+        const res = await fetch('/api/avatar/tts', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text}),
+        });
+
+        if (requestId !== speechRequestIdRef.current) return;
+
+        if (!res.ok) {
+          throw new Error(`TTS HTTP ${res.status}`);
+        }
+
+        const payload = (await res.json()) as {
+          ok?: boolean;
+          audioBase64?: string;
+        };
+        if (!payload?.ok || !payload.audioBase64) {
+          throw new Error('Missing audio payload');
+        }
+
+        if (requestId !== speechRequestIdRef.current) return;
+
+        const wavUrl = base64ToWavUrl(payload.audioBase64);
+        ttsBlobCacheRef.current.set(text, wavUrl);
+        await playAudioUrl(wavUrl, requestId);
+      } catch {
+        if (requestId !== speechRequestIdRef.current) return;
+        speakFallbackWebSpeech(text, requestId);
+      }
+    },
+    [voiceSupported, stopSpeech, playAudioUrl, speakFallbackWebSpeech]
   );
 
   // Reveal avatar smoothly after the branded intro + hero entrance settle
@@ -194,7 +323,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
     scheduleReturnToIdle(4800);
 
     if (voiceEnabledRef.current && isBubbleOpenRef.current) {
-      speakText(config.speech);
+      void speakText(config.speech);
     } else {
       stopSpeech();
     }
@@ -207,7 +336,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
     scheduleReturnToIdle(4500);
 
     if (voiceEnabledRef.current && isBubbleOpenRef.current) {
-      speakText(reaction.message);
+      void speakText(reaction.message);
     }
 
     if (reactionResetTimerRef.current !== null) {
@@ -225,12 +354,17 @@ export function AvatarController({ready}: AvatarControllerProps) {
     };
   }, [reaction, visible, scheduleReturnToIdle, speakText, clearReaction]);
 
-  // Cleanup timers and speech synthesis on unmount
+  // Cleanup timers, audio, and cached Blob URLs on unmount
   useEffect(() => {
+    const cache = ttsBlobCacheRef.current;
     return () => {
       if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
       if (reactionResetTimerRef.current !== null) window.clearTimeout(reactionResetTimerRef.current);
       stopSpeech();
+      for (const url of cache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      cache.clear();
     };
   }, [stopSpeech]);
 
@@ -244,7 +378,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
     scheduleReturnToIdle(4800);
 
     if (voiceEnabledRef.current) {
-      speakText(config.speech);
+      void speakText(config.speech);
     }
   }, [activeSection, clearReaction, scheduleReturnToIdle, speakText]);
 
@@ -256,7 +390,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
       setAnimationState(config.animationState);
       scheduleReturnToIdle(4800);
       if (voiceEnabledRef.current) {
-        speakText(currentSpeech);
+        void speakText(currentSpeech);
       }
       return;
     }
@@ -269,7 +403,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
       const next = !prev;
       if (next) {
         setAnimationState('talking');
-        speakText(currentSpeech);
+        void speakText(currentSpeech);
       } else {
         stopSpeech();
         scheduleReturnToIdle(800);

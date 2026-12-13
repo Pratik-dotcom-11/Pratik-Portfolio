@@ -1,12 +1,31 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import dotenv from 'dotenv';
+import {GoogleGenAI} from '@google/genai';
 
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || '';
+const TTS_VOICE_NAME = 'Charon';
+const TTS_VOICE_STYLE =
+  'Deep, warm, heavier baritone male voice of a confident young Indian software developer; rich resonant chest tone, calm pacing, clear friendly articulation.';
+
+// speechMetadata and speechConfig require v1beta on @google/genai >= 3.0.0
+const ttsAi = GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    })
+  : null;
 const GITHUB_USERNAME =
   (process.env.GITHUB_USERNAME || 'Pratik-dotcom-11').replace(/[^a-zA-Z0-9-]/g, '') ||
   'Pratik-dotcom-11';
@@ -28,6 +47,9 @@ interface CachedGitHubEntry {
 
 let memoryCache: CachedGitHubEntry | null = null;
 const contactRateLimiter = new Map<string, number[]>();
+const ttsMemoryCache = new Map<string, string>();
+const ttsInFlight = new Map<string, Promise<string | null>>();
+const TTS_CACHE_DIR = path.join(CACHE_DIR, 'tts-v1');
 
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3B82F6',
@@ -647,6 +669,117 @@ async function startServer() {
       message:
         'Your inquiry has been saved on the server. Because live email relay is not configured in this preview environment, you can also send it directly via your email client below.',
     });
+  });
+
+  app.post('/api/avatar/tts', async (req, res) => {
+    const rawText = sanitizeText(req.body?.text, 360);
+    if (!rawText) {
+      res.status(400).json({ok: false, error: 'Speech text is required.'});
+      return;
+    }
+
+    if (!ttsAi) {
+      res.status(503).json({ok: false, error: 'Server voice synthesis is not configured.'});
+      return;
+    }
+
+    const cacheKey = crypto
+      .createHash('sha256')
+      .update(`${TTS_VOICE_NAME}|${TTS_VOICE_STYLE}|${rawText}`)
+      .digest('hex')
+      .slice(0, 24);
+
+    const memoryHit = ttsMemoryCache.get(cacheKey);
+    if (memoryHit) {
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      res.json({ok: true, audioBase64: memoryHit, mimeType: 'audio/wav', cached: true});
+      return;
+    }
+
+    const diskPath = path.join(TTS_CACHE_DIR, `${cacheKey}.wav`);
+    try {
+      if (fs.existsSync(diskPath)) {
+        const diskBase64 = fs.readFileSync(diskPath).toString('base64');
+        if (diskBase64) {
+          ttsMemoryCache.set(cacheKey, diskBase64);
+          res.setHeader('Cache-Control', 'private, max-age=86400');
+          res.json({ok: true, audioBase64: diskBase64, mimeType: 'audio/wav', cached: true});
+          return;
+        }
+      }
+    } catch {
+      // Proceed to synthesize if disk cache read fails
+    }
+
+    try {
+      let pending = ttsInFlight.get(cacheKey);
+      if (!pending) {
+        pending = (async () => {
+          const response = await ttsAi.models.generateContent({
+            model: 'gemini-3.8-flash-lite-tts',
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text: rawText,
+                    speechMetadata: {
+                      style: TTS_VOICE_STYLE,
+                    },
+                  },
+                ],
+              },
+            ],
+            config: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {voiceName: TTS_VOICE_NAME},
+                },
+              },
+            },
+          });
+
+          const audioBase64 =
+            response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data || null;
+          if (!audioBase64) {
+            return null;
+          }
+
+          if (ttsMemoryCache.size > 60) {
+            const firstKey = ttsMemoryCache.keys().next().value;
+            if (firstKey) ttsMemoryCache.delete(firstKey);
+          }
+          ttsMemoryCache.set(cacheKey, audioBase64);
+
+          try {
+            if (!fs.existsSync(TTS_CACHE_DIR)) {
+              fs.mkdirSync(TTS_CACHE_DIR, {recursive: true});
+            }
+            fs.writeFileSync(diskPath, Buffer.from(audioBase64, 'base64'));
+          } catch {
+            // Non-fatal if disk cache write fails
+          }
+
+          return audioBase64;
+        })().finally(() => {
+          ttsInFlight.delete(cacheKey);
+        });
+        ttsInFlight.set(cacheKey, pending);
+      }
+
+      const audioBase64 = await pending;
+      if (!audioBase64) {
+        res.status(502).json({ok: false, error: 'Voice model returned empty audio.'});
+        return;
+      }
+
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      res.json({ok: true, audioBase64, mimeType: 'audio/wav', cached: false});
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'TTS generation failed';
+      res.status(502).json({ok: false, error: message});
+    }
   });
 
   app.use('/api', (_req, res) => {
