@@ -7,7 +7,6 @@ import {
 import {AvatarAnimation} from './AvatarAnimation';
 import {AvatarSpeechBubble} from './AvatarSpeechBubble';
 import {EASE_EDITORIAL} from '../../lib/motion';
-import type {VoicePlaybackStatus} from '../../lib/voicePlayer';
 
 interface PersonalAvatarProps {
   visible: boolean;
@@ -20,16 +19,14 @@ interface PersonalAvatarProps {
   actionLabel?: string;
   onActionClick?: () => void;
   voiceSupported: boolean;
-  playbackStatus: VoicePlaybackStatus;
-  isMuted: boolean;
-  voiceError: string | null;
+  voiceEnabled: boolean;
+  isLoadingVoice: boolean;
   isSpeaking: boolean;
+  voiceError: string | null;
   clickPulseCount: number;
   onAvatarClick: () => void;
-  onPlayPause: () => void;
   onReplay: () => void;
-  onToggleMute: () => void;
-  onOpenVoiceStudio: () => void;
+  onToggleVoice: () => void;
   onToggleBubble: () => void;
   onDismiss: () => void;
   onRestore: () => void;
@@ -46,16 +43,14 @@ export function PersonalAvatar({
   actionLabel,
   onActionClick,
   voiceSupported,
-  playbackStatus,
-  isMuted,
-  voiceError,
+  voiceEnabled,
+  isLoadingVoice,
   isSpeaking,
+  voiceError,
   clickPulseCount,
   onAvatarClick,
-  onPlayPause,
   onReplay,
-  onToggleMute,
-  onOpenVoiceStudio,
+  onToggleVoice,
   onToggleBubble,
   onDismiss,
   onRestore,
@@ -117,13 +112,12 @@ export function PersonalAvatar({
                   actionLabel={actionLabel}
                   onActionClick={onActionClick}
                   voiceSupported={voiceSupported}
-                  playbackStatus={playbackStatus}
-                  isMuted={isMuted}
+                  voiceEnabled={voiceEnabled}
+                  isLoadingVoice={isLoadingVoice}
+                  isSpeaking={isSpeaking}
                   voiceError={voiceError}
-                  onPlayPause={onPlayPause}
                   onReplay={onReplay}
-                  onToggleMute={onToggleMute}
-                  onOpenVoiceStudio={onOpenVoiceStudio}
+                  onToggleVoice={onToggleVoice}
                   onHideBubble={onToggleBubble}
                   onDismiss={onDismiss}
                 />
@@ -142,7 +136,7 @@ export function PersonalAvatar({
                   animate={{opacity: 1, scale: 1}}
                   whileHover={prefersReducedMotion ? undefined : {scale: 1.08}}
                   whileTap={prefersReducedMotion ? undefined : {scale: 0.94}}
-                  className="absolute -top-2 -left-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_18px_-4px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="absolute -top-2 -left-2 z-20 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_18px_-4px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 </motion.button>
