@@ -184,7 +184,7 @@ export function FootballScene() {
                 : {scaleX: 1, x: 0}
             }
             transition={{duration: 0.45}}
-            style={{transformOrigin: '609px 265px'}}
+            style={{transformOrigin: '50% 50%'}}
           >
             <path d="M 548 214 L 575 198 L 692 198 L 670 214" stroke="#94A3B8" strokeWidth="1.8" fill="none" />
             <path
@@ -356,7 +356,7 @@ export function FootballScene() {
                 animate={{scale: 1.8, opacity: 0}}
                 exit={{opacity: 0}}
                 transition={{duration: 0.65, ease: 'easeOut'}}
-                style={{transformOrigin: `${activeShot.targetX}px ${activeShot.targetY}px`}}
+                style={{transformOrigin: '50% 50%'}}
               />
             )}
           </AnimatePresence>

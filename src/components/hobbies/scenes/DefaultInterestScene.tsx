@@ -56,9 +56,9 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
         className="relative z-10 max-w-md flex flex-col items-center"
       >
         {/* Pratik Stickman Greeting Stage */}
-        <div className="relative h-36 w-44 flex items-center justify-center">
+        <div className="relative h-40 w-44 flex items-center justify-center">
           <svg
-            viewBox="0 0 180 165"
+            viewBox="0 0 180 172"
             className="h-full w-full overflow-visible"
             role="img"
             aria-label="Pratik stickman character waving hello"
@@ -66,7 +66,7 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
             {/* Ground shadow */}
             <motion.ellipse
               cx="90"
-              cy="150"
+              cy="156"
               rx="28"
               ry="5.5"
               fill="#6455E8"
@@ -75,42 +75,43 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
               transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
             />
 
-            <PratikNameTag x={90} y={14} accent="#6455E8" theme="light" />
+            <PratikNameTag x={90} y={10} accent="#6455E8" theme="light" />
 
-            <motion.g
-              transform="translate(90, 102)"
-              animate={reduced ? undefined : {y: [0, -3, 0]}}
-              transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
-            >
-              {/* Healthy Legs */}
-              <PratikLimb d="M -4.5 0 L -11 22 L -13 44" stroke="#1E1D33" width={6.8} halo={false} />
-              <PratikLimb d="M 4.5 0 L 11 22 L 13 44" stroke="#1E1D33" width={6.8} halo={false} />
-              {/* Sneakers */}
-              <path d="M -18 45 L -7 45" stroke="#6455E8" strokeWidth="6.4" strokeLinecap="round" />
-              <path d="M 8 45 L 19 45" stroke="#6455E8" strokeWidth="6.4" strokeLinecap="round" />
-
-              {/* Healthy Athletic Torso */}
-              <PratikTorso accentColor="#6455E8" theme="light" />
-
-              {/* Left Relaxed Arm anchored at shoulder (-9, -32) */}
-              <PratikLimb d="M -9 -32 L -21 -14 L -18 2" stroke="#1E1D33" width={6.2} halo={false} />
-              <circle cx="-18" cy="3" r="3.4" fill="#FFFDF9" stroke="#171626" strokeWidth="1.6" />
-
-              {/* Right Waving Arm anchored cleanly at shoulder (9, -32) */}
-              <PratikJoint
-                x={9}
-                y={-32}
-                angle={[0, -14, 6, -14, 0]}
+            <g transform="translate(90, 108)">
+              <motion.g
+                animate={reduced ? undefined : {y: [0, -3, 0]}}
                 transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
-                reduced={Boolean(reduced)}
               >
-                <PratikLimb d="M 0 0 L 17 -10 L 25 -26" stroke="#1E1D33" width={6.2} halo={false} />
-                <circle cx="25" cy="-27" r="3.6" fill="#FFFDF9" stroke="#171626" strokeWidth="1.6" />
-              </PratikJoint>
+                {/* Healthy Legs */}
+                <PratikLimb d="M -4.5 0 L -11 22 L -13 44" stroke="#1E1D33" width={6.8} halo={false} />
+                <PratikLimb d="M 4.5 0 L 11 22 L 13 44" stroke="#1E1D33" width={6.8} halo={false} />
+                {/* Sneakers */}
+                <path d="M -18 45 L -7 45" stroke="#6455E8" strokeWidth="6.4" strokeLinecap="round" />
+                <path d="M 8 45 L 19 45" stroke="#6455E8" strokeWidth="6.4" strokeLinecap="round" />
 
-              {/* Head */}
-              <PratikHead x={0} y={-58} mood="happy" facing="right" reduced={Boolean(reduced)} />
-            </motion.g>
+                {/* Healthy Athletic Torso */}
+                <PratikTorso accentColor="#6455E8" theme="light" />
+
+                {/* Left Relaxed Arm anchored at shoulder (-9, -32) */}
+                <PratikLimb d="M -9 -32 L -21 -14 L -18 2" stroke="#1E1D33" width={6.2} halo={false} />
+                <circle cx="-18" cy="3" r="3.4" fill="#FFFDF9" stroke="#171626" strokeWidth="1.6" />
+
+                {/* Right Waving Arm anchored cleanly at shoulder (9, -32) */}
+                <PratikJoint
+                  x={9}
+                  y={-32}
+                  angle={[0, -14, 6, -14, 0]}
+                  transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
+                  reduced={Boolean(reduced)}
+                >
+                  <PratikLimb d="M 0 0 L 17 -10 L 25 -26" stroke="#1E1D33" width={6.2} halo={false} />
+                  <circle cx="25" cy="-27" r="3.6" fill="#FFFDF9" stroke="#171626" strokeWidth="1.6" />
+                </PratikJoint>
+
+                {/* Head */}
+                <PratikHead x={0} y={-58} mood="happy" facing="right" reduced={Boolean(reduced)} />
+              </motion.g>
+            </g>
           </svg>
         </div>
 

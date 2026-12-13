@@ -282,7 +282,7 @@ export function CricketScene() {
                 animate={{scale: 1.7, opacity: 0}}
                 exit={{opacity: 0}}
                 transition={{duration: 0.5, ease: 'easeOut'}}
-                style={{transformOrigin: '306px 326px'}}
+                style={{transformOrigin: '50% 50%'}}
               />
             )}
           </AnimatePresence>

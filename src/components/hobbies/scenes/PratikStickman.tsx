@@ -149,14 +149,16 @@ export function PratikHead({
           <path d={`M ${dir * 7 - 2} -2 Q ${dir * 7 + 1} -5 ${dir * 7 + 4} -2`} />
         </g>
       ) : (
-        <motion.g
-          animate={reduced ? undefined : {scaleY: [1, 1, 0.15, 1, 1]}}
-          transition={{duration: 4.2, repeat: Infinity, times: [0, 0.88, 0.92, 0.96, 1]}}
-          style={{transformOrigin: '0px -2px'}}
-        >
-          <circle cx={dir * 3 - 2} cy="-2" r="2" fill="#171626" />
-          <circle cx={dir * 8 + 1} cy="-2" r="2" fill="#171626" />
-        </motion.g>
+        <g transform="translate(0, -2)">
+          <motion.g
+            animate={reduced ? undefined : {scaleY: [1, 1, 0.15, 1, 1]}}
+            transition={{duration: 4.2, repeat: Infinity, times: [0, 0.88, 0.92, 0.96, 1]}}
+            style={{transformOrigin: '50% 50%'}}
+          >
+            <circle cx={dir * 3 - 2} cy="0" r="2" fill="#171626" />
+            <circle cx={dir * 8 + 1} cy="0" r="2" fill="#171626" />
+          </motion.g>
+        </g>
       )}
 
       {/* Mouth */}

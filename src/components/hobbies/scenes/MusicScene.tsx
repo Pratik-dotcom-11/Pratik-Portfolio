@@ -112,7 +112,7 @@ export function MusicScene() {
                 delay: ring * 0.9 * active.speed,
                 ease: 'easeOut',
               }}
-              style={{transformOrigin: '400px 208px'}}
+              style={{transformOrigin: '50% 50%'}}
             />
           ))}
 
@@ -136,7 +136,7 @@ export function MusicScene() {
                     delay: i * 0.04,
                     ease: 'easeInOut',
                   }}
-                  style={{transformOrigin: `${x + 6.5}px 326px`}}
+                  style={{transformOrigin: '50% 100%'}}
                 />
               );
             })}

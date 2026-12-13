@@ -225,7 +225,7 @@ export function TravellingScene() {
                     strokeWidth="1.5"
                     animate={{scale: [0.8, 1.85], opacity: [0.85, 0]}}
                     transition={{duration: 1.7, repeat: Infinity, ease: 'easeOut'}}
-                    style={{transformOrigin: `${spot.x}px 334px`}}
+                    style={{transformOrigin: '50% 50%'}}
                   />
                 )}
                 <circle cx={spot.x} cy="334" r={active ? '8' : '6'} fill="#091529" stroke={spot.color} strokeWidth="2.2" />

@@ -103,7 +103,7 @@ export function TechAiScene() {
             fill="url(#ai-screen-glow)"
             animate={reduced ? undefined : {scale: isBurst ? 1.15 : [0.95, 1.05, 0.95]}}
             transition={{duration: isBurst ? 0.45 : 3.6, repeat: isBurst ? 0 : Infinity}}
-            style={{transformOrigin: '475px 190px'}}
+            style={{transformOrigin: '50% 50%'}}
           />
 
           {/* Neural Lattice */}
@@ -135,7 +135,7 @@ export function TechAiScene() {
                   fill={isBurst ? active.accent : node.color}
                   animate={reduced ? {scale: 1} : {scale: isBurst ? [1, 1.45, 1] : [0.86, 1.15, 0.86]}}
                   transition={{duration: isBurst ? 0.65 : 2.2, delay: i * 0.1, repeat: isBurst ? 0 : Infinity}}
-                  style={{transformOrigin: `${node.x}px ${node.y}px`}}
+                  style={{transformOrigin: '50% 50%'}}
                 />
               </g>
             ))}
@@ -145,7 +145,7 @@ export function TechAiScene() {
           <motion.g
             animate={reduced ? undefined : {rotate: 360}}
             transition={{duration: 24, repeat: Infinity, ease: 'linear'}}
-            style={{transformOrigin: '485px 176px'}}
+            style={{transformOrigin: '50% 50%'}}
           >
             <circle cx="485" cy="176" r="44" fill="none" stroke="#B6A7FF" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="6 6" />
             <polygon points="485,143 513,159 513,193 485,209 457,193 457,159" fill={active.accent} fillOpacity="0.22" stroke="#C4B5FD" strokeWidth="1.8" />
@@ -253,17 +253,18 @@ export function TechAiScene() {
 
           <AnimatePresence>
             {isBurst && !reduced && (
-              <motion.g
-                key={`aha-${runSeq}`}
-                initial={{opacity: 0, y: 8, scale: 0.7}}
-                animate={{opacity: 1, y: -6, scale: 1}}
-                exit={{opacity: 0, y: -14}}
-                transition={{duration: 0.35}}
-                transform="translate(306, 204)"
-              >
-                <circle cx="0" cy="0" r="11" fill="#FDE68A" fillOpacity="0.22" stroke="#FDE68A" strokeWidth="1.6" />
-                <path d="M 0 -5 L 0 -10 M -6 -3 L -10 -7 M 6 -3 L 10 -7" stroke="#FDE68A" strokeWidth="1.6" strokeLinecap="round" />
-              </motion.g>
+              <g transform="translate(306, 204)">
+                <motion.g
+                  key={`aha-${runSeq}`}
+                  initial={{opacity: 0, y: 8, scale: 0.7}}
+                  animate={{opacity: 1, y: -6, scale: 1}}
+                  exit={{opacity: 0, y: -14}}
+                  transition={{duration: 0.35}}
+                >
+                  <circle cx="0" cy="0" r="11" fill="#FDE68A" fillOpacity="0.22" stroke="#FDE68A" strokeWidth="1.6" />
+                  <path d="M 0 -5 L 0 -10 M -6 -3 L -10 -7 M 6 -3 L 10 -7" stroke="#FDE68A" strokeWidth="1.6" strokeLinecap="round" />
+                </motion.g>
+              </g>
             )}
           </AnimatePresence>
         </svg>

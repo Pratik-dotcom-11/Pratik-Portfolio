@@ -128,7 +128,7 @@ export function PoetryScene() {
                 fill="#FBBF24"
                 animate={reduced ? undefined : {scaleY: [1, 1.18, 0.94, 1], opacity: [0.88, 1, 0.85]}}
                 transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
-                style={{transformOrigin: '298px 189px'}}
+                style={{transformOrigin: '50% 100%'}}
               />
               <circle cx="298" cy="182" r="24" fill="#FBBF24" opacity="0.18" />
             </g>
