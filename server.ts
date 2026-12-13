@@ -6,13 +6,17 @@ import express from 'express';
 import dotenv from 'dotenv';
 import {GoogleGenAI} from '@google/genai';
 
+import {
+  PRATIK_VOICE_IDENTITY,
+  buildTtsStylePrompt,
+  sanitizeVoiceContextId,
+  sanitizeVoicePresetId,
+} from './src/data/voiceConfig.ts';
+
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || '';
-const TTS_VOICE_NAME = 'Charon';
-const TTS_VOICE_STYLE =
-  'Deep, warm, heavier baritone male voice of a confident young Indian software developer; rich resonant chest tone, calm pacing, clear friendly articulation.';
 
 // speechMetadata and speechConfig require v1beta on @google/genai >= 3.0.0
 const ttsAi = GEMINI_API_KEY
@@ -49,7 +53,7 @@ let memoryCache: CachedGitHubEntry | null = null;
 const contactRateLimiter = new Map<string, number[]>();
 const ttsMemoryCache = new Map<string, string>();
 const ttsInFlight = new Map<string, Promise<string | null>>();
-const TTS_CACHE_DIR = path.join(CACHE_DIR, 'tts-v1');
+const TTS_CACHE_DIR = path.join(CACHE_DIR, PRATIK_VOICE_IDENTITY.cacheVersion);
 
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3B82F6',
@@ -501,6 +505,17 @@ function sanitizeText(value: unknown, maxLen: number): string {
   return value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
 }
 
+function sanitizeSpeechText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/\r\n/g, '\n')
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, maxLen);
+}
+
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
@@ -672,27 +687,60 @@ async function startServer() {
   });
 
   app.post('/api/avatar/tts', async (req, res) => {
-    const rawText = sanitizeText(req.body?.text, 360);
+    const rawText = sanitizeSpeechText(
+      req.body?.text,
+      PRATIK_VOICE_IDENTITY.maxSpeechChars
+    );
     if (!rawText) {
       res.status(400).json({ok: false, error: 'Speech text is required.'});
       return;
     }
 
     if (!ttsAi) {
-      res.status(503).json({ok: false, error: 'Server voice synthesis is not configured.'});
+      res.status(503).json({
+        ok: false,
+        error: 'Server voice synthesis is not configured. Please check server environment settings.',
+      });
       return;
     }
 
+    const sectionId = sanitizeVoiceContextId(req.body?.sectionId);
+    const presetId = sanitizeVoicePresetId(req.body?.presetId);
+    const stylePrompt = buildTtsStylePrompt(sectionId, presetId);
+
     const cacheKey = crypto
       .createHash('sha256')
-      .update(`${TTS_VOICE_NAME}|${TTS_VOICE_STYLE}|${rawText}`)
+      .update(
+        [
+          PRATIK_VOICE_IDENTITY.cacheVersion,
+          PRATIK_VOICE_IDENTITY.model,
+          PRATIK_VOICE_IDENTITY.prebuiltVoiceName,
+          sectionId,
+          presetId,
+          stylePrompt,
+          rawText,
+        ].join('|')
+      )
       .digest('hex')
-      .slice(0, 24);
+      .slice(0, 28);
+
+    const voiceMeta = {
+      model: PRATIK_VOICE_IDENTITY.model,
+      voiceName: PRATIK_VOICE_IDENTITY.prebuiltVoiceName,
+      sectionId,
+      presetId,
+    };
 
     const memoryHit = ttsMemoryCache.get(cacheKey);
     if (memoryHit) {
       res.setHeader('Cache-Control', 'private, max-age=86400');
-      res.json({ok: true, audioBase64: memoryHit, mimeType: 'audio/wav', cached: true});
+      res.json({
+        ok: true,
+        audioBase64: memoryHit,
+        mimeType: 'audio/wav',
+        cached: true,
+        voice: voiceMeta,
+      });
       return;
     }
 
@@ -703,7 +751,13 @@ async function startServer() {
         if (diskBase64) {
           ttsMemoryCache.set(cacheKey, diskBase64);
           res.setHeader('Cache-Control', 'private, max-age=86400');
-          res.json({ok: true, audioBase64: diskBase64, mimeType: 'audio/wav', cached: true});
+          res.json({
+            ok: true,
+            audioBase64: diskBase64,
+            mimeType: 'audio/wav',
+            cached: true,
+            voice: voiceMeta,
+          });
           return;
         }
       }
@@ -716,7 +770,7 @@ async function startServer() {
       if (!pending) {
         pending = (async () => {
           const response = await ttsAi.models.generateContent({
-            model: 'gemini-3.8-flash-lite-tts',
+            model: PRATIK_VOICE_IDENTITY.model,
             contents: [
               {
                 role: 'user',
@@ -724,7 +778,7 @@ async function startServer() {
                   {
                     text: rawText,
                     speechMetadata: {
-                      style: TTS_VOICE_STYLE,
+                      style: stylePrompt,
                     },
                   },
                 ],
@@ -734,7 +788,9 @@ async function startServer() {
               responseModalities: ['AUDIO'],
               speechConfig: {
                 voiceConfig: {
-                  prebuiltVoiceConfig: {voiceName: TTS_VOICE_NAME},
+                  prebuiltVoiceConfig: {
+                    voiceName: PRATIK_VOICE_IDENTITY.prebuiltVoiceName,
+                  },
                 },
               },
             },
@@ -775,7 +831,13 @@ async function startServer() {
       }
 
       res.setHeader('Cache-Control', 'private, max-age=86400');
-      res.json({ok: true, audioBase64, mimeType: 'audio/wav', cached: false});
+      res.json({
+        ok: true,
+        audioBase64,
+        mimeType: 'audio/wav',
+        cached: false,
+        voice: voiceMeta,
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'TTS generation failed';
       res.status(502).json({ok: false, error: message});

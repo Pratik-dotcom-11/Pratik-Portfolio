@@ -75,7 +75,7 @@ export const AVATAR_SECTION_CONFIGS: Record<PortfolioSectionId, AvatarSectionCon
     animationState: 'greeting',
     expression: 'Welcoming',
     speech:
-      "Hey! I'm Pratik. Welcome to my digital space. Let me show you what I've been learning, building, and exploring.",
+      "Hey, I'm Pratik Ghosh. Welcome to my digital space. Let me show you what I've been learning, building, and exploring.",
     action: {
       label: 'Explore projects',
       targetId: 'projects',
