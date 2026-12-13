@@ -19,7 +19,7 @@ export const SPRING_GENTLE: Transition = {
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.16,
+  amount: 'some',
 } as const;
 
 export const fadeUp: Variants = {

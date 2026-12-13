@@ -99,7 +99,7 @@ export function AboutSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.44, ease: EASE_EDITORIAL}}
-              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3"
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-2.5"
             >
               About Me
             </motion.p>
@@ -113,7 +113,7 @@ export function AboutSection() {
               </h2>
             </MaskHeading>
 
-            <div className="mt-7 space-y-4 max-w-2xl">
+            <div className="mt-5 sm:mt-6 space-y-4 max-w-2xl">
               <motion.p
                 initial={{opacity: 0, y: 18}}
                 whileInView={{opacity: 1, y: 0}}

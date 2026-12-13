@@ -1,6 +1,7 @@
 import {useRef, type ReactNode} from 'react';
 import {
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -19,6 +20,7 @@ interface MaskHeadingProps {
 /**
  * Reveals headlines cleanly from behind an invisible mask boundary
  * with vertical breathing room so cursive ascenders/descenders never clip.
+ * Observes the static outer wrapper so transformed text never misses intersection.
  */
 export function MaskHeading({
   children,
@@ -27,25 +29,25 @@ export function MaskHeading({
   inView = true,
   active = true,
 }: MaskHeadingProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isInViewport = useInView(containerRef, {once: true, amount: 'some'});
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
+  const shouldReveal = inView ? isInViewport : active;
+
   return (
-    <div className={`overflow-hidden py-2 -my-2 pr-1 -mr-1 ${className}`}>
+    <div
+      ref={containerRef}
+      className={`overflow-hidden py-2 -my-2 pr-1 -mr-1 ${className}`}
+    >
       <motion.div
-        initial={{y: '104%', opacity: 0}}
-        {...(inView
-          ? {
-              whileInView: {y: '0%', opacity: 1},
-              viewport: VIEWPORT_ONCE,
-            }
-          : {
-              animate: active ? {y: '0%', opacity: 1} : {y: '104%', opacity: 0},
-            })}
-        transition={{duration: 0.64, delay, ease: EASE_EDITORIAL}}
+        initial={{y: '100%', opacity: 0}}
+        animate={shouldReveal ? {y: '0%', opacity: 1} : {y: '100%', opacity: 0}}
+        transition={{duration: 0.58, delay, ease: EASE_EDITORIAL}}
         className="will-change-transform"
       >
         {children}

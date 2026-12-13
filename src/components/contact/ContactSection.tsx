@@ -148,7 +148,7 @@ export function ContactSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.44, ease: EASE_EDITORIAL}}
-              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3"
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-2.5"
             >
               Contact
             </motion.p>
@@ -165,7 +165,7 @@ export function ContactSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.5, delay: 0.14, ease: EASE_EDITORIAL}}
-              className="mt-5 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md"
+              className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md"
             >
               I&apos;m always interested in connecting with developers, exploring interesting ideas,
               and collaborating on meaningful projects. Reach out directly on any platform below.
@@ -176,7 +176,7 @@ export function ContactSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.5, delay: 0.22, ease: EASE_EDITORIAL}}
-              className="mt-7 flex flex-wrap items-center gap-3"
+              className="mt-6 flex flex-wrap items-center gap-3"
             >
               <MagneticWrap>
                 <a

@@ -13,7 +13,7 @@ const NODE_ACCENTS = [
 
 export function ExperienceSection() {
   const timelineRef = useRef<HTMLDivElement | null>(null);
-  const timelineInView = useInView(timelineRef, {once: true, amount: 0.12});
+  const timelineInView = useInView(timelineRef, {once: true, amount: 'some'});
 
   return (
     <section
@@ -33,7 +33,7 @@ export function ExperienceSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.44, ease: EASE_EDITORIAL}}
-              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-3"
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2.5"
             >
               Education &amp; Journey
             </motion.p>
@@ -52,7 +52,7 @@ export function ExperienceSection() {
               whileInView={{opacity: 1, y: 0}}
               viewport={VIEWPORT_ONCE}
               transition={{duration: 0.5, delay: 0.16, ease: EASE_EDITORIAL}}
-              className="mt-5 text-[15px] sm:text-base text-[#5F5D73] leading-[1.7]"
+              className="mt-4 text-[15px] sm:text-base text-[#5F5D73] leading-[1.7]"
             >
               An honest record of my academic path at JIS University, collaborative hackathon
               participation, and independent software engineering practice.

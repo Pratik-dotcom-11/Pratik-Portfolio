@@ -71,7 +71,7 @@ export function BeyondCodeSection() {
             whileInView={{opacity: 1, y: 0}}
             viewport={VIEWPORT_ONCE}
             transition={{duration: 0.44, ease: EASE_EDITORIAL}}
-            className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2.5"
+            className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2"
           >
             Personal Interests
           </motion.p>
@@ -88,7 +88,7 @@ export function BeyondCodeSection() {
             whileInView={{opacity: 1, y: 0}}
             viewport={VIEWPORT_ONCE}
             transition={{duration: 0.48, delay: 0.14, ease: EASE_EDITORIAL}}
-            className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.68]"
+            className="mt-3 sm:mt-3.5 text-sm sm:text-base text-[#5F5D73] leading-[1.68]"
           >
             Technology is what I build. These are the interests that inspire me outside it.
           </motion.p>

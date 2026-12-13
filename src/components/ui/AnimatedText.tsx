@@ -114,7 +114,7 @@ export function WordReveal({
             {...(inView
               ? {
                   whileInView: {y: '0%', opacity: 1},
-                  viewport: {once: true, amount: 0.2},
+                  viewport: {once: true, amount: 'some'},
                 }
               : {
                   animate: active ? {y: '0%', opacity: 1} : {y: '100%', opacity: 0},
