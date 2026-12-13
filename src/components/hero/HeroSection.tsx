@@ -157,38 +157,50 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
 
             {/* Step 6: Interactive CTA Row with Magnetic Primary CTA & Scale/Opacity Stagger */}
             <motion.div
-              initial={{opacity: 0, y: 14, scale: 0.97}}
-              animate={
-                ready ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: 14, scale: 0.97}
-              }
-              transition={{duration: 0.5, delay: 0.54, ease: EASE_EDITORIAL}}
-              className="mt-7 sm:mt-9 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5"
+              initial={{opacity: 0, y: 12}}
+              animate={ready ? {opacity: 1, y: 0} : {opacity: 0, y: 12}}
+              transition={{duration: 0.45, delay: 0.52, ease: EASE_EDITORIAL}}
+              className="mt-7 sm:mt-9 grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap items-center gap-2.5 sm:gap-3.5"
             >
-              <MagneticWrap className="flex sm:inline-flex">
-                <motion.button
-                  type="button"
-                  whileHover={prefersReducedMotion ? undefined : {y: -2, scale: 1.02}}
-                  whileTap={prefersReducedMotion ? undefined : {scale: 0.97}}
-                  onClick={() => scrollToSection('projects')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-6 py-3.5 min-h-[46px] text-sm font-semibold text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_14px_30px_-6px_rgba(214,51,108,0.34),0_6px_16px_-4px_rgba(100,85,232,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7FA]"
-                >
-                  <span>Explore My Work</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </motion.button>
-              </MagneticWrap>
+              <motion.div
+                initial={{opacity: 0, y: 10, scale: 0.96}}
+                animate={
+                  ready ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: 10, scale: 0.96}
+                }
+                transition={{duration: 0.46, delay: 0.54, ease: EASE_EDITORIAL}}
+                className="w-full sm:w-auto"
+              >
+                <MagneticWrap className="flex sm:inline-flex w-full sm:w-auto">
+                  <motion.button
+                    type="button"
+                    whileHover={prefersReducedMotion ? undefined : {y: -2, scale: 1.02}}
+                    whileTap={prefersReducedMotion ? undefined : {scale: 0.96}}
+                    onClick={() => scrollToSection('projects')}
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[44px] sm:min-h-[46px] text-xs sm:text-sm font-semibold text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_14px_30px_-6px_rgba(214,51,108,0.34),0_6px_16px_-4px_rgba(100,85,232,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7FA]"
+                  >
+                    <span>Explore My Work</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </motion.button>
+                </MagneticWrap>
+              </motion.div>
 
               <motion.button
                 type="button"
+                initial={{opacity: 0, y: 10, scale: 0.96}}
+                animate={
+                  ready ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: 10, scale: 0.96}
+                }
+                transition={{duration: 0.46, delay: 0.6, ease: EASE_EDITORIAL}}
                 whileHover={prefersReducedMotion ? undefined : {y: -2, scale: 1.015}}
-                whileTap={prefersReducedMotion ? undefined : {scale: 0.97}}
+                whileTap={prefersReducedMotion ? undefined : {scale: 0.96}}
                 onClick={onOpenResume}
-                className="group inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:bg-[#F1EEFF]/60 px-5 py-3.5 min-h-[46px] text-sm font-medium text-[#171626] transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-6px_rgba(23,22,38,0.12)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:bg-[#F1EEFF]/60 px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px] sm:min-h-[46px] text-xs sm:text-sm font-medium text-[#171626] transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-6px_rgba(23,22,38,0.12)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Download
-                  className="h-4 w-4 text-[#6455E8] transition-transform duration-200 group-hover:translate-y-0.5"
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#6455E8] transition-transform duration-200 group-hover:translate-y-0.5"
                   aria-hidden="true"
                 />
                 <span>Download Resume</span>
@@ -196,13 +208,16 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
 
               <motion.a
                 href="#contact"
+                initial={{opacity: 0, y: 8}}
+                animate={ready ? {opacity: 1, y: 0} : {opacity: 0, y: 8}}
+                transition={{duration: 0.44, delay: 0.65, ease: EASE_EDITORIAL}}
                 whileHover={prefersReducedMotion ? undefined : {y: -1}}
                 whileTap={prefersReducedMotion ? undefined : {scale: 0.98}}
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSection('contact');
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="col-span-2 justify-self-start sm:justify-self-auto inline-flex items-center justify-center gap-2 rounded-xl px-1 sm:px-4 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Mail className="h-4 w-4 text-[#059669]" aria-hidden="true" />
                 <span>Let&apos;s Connect</span>
