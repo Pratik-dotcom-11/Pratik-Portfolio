@@ -132,19 +132,19 @@ export function PersonalAvatar({
             </AnimatePresence>
 
             {/* Avatar Stage + Bubble Toggle Control */}
-            <div className="pointer-events-auto relative flex items-end">
+            <div className="pointer-events-auto relative flex items-center gap-2 sm:gap-2.5">
               {!isBubbleOpen && (
                 <motion.button
                   type="button"
                   onClick={onToggleBubble}
                   aria-label="Show Pratik's guide message"
                   title="Show message"
-                  initial={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.8}}
-                  animate={{opacity: 1, scale: 1}}
+                  initial={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.85, x: 8}}
+                  animate={{opacity: 1, scale: 1, x: 0}}
                   whileTap={prefersReducedMotion ? undefined : {scale: 0.92}}
-                  className="absolute -top-3.5 -left-3.5 lg:-top-2.5 lg:-left-2.5 z-20 inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-2xl lg:rounded-xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_18px_-4px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="mb-2.5 sm:mb-3 inline-flex h-11 w-11 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-2xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_20px_-4px_rgba(21,23,44,0.16)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
-                  <MessageSquare className="h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 </motion.button>
               )}
 
