@@ -42,19 +42,26 @@ export function HobbyIcon({id, active = false}: HobbyIconProps) {
         </svg>
       );
 
-    case 'formula-1':
+    case 'travelling':
       return (
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-          <path
-            d="M3 13.5H7L10 9.5H15.5L18.5 13H21.5"
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
             stroke={stroke}
-            strokeWidth="1.75"
-            strokeLinecap="round"
+            strokeWidth="1.65"
+            fill={active ? '#6455E8' : '#0284C7'}
+            fillOpacity={active ? '0.16' : '0.08'}
+          />
+          <polygon
+            points="15.6,8.4 13.4,13.4 8.4,15.6 10.6,10.6"
+            fill={active ? '#6455E8' : '#0284C7'}
+            stroke={stroke}
+            strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <path d="M5 10H9.5" stroke="#DC2626" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="7.5" cy="15.5" r="2.4" fill="#171626" stroke={stroke} strokeWidth="1.4" />
-          <circle cx="17.5" cy="15.5" r="2.2" fill="#DC2626" stroke={stroke} strokeWidth="1.4" />
+          <circle cx="12" cy="12" r="1.2" fill="#FFFFFF" />
         </svg>
       );
 
@@ -88,18 +95,19 @@ export function HobbyIcon({id, active = false}: HobbyIconProps) {
         </svg>
       );
 
-    case 'anime':
+    case 'poetry':
       return (
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
           <path
-            d="M12 3.2L14.4 9.6L20.8 12L14.4 14.4L12 20.8L9.6 14.4L3.2 12L9.6 9.6L12 3.2Z"
+            d="M19.5 4.5C14.8 4.8 10.5 7.4 8.2 11.6L6 18L12.4 15.8C16.6 13.5 19.2 9.2 19.5 4.5Z"
             fill={active ? '#6455E8' : '#D6336C'}
-            fillOpacity="0.2"
+            fillOpacity="0.18"
             stroke={stroke}
             strokeWidth="1.6"
             strokeLinejoin="round"
           />
-          <circle cx="18.2" cy="5.8" r="1.4" fill="#D6336C" />
+          <path d="M6 18L12.5 11.5" stroke={stroke} strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M4.5 20H18.5" stroke={active ? '#6455E8' : '#D6336C'} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
   }

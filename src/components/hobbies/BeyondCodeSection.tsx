@@ -6,10 +6,10 @@ import {HobbyIcon} from './HobbyIcon';
 import {DefaultInterestScene} from './scenes/DefaultInterestScene';
 import {FootballScene} from './scenes/FootballScene';
 import {CricketScene} from './scenes/CricketScene';
-import {FormulaOneScene} from './scenes/FormulaOneScene';
+import {TravellingScene} from './scenes/TravellingScene';
 import {TechAiScene} from './scenes/TechAiScene';
 import {MusicScene} from './scenes/MusicScene';
-import {AnimeScene} from './scenes/AnimeScene';
+import {PoetryScene} from './scenes/PoetryScene';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
 
@@ -19,14 +19,14 @@ function renderActiveScene(hobbyId: HobbyId) {
       return <FootballScene />;
     case 'cricket':
       return <CricketScene />;
-    case 'formula-1':
-      return <FormulaOneScene />;
+    case 'travelling':
+      return <TravellingScene />;
     case 'technology-ai':
       return <TechAiScene />;
     case 'music':
       return <MusicScene />;
-    case 'anime':
-      return <AnimeScene />;
+    case 'poetry':
+      return <PoetryScene />;
   }
 }
 

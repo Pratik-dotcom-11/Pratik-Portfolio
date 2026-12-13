@@ -1,10 +1,10 @@
 export type HobbyId =
   | 'football'
   | 'cricket'
-  | 'formula-1'
+  | 'travelling'
   | 'technology-ai'
   | 'music'
-  | 'anime';
+  | 'poetry';
 
 export interface HobbyItem {
   id: HobbyId;
@@ -33,12 +33,12 @@ export const HOBBY_SCENES: HobbyItem[] = [
     accentColor: '#D97706',
   },
   {
-    id: 'formula-1',
+    id: 'travelling',
     indexLabel: '03',
-    title: 'Formula 1',
-    subtitle: 'Speed & Engineering Precision',
-    description: 'Motorsport, speed, racing technology, and precision.',
-    accentColor: '#DC2626',
+    title: 'Travelling',
+    subtitle: 'New Horizons & Perspectives',
+    description: 'Exploring new places, landscapes, cultures, and stories beyond the screen.',
+    accentColor: '#0284C7',
   },
   {
     id: 'technology-ai',
@@ -57,11 +57,11 @@ export const HOBBY_SCENES: HobbyItem[] = [
     accentColor: '#8B5CF6',
   },
   {
-    id: 'anime',
+    id: 'poetry',
     indexLabel: '06',
-    title: 'Anime',
-    subtitle: 'Artistry & World-Building',
-    description: 'Enjoying anime storytelling, characters, and creative worlds.',
+    title: 'Poetry',
+    subtitle: 'Rhythm, Imagery & Emotion',
+    description: 'Writing and reading verse—finding clarity, cadence, and quiet meaning in words.',
     accentColor: '#D6336C',
   },
 ];
