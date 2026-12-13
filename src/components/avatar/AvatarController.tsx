@@ -11,24 +11,60 @@ interface AvatarControllerProps {
   ready: boolean;
 }
 
-function getPreferredEnglishVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
+const KNOWN_MALE_VOICE_RE =
+  /\b(male|man|prabhat|rishi|ravi|arjun|madhur|neel|kabir|daniel|alex|david|mark|george|ryan|oliver|thomas|guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|jason|aaron|arthur|richard|james|liam|william|reid|alfie|noah|fred|lee)\b/i;
 
-  const preferredOrder = [
-    (v: SpeechSynthesisVoice) => /en-IN/i.test(v.lang),
-    (v: SpeechSynthesisVoice) => /en/i.test(v.lang) && /natural|google|samantha|daniel|aria/i.test(v.name),
-    (v: SpeechSynthesisVoice) => /en-US|en-GB/i.test(v.lang),
-    (v: SpeechSynthesisVoice) => /en/i.test(v.lang),
-  ];
+const KNOWN_FEMALE_VOICE_RE =
+  /\b(female|woman|girl|samantha|victoria|karen|moira|tessa|veena|fiona|kate|serena|allison|ava|susan|zoe|zira|hazel|heera|neerja|swara|aria|jenny|ana|michelle|emma|sonia|libby|maisie|clara|molly|natasha|siri|kathy|princess|lekha|isha)\b/i;
 
-  for (const matcher of preferredOrder) {
-    const match = voices.find(matcher);
-    if (match) return match;
+function isFemaleVoice(voice: SpeechSynthesisVoice): boolean {
+  const name = voice.name.trim();
+  return KNOWN_FEMALE_VOICE_RE.test(name) || /^google us english$/i.test(name);
+}
+
+function getPreferredMaleEnglishVoice(
+  availableVoices?: SpeechSynthesisVoice[]
+): {voice: SpeechSynthesisVoice | null; isExplicitMale: boolean} {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return {voice: null, isExplicitMale: false};
   }
+  const voices = availableVoices?.length
+    ? availableVoices
+    : window.speechSynthesis.getVoices();
+  if (!voices.length) return {voice: null, isExplicitMale: false};
 
-  return voices[0] || null;
+  const englishVoices = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const pool = englishVoices.length ? englishVoices : voices;
+
+  // 1. Indian English explicit male voice (e.g. Prabhat, Rishi, Ravi)
+  const enInMale = pool.find(
+    (v) => /^en[-_]in/i.test(v.lang) && KNOWN_MALE_VOICE_RE.test(v.name) && !isFemaleVoice(v)
+  );
+  if (enInMale) return {voice: enInMale, isExplicitMale: true};
+
+  // 2. High-quality Natural / Google / Online English male voice (e.g. Google UK English Male, Guy, Ryan, Daniel)
+  const naturalMale = pool.find(
+    (v) =>
+      KNOWN_MALE_VOICE_RE.test(v.name) &&
+      !isFemaleVoice(v) &&
+      /natural|google|online|neural|enhanced|premium/i.test(v.name)
+  );
+  if (naturalMale) return {voice: naturalMale, isExplicitMale: true};
+
+  // 3. Any explicit male English voice (e.g. Microsoft David, Daniel, Alex, Mark)
+  const anyMale = pool.find((v) => KNOWN_MALE_VOICE_RE.test(v.name) && !isFemaleVoice(v));
+  if (anyMale) return {voice: anyMale, isExplicitMale: true};
+
+  // 4. Neutral/non-female English voice fallback (preferring en-IN, then en-GB/en-US)
+  const nonFemaleEnIn = pool.find(
+    (v) => /^en[-_]in/i.test(v.lang) && !isFemaleVoice(v)
+  );
+  if (nonFemaleEnIn) return {voice: nonFemaleEnIn, isExplicitMale: false};
+
+  const nonFemale = pool.find((v) => !isFemaleVoice(v));
+  if (nonFemale) return {voice: nonFemale, isExplicitMale: false};
+
+  return {voice: pool[0] || null, isExplicitMale: false};
 }
 
 export function AvatarController({ready}: AvatarControllerProps) {
@@ -51,6 +87,7 @@ export function AvatarController({ready}: AvatarControllerProps) {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const idleTimerRef = useRef<number | null>(null);
   const reactionResetTimerRef = useRef<number | null>(null);
   const voiceEnabledRef = useRef(false);
@@ -59,6 +96,22 @@ export function AvatarController({ready}: AvatarControllerProps) {
   voiceEnabledRef.current = voiceEnabled;
   isDismissedRef.current = isDismissed;
   isBubbleOpenRef.current = isBubbleOpen;
+
+  // Populate browser speech synthesis voices asynchronously (needed in Chrome/Edge)
+  useEffect(() => {
+    if (!voiceSupported || typeof window === 'undefined') return;
+    const loadVoices = () => {
+      const list = window.speechSynthesis.getVoices();
+      if (list.length) {
+        voicesRef.current = list;
+      }
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
+    };
+  }, [voiceSupported]);
 
   const sectionConfig = AVATAR_SECTION_CONFIGS[activeSection];
   const currentSpeech = reaction ? reaction.message : sectionConfig.speech;
@@ -89,14 +142,20 @@ export function AvatarController({ready}: AvatarControllerProps) {
       if (!voiceSupported || typeof window === 'undefined') return;
       window.speechSynthesis.cancel();
 
+      const {voice, isExplicitMale} = getPreferredMaleEnglishVoice(voicesRef.current);
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-IN';
-      utterance.rate = 1.02;
-      utterance.pitch = 1.0;
-      const preferredVoice = getPreferredEnglishVoice();
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
+
+      if (voice) {
+        utterance.voice = voice;
+        // Match the selected voice's lang so the browser doesn't fall back to a default female voice
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = 'en-IN';
       }
+
+      // Natural male vocal pitch & pace; deeper fallback if OS only ships an unlabelled/neutral voice
+      utterance.pitch = isExplicitMale ? 0.9 : 0.72;
+      utterance.rate = isExplicitMale ? 0.99 : 0.96;
 
       utterance.onstart = () => {
         setIsSpeaking(true);
