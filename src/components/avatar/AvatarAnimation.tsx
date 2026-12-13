@@ -119,7 +119,10 @@ export function AvatarAnimation({
   onAvatarClick,
 }: AvatarAnimationProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [imageError, setImageError] = useState(false);
+  const [loadedUrls, setLoadedUrls] = useState<Record<string, boolean>>({});
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
+  const [displaySrc, setDisplaySrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
+  const [baseSrc, setBaseSrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
   const [finePointer, setFinePointer] = useState(false);
 
   useEffect(() => {
@@ -131,15 +134,71 @@ export function AvatarAnimation({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Preload all 6 consistent poses once so state switches are zero-flicker
+  // Preload and decode all 6 pose assets eagerly so switches never flash blank
   useEffect(() => {
+    let cancelled = false;
+
     for (const url of UNIQUE_AVATAR_PRELOAD_URLS) {
       const img = new Image();
+      img.decoding = 'async';
       img.src = url;
+
+      const markLoaded = () => {
+        if (cancelled) return;
+        setLoadedUrls((prev) => (prev[url] ? prev : {...prev, [url]: true}));
+      };
+
+      if (img.complete && img.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        img.onload = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {}).finally(markLoaded);
+          } else {
+            markLoaded();
+          }
+        };
+        img.onerror = () => {
+          if (!cancelled) {
+            setFailedUrls((prev) => (prev[url] ? prev : {...prev, [url]: true}));
+          }
+        };
+      }
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const poseSrc = AVATAR_POSE_ASSETS[animationState];
+
+  // Keep showing the currently loaded pose until the newly requested pose has finished loading/decoding
+  useEffect(() => {
+    if (loadedUrls[poseSrc]) {
+      setDisplaySrc(poseSrc);
+      return;
+    }
+    if (!loadedUrls[displaySrc]) {
+      const firstReady = UNIQUE_AVATAR_PRELOAD_URLS.find((u) => loadedUrls[u]);
+      if (firstReady) {
+        setDisplaySrc(firstReady);
+        setBaseSrc(firstReady);
+      }
+    }
+  }, [poseSrc, loadedUrls, displaySrc]);
+
+  // Promote baseSrc only after the 200ms cross-fade settles so combined opacity is always 100%
+  useEffect(() => {
+    if (!loadedUrls[displaySrc] || baseSrc === displaySrc) return;
+    const timer = window.setTimeout(() => {
+      setBaseSrc(displaySrc);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [displaySrc, baseSrc, loadedUrls]);
+
+  const anyLoaded = UNIQUE_AVATAR_PRELOAD_URLS.some((u) => loadedUrls[u]);
+  const allFailed = UNIQUE_AVATAR_PRELOAD_URLS.every((u) => failedUrls[u]);
   const choreography = STATE_MOTION[animationState];
   const shouldAnimate = !prefersReducedMotion && !paused;
 
@@ -226,32 +285,54 @@ export function AvatarAnimation({
         className="group relative h-[60px] w-[60px] sm:h-[84px] sm:w-[84px] lg:h-[104px] lg:w-[104px] rounded-[22px] sm:rounded-[28px] lg:rounded-[32px] p-[2.5px] bg-gradient-to-br from-[#6455E8] via-[#B6A7FF] to-[#3478F6] shadow-[0_14px_34px_-8px_rgba(100,85,232,0.38),0_4px_12px_-2px_rgba(21,23,44,0.14)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F8FC] will-change-transform"
       >
         <div className="relative h-full w-full overflow-hidden rounded-[20px] sm:rounded-[26px] lg:rounded-[30px] bg-[#F7F8FC]">
-          {imageError ? (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F1EEFF] to-[#E7E9F1] font-display text-lg sm:text-2xl font-semibold text-[#6455E8]">
-              PG
-            </div>
-          ) : (
-            <AnimatePresence mode="sync" initial={false}>
-              <motion.img
-                key={poseSrc}
-                src={poseSrc}
-                alt={`Pratik Ghosh 3D guide avatar (${animationState})`}
-                referrerPolicy="no-referrer"
-                draggable={false}
-                onError={() => setImageError(true)}
-                initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 1.05, y: 3}}
-                animate={{opacity: 1, scale: 1, y: 0}}
-                exit={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.97}}
-                transition={{duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
-                className="absolute inset-0 h-full w-full object-cover object-top"
-              />
-            </AnimatePresence>
-          )}
+          {/* Base monogram placeholder visible only before any image loads or if all fail */}
+          <div
+            aria-hidden={anyLoaded && !allFailed}
+            className="absolute inset-0 z-0 flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F1EEFF] to-[#E7E9F1] font-display text-lg sm:text-2xl font-semibold text-[#6455E8]"
+          >
+            PG
+          </div>
+
+          {/* Permanently mounted pose stack — zero unmount/remount blanks on mobile or desktop */}
+          {!allFailed &&
+            UNIQUE_AVATAR_PRELOAD_URLS.map((url) => {
+              const isLoaded = Boolean(loadedUrls[url]);
+              const isActive = url === displaySrc && isLoaded;
+              const isBase = url === baseSrc && !failedUrls[url];
+              return (
+                <img
+                  key={url}
+                  src={url}
+                  alt={
+                    url === displaySrc
+                      ? `Pratik Ghosh 3D guide avatar (${animationState})`
+                      : ''
+                  }
+                  aria-hidden={url !== displaySrc}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  onLoad={() =>
+                    setLoadedUrls((prev) => (prev[url] ? prev : {...prev, [url]: true}))
+                  }
+                  onError={() =>
+                    setFailedUrls((prev) => (prev[url] ? prev : {...prev, [url]: true}))
+                  }
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-top ${
+                    isActive
+                      ? 'z-10 opacity-100 transition-opacity duration-200 ease-out'
+                      : isBase
+                        ? 'z-[5] opacity-100'
+                        : 'z-0 opacity-0'
+                  }`}
+                />
+              );
+            })}
 
           {/* Subtle studio rim sheen on hover */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[20px] sm:rounded-[26px] lg:rounded-[30px] ring-1 ring-inset ring-white/60 transition-opacity duration-200 group-hover:ring-[#6455E8]/40"
+            className="pointer-events-none absolute inset-0 z-20 rounded-[20px] sm:rounded-[26px] lg:rounded-[30px] ring-1 ring-inset ring-white/60 transition-opacity duration-200 group-hover:ring-[#6455E8]/40"
           />
 
           {/* Compact voice wave micro-indicator only while actively speaking */}

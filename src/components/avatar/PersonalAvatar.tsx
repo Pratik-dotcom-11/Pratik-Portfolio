@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {MessageSquare} from 'lucide-react';
 import {
@@ -56,6 +57,7 @@ export function PersonalAvatar({
   onRestore,
 }: PersonalAvatarProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [thumbError, setThumbError] = useState(false);
 
   if (!visible) return null;
 
@@ -79,13 +81,19 @@ export function PersonalAvatar({
             whileTap={prefersReducedMotion ? undefined : {scale: 0.94}}
             className="pointer-events-auto group flex items-center gap-2 rounded-2xl border border-[#E7E9F1] bg-white/96 p-1.5 pr-3.5 min-h-[48px] shadow-[0_12px_30px_-8px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/50 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
           >
-            <span className="h-9 w-9 overflow-hidden rounded-xl border border-[#6455E8]/30 bg-[#F7F8FC] shrink-0">
-              <img
-                src={AVATAR_POSE_ASSETS.idle}
-                alt="Pratik avatar"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-top"
-              />
+            <span className="h-9 w-9 overflow-hidden rounded-xl border border-[#6455E8]/30 bg-[#F1EEFF] shrink-0 flex items-center justify-center">
+              {thumbError ? (
+                <span className="font-display text-xs font-semibold text-[#6455E8]">PG</span>
+              ) : (
+                <img
+                  src={AVATAR_POSE_ASSETS.idle}
+                  alt="Pratik avatar"
+                  loading="eager"
+                  decoding="async"
+                  onError={() => setThumbError(true)}
+                  className="h-full w-full object-cover object-top"
+                />
+              )}
             </span>
             <span className="text-xs font-semibold text-[#15172C] group-hover:text-[#6455E8] transition-colors whitespace-nowrap">
               Guide

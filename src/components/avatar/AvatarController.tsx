@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   AVATAR_SECTION_CONFIGS,
+  UNIQUE_AVATAR_PRELOAD_URLS,
   type AvatarAnimationState,
   type PortfolioSectionId,
 } from '../../data/avatarConfig';
@@ -178,6 +179,15 @@ export function AvatarController({ready}: AvatarControllerProps) {
     },
     [voiceSupported, stopSpeech, playAudioUrl, scheduleReturnToIdle]
   );
+
+  // Warm-cache all 6 avatar poses immediately on mount so the first reveal is never blank
+  useEffect(() => {
+    for (const url of UNIQUE_AVATAR_PRELOAD_URLS) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    }
+  }, []);
 
   // Reveal avatar smoothly after the branded intro + hero entrance settle
   useEffect(() => {
