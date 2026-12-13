@@ -156,7 +156,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     return allProjects.filter((p) => p.filterCategory === selectedCategory);
   }, [allProjects, selectedCategory]);
 
-  const useNativeCarousel = reducedMotion || !isDesktop;
+  const useNativeCarousel = reducedMotion;
 
   const syncDomProgress = (idx: number, total: number, progressRatio?: number) => {
     const clampedIdx = Math.max(0, Math.min(total - 1, idx));
@@ -207,7 +207,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     gsap.set(track, {x: 0, force3D: true});
     syncDomProgress(0, projects.length, projects.length <= 1 ? 1 : 0.08);
 
-    // On mobile/tablet (<1024px) or reduced motion, let visitors scroll vertically and swipe horizontally natively
+    // Run GSAP horizontal scroll scrub on both mobile and desktop (only skip if reduced motion or <= 1 card)
     if (useNativeCarousel || projects.length <= 1) {
       scrollTriggerRef.current = null;
       const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -216,15 +216,15 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px)', () => {
-      const getDistance = () => {
-        const styles = window.getComputedStyle(wrapper);
-        const padX =
-          (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
-        const visibleWidth = Math.max(240, wrapper.clientWidth - padX);
-        return Math.max(0, track.scrollWidth - visibleWidth);
-      };
+    const getDistance = () => {
+      const styles = window.getComputedStyle(wrapper);
+      const padX =
+        (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+      const visibleWidth = Math.max(240, wrapper.clientWidth - padX);
+      return Math.max(0, track.scrollWidth - visibleWidth);
+    };
 
+    const mountHorizontalScroll = (minScrollDistance: number) => {
       const dist = getDistance();
       if (dist <= 20) {
         syncDomProgress(0, projects.length, 1);
@@ -244,7 +244,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           fastScrollEnd: true,
           invalidateOnRefresh: true,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), 680)}`,
+          end: () => `+=${Math.max(getDistance(), minScrollDistance)}`,
           onUpdate: (self) => {
             const idx = Math.max(
               0,
@@ -260,7 +260,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       return () => {
         scrollTriggerRef.current = null;
       };
-    });
+    };
+
+    mm.add('(min-width: 1024px)', () => mountHorizontalScroll(680));
+    mm.add('(max-width: 1023px)', () => mountHorizontalScroll(560));
 
     const raf = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -312,7 +315,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     <section
       ref={sectionRef}
       id="projects"
-      className="relative lg:min-h-screen py-16 sm:py-24 lg:py-0 flex flex-col justify-center border-t border-[#E8E5EE] overflow-x-clip"
+      className="relative min-h-screen pt-[4.5rem] pb-4 sm:pt-24 sm:pb-12 lg:py-0 flex flex-col justify-center border-t border-[#E8E5EE] overflow-x-clip"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 68% 55% at 50% 42%, rgba(254,243,225,0.75), rgba(241,238,255,0.55) 48%, transparent 74%)',
@@ -348,7 +351,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           transition={{duration: 0.64, delay: 0.14, ease: EASE_EDITORIAL}}
           role="tablist"
           aria-label="Filter projects by category"
-          className="mt-4 sm:mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2"
+          className="mt-3 sm:mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2"
         >
           {CATEGORY_TABS.map((tab) => {
             const active = selectedCategory === tab.value;
@@ -427,7 +430,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       </div>
 
       {/* Horizontal Showcase Track: Touch Swipe Carousel on Mobile/Tablet (<1024px), GSAP Scroll Scrub on Desktop (>=1024px) */}
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-5 sm:mt-7">
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3.5 sm:mt-7">
         <div className="w-full [container-type:inline-size]">
           <div
             ref={trackWrapperRef}
@@ -460,10 +463,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                         : undefined
                     }
                     className={`${
-                      useNativeCarousel
-                        ? 'snap-start w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))]'
-                        : 'w-[760px] xl:w-[860px]'
-                    } shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/50 transition-[border-color,transform] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
+                      useNativeCarousel ? 'snap-start ' : ''
+                    }w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/50 transition-[border-color,transform] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
                       {/* Studio-framed Preview Stage with Vignette */}
@@ -472,7 +473,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                           type="button"
                           onClick={() => setSelectedProject(project)}
                           aria-label={`Inspect ${project.name} details`}
-                          className="relative aspect-[16/9] max-h-[196px] sm:max-h-[240px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                          className="relative aspect-[16/9] max-h-[150px] sm:max-h-[220px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                         >
                           {!imgFailed ? (
                             <img
@@ -542,7 +543,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                           </p>
                         </div>
 
-                        <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center justify-between gap-2">
+                        <div className="mt-2.5 sm:mt-5 pt-2.5 sm:pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 min-w-0">
                             {project.liveUrl ? (
                               <a
