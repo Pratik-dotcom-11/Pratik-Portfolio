@@ -100,22 +100,21 @@ export function PersonalAvatar({
             {/* Contextual Speech Bubble */}
             <AnimatePresence>
               {isBubbleOpen && (
-                <div className="pointer-events-auto">
-                  <AvatarSpeechBubble
-                    messageKey={messageKey}
-                    sectionLabel={sectionLabel}
-                    speech={speech}
-                    actionLabel={actionLabel}
-                    onActionClick={onActionClick}
-                    voiceSupported={voiceSupported}
-                    voiceEnabled={voiceEnabled}
-                    isSpeaking={isSpeaking}
-                    onReplay={onReplay}
-                    onToggleVoice={onToggleVoice}
-                    onHideBubble={onToggleBubble}
-                    onDismiss={onDismiss}
-                  />
-                </div>
+                <AvatarSpeechBubble
+                  key="avatar-speech-bubble"
+                  messageKey={messageKey}
+                  sectionLabel={sectionLabel}
+                  speech={speech}
+                  actionLabel={actionLabel}
+                  onActionClick={onActionClick}
+                  voiceSupported={voiceSupported}
+                  voiceEnabled={voiceEnabled}
+                  isSpeaking={isSpeaking}
+                  onReplay={onReplay}
+                  onToggleVoice={onToggleVoice}
+                  onHideBubble={onToggleBubble}
+                  onDismiss={onDismiss}
+                />
               )}
             </AnimatePresence>
 

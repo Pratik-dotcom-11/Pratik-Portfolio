@@ -18,65 +18,95 @@ interface AvatarAnimationProps {
 const STATE_MOTION: Record<
   AvatarAnimationState,
   {
+    x: number[];
     y: number[];
     rotate: number[];
     scale: number[];
     duration: number;
+    shadowScale: number[];
+    shadowOpacity: number[];
   }
 > = {
   idle: {
-    y: [0, -3.5, 0],
-    rotate: [0, 0.8, 0, -0.8, 0],
-    scale: [1, 1.01, 1],
-    duration: 4.2,
+    x: [0, 1.5, 0, -1.5, 0],
+    y: [0, -6.5, -1.5, -5, 0],
+    rotate: [0, 1.1, 0, -1.1, 0],
+    scale: [1, 1.018, 1.004, 1.014, 1],
+    duration: 4.6,
+    shadowScale: [1, 0.84, 0.96, 0.88, 1],
+    shadowOpacity: [0.22, 0.12, 0.19, 0.14, 0.22],
   },
   greeting: {
-    y: [0, -6, 0, -4, 0],
-    rotate: [0, -3.5, 3, -2, 0],
-    scale: [1, 1.035, 1.01, 1.025, 1],
-    duration: 2.1,
+    x: [0, -2, 2, -1, 0],
+    y: [0, -9, -1, -6.5, 0],
+    rotate: [0, -4, 3.2, -2, 0],
+    scale: [1, 1.045, 1.01, 1.03, 1],
+    duration: 2.35,
+    shadowScale: [1, 0.78, 0.96, 0.84, 1],
+    shadowOpacity: [0.24, 0.1, 0.2, 0.13, 0.24],
   },
   talking: {
-    y: [0, -3, 0, -2, 0],
-    rotate: [0, 1.8, -1.2, 1.2, 0],
-    scale: [1, 1.025, 1, 1.02, 1],
-    duration: 1.85,
+    x: [0, 1.2, -1.2, 0.8, 0],
+    y: [0, -5.5, -1, -4, 0],
+    rotate: [0, 2, -1.5, 1.4, 0],
+    scale: [1, 1.03, 1.005, 1.022, 1],
+    duration: 2.1,
+    shadowScale: [1, 0.86, 0.97, 0.9, 1],
+    shadowOpacity: [0.22, 0.13, 0.2, 0.15, 0.22],
   },
   explaining: {
-    y: [0, -3.5, 0],
-    rotate: [0, -2.2, 1.5, 0],
-    scale: [1, 1.025, 1],
-    duration: 2.2,
+    x: [0, -1.5, 1, 0],
+    y: [0, -6.5, -1.5, 0],
+    rotate: [0, -2.6, 1.6, 0],
+    scale: [1, 1.03, 1.005, 1],
+    duration: 2.5,
+    shadowScale: [1, 0.84, 0.95, 1],
+    shadowOpacity: [0.22, 0.12, 0.19, 0.22],
   },
   pointing: {
-    y: [0, -4, 0],
-    rotate: [0, -2.8, -1.2, 0],
-    scale: [1, 1.03, 1],
-    duration: 2.3,
+    x: [0, -2.5, -0.5, 0],
+    y: [0, -7, -1.5, 0],
+    rotate: [0, -3.2, -1.4, 0],
+    scale: [1, 1.035, 1.01, 1],
+    duration: 2.45,
+    shadowScale: [1, 0.82, 0.94, 1],
+    shadowOpacity: [0.22, 0.12, 0.18, 0.22],
   },
   presenting: {
-    y: [0, -4.5, 0],
-    rotate: [0, -2.5, 1, 0],
-    scale: [1, 1.03, 1],
-    duration: 2.4,
+    x: [0, -2, 1.5, 0],
+    y: [0, -7.5, -2, 0],
+    rotate: [0, -2.8, 1.2, 0],
+    scale: [1, 1.035, 1.008, 1],
+    duration: 2.6,
+    shadowScale: [1, 0.82, 0.95, 1],
+    shadowOpacity: [0.22, 0.11, 0.18, 0.22],
   },
   thinking: {
-    y: [0, -2.5, 0],
-    rotate: [0, 3.2, 1.5, 0],
-    scale: [1, 1.01, 1],
-    duration: 3.4,
+    x: [0, 1.5, -1, 0],
+    y: [0, -5, -2, 0],
+    rotate: [0, 3.4, 1.6, 0],
+    scale: [1, 1.015, 1.004, 1],
+    duration: 3.6,
+    shadowScale: [1, 0.88, 0.95, 1],
+    shadowOpacity: [0.2, 0.13, 0.18, 0.2],
   },
   celebrating: {
-    y: [0, -8, -1, -5, 0],
-    rotate: [0, -3, 3, -1.5, 0],
-    scale: [1, 1.055, 1.01, 1.035, 1],
-    duration: 1.75,
+    x: [0, -2.5, 2.5, -1, 0],
+    y: [0, -10.5, -2, -7, 0],
+    rotate: [0, -3.5, 3.2, -1.5, 0],
+    scale: [1, 1.06, 1.01, 1.04, 1],
+    duration: 1.95,
+    shadowScale: [1, 0.72, 0.95, 0.8, 1],
+    shadowOpacity: [0.24, 0.09, 0.2, 0.12, 0.24],
   },
   'waving-goodbye': {
-    y: [0, -5.5, 0, -3.5, 0],
-    rotate: [0, 3.5, -3, 2, 0],
-    scale: [1, 1.03, 1],
-    duration: 2.1,
+    x: [0, 2, -2, 1, 0],
+    y: [0, -8, -1.5, -5.5, 0],
+    rotate: [0, 3.6, -3, 2, 0],
+    scale: [1, 1.035, 1.005, 1.02, 1],
+    duration: 2.35,
+    shadowScale: [1, 0.8, 0.96, 0.86, 1],
+    shadowOpacity: [0.23, 0.11, 0.2, 0.14, 0.23],
   },
 };
 
@@ -104,14 +134,35 @@ export function AvatarAnimation({
   const shouldAnimate = !prefersReducedMotion && !paused;
 
   return (
-    <div className="relative flex items-center justify-center select-none">
+    <div className="relative flex flex-col items-center justify-center select-none pb-2.5 sm:pb-3">
+      {/* Subtle Ambient Soft Glow Aura Behind Avatar */}
+      {shouldAnimate && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -m-2.5 rounded-full"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle, rgba(100,85,232,0.22) 0%, rgba(182,167,255,0.14) 48%, transparent 74%)',
+          }}
+          animate={{
+            scale: isSpeaking ? [0.96, 1.14, 0.96] : [0.94, 1.06, 0.94],
+            opacity: isSpeaking ? [0.65, 1, 0.65] : [0.45, 0.78, 0.45],
+          }}
+          transition={{
+            duration: isSpeaking ? 1.8 : 3.8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+      )}
+
       {/* Subtle speaking / interactive energy ring */}
       {shouldAnimate && (isSpeaking || animationState === 'greeting' || animationState === 'celebrating') && (
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-2 rounded-[28px] sm:rounded-[34px] border border-[#6455E8]/35"
+          className="pointer-events-none absolute top-0 left-0 right-0 bottom-2.5 sm:bottom-3 -m-1.5 rounded-[28px] sm:rounded-[34px] border border-[#6455E8]/40"
           initial={{scale: 0.94, opacity: 0.55}}
-          animate={{scale: [0.96, 1.12, 1.18], opacity: [0.45, 0.2, 0]}}
+          animate={{scale: [0.96, 1.12, 1.2], opacity: [0.48, 0.2, 0]}}
           transition={{duration: 2.2, repeat: Infinity, ease: 'easeOut'}}
         />
       )}
@@ -122,16 +173,16 @@ export function AvatarAnimation({
           <motion.span
             key={clickPulseCount}
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-1.5 rounded-[26px] sm:rounded-[32px] border-2 border-[#6455E8]/60"
-            initial={{scale: 0.9, opacity: 0.85}}
-            animate={{scale: 1.24, opacity: 0}}
+            className="pointer-events-none absolute top-0 left-0 right-0 bottom-2.5 sm:bottom-3 -m-1 rounded-[26px] sm:rounded-[32px] border-2 border-[#6455E8]/65"
+            initial={{scale: 0.9, opacity: 0.9}}
+            animate={{scale: 1.26, opacity: 0}}
             exit={{opacity: 0}}
             transition={{duration: 0.55, ease: [0.16, 1, 0.3, 1]}}
           />
         )}
       </AnimatePresence>
 
-      {/* Interactive 3D Character Stage Button */}
+      {/* Interactive 3D Character Floating Stage Button */}
       <motion.button
         type="button"
         onClick={onAvatarClick}
@@ -144,11 +195,12 @@ export function AvatarAnimation({
         animate={
           shouldAnimate
             ? {
+                x: choreography.x,
                 y: choreography.y,
                 rotate: choreography.rotate,
                 scale: choreography.scale,
               }
-            : {y: 0, rotate: 0, scale: 1}
+            : {x: 0, y: 0, rotate: 0, scale: 1}
         }
         transition={
           shouldAnimate
@@ -159,8 +211,8 @@ export function AvatarAnimation({
               }
             : {duration: 0.2}
         }
-        whileHover={prefersReducedMotion ? undefined : {scale: 1.055, y: -3}}
-        whileTap={prefersReducedMotion ? undefined : {scale: 0.94}}
+        whileHover={prefersReducedMotion ? undefined : {scale: 1.06, y: -5}}
+        whileTap={prefersReducedMotion ? undefined : {scale: 0.94, y: 0}}
         className="group relative h-[60px] w-[60px] sm:h-[84px] sm:w-[84px] lg:h-[104px] lg:w-[104px] rounded-[22px] sm:rounded-[28px] lg:rounded-[32px] p-[2.5px] bg-gradient-to-br from-[#6455E8] via-[#B6A7FF] to-[#3478F6] shadow-[0_14px_34px_-8px_rgba(100,85,232,0.38),0_4px_12px_-2px_rgba(21,23,44,0.14)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F8FC] will-change-transform"
       >
         <div className="relative h-full w-full overflow-hidden rounded-[20px] sm:rounded-[26px] lg:rounded-[30px] bg-[#F7F8FC]">
@@ -177,10 +229,10 @@ export function AvatarAnimation({
                 referrerPolicy="no-referrer"
                 draggable={false}
                 onError={() => setImageError(true)}
-                initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 1.04}}
-                animate={{opacity: 1, scale: 1}}
-                exit={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.98}}
-                transition={{duration: 0.26, ease: [0.16, 1, 0.3, 1]}}
+                initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 1.05, y: 3}}
+                animate={{opacity: 1, scale: 1, y: 0}}
+                exit={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.97}}
+                transition={{duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />
             </AnimatePresence>
@@ -196,7 +248,7 @@ export function AvatarAnimation({
           {isSpeaking && (
             <div
               aria-hidden="true"
-              className="absolute bottom-1.5 right-1.5 flex items-end gap-[2px] rounded-md bg-white/92 px-1.5 py-1 shadow-xs border border-[#E7E9F1]"
+              className="absolute bottom-1.5 right-1.5 flex items-end gap-[2px] rounded-md bg-white/95 px-1.5 py-1 shadow-xs border border-[#E7E9F1]"
             >
               {[0, 1, 2].map((bar) => (
                 <motion.span
@@ -218,6 +270,29 @@ export function AvatarAnimation({
           )}
         </div>
       </motion.button>
+
+      {/* Dynamic Counter-Breathing Ground Shadow (anchors physical levitation depth) */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 h-2 w-11 sm:w-14 lg:w-[70px] rounded-full bg-[#15172C] blur-[4px] will-change-transform"
+        animate={
+          shouldAnimate
+            ? {
+                scaleX: choreography.shadowScale,
+                opacity: choreography.shadowOpacity,
+              }
+            : {scaleX: 1, opacity: 0.18}
+        }
+        transition={
+          shouldAnimate
+            ? {
+                duration: choreography.duration,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }
+            : {duration: 0.2}
+        }
+      />
     </div>
   );
 }
