@@ -4,6 +4,8 @@ import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {SKILL_GROUPS} from '../../data/portfolioData';
 import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
+import {MaskHeading} from '../ui/MotionPrimitives';
+import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
 
 const GROUP_THEMES: Record<
   string,
@@ -124,26 +126,32 @@ export function SkillsSection() {
       </svg>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{opacity: 0, y: 16}}
-          whileInView={{opacity: 1, y: 0}}
-          viewport={{once: true, amount: 0.2}}
-          transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-        >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#047857] mb-3">
+            <motion.p
+              initial={{opacity: 0, y: 10}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={VIEWPORT_ONCE}
+              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#047857] mb-3"
+            >
               Skills &amp; Technologies
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] max-w-2xl">
-              Tools Used in Real Builds{' '}
-              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-                &amp; Active Exploration.
-              </em>
-            </h2>
+            </motion.p>
+            <MaskHeading delay={0.05}>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] max-w-2xl">
+                Tools Used in Real Builds{' '}
+                <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+                  &amp; Active Exploration.
+                </em>
+              </h2>
+            </MaskHeading>
           </div>
 
-          <div
+          <motion.div
+            initial={{opacity: 0, y: 12}}
+            whileInView={{opacity: 1, y: 0}}
+            viewport={VIEWPORT_ONCE}
+            transition={{duration: 0.48, delay: 0.12, ease: EASE_EDITORIAL}}
             role="group"
             aria-label="Filter by familiarity level"
             className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#E8E5EE] bg-[#F1EEFF]/80 shadow-[0_6px_18px_-6px_rgba(23,22,38,0.1)] w-full sm:w-auto self-start lg:self-auto"
@@ -155,39 +163,35 @@ export function SkillsSection() {
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-gradient-to-r from-[#6455E8] to-[#D6336C] text-white shadow-sm'
-                      : 'text-[#5F5D73] hover:text-[#171626]'
+                  className={`relative flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active ? 'text-white' : 'text-[#5F5D73] hover:text-[#171626]'
                   }`}
                 >
-                  {tier === 'all' ? 'All Levels' : tier}
+                  {active && (
+                    <motion.span
+                      layoutId="skills-tier-active"
+                      transition={SPRING_TACTILE}
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#6455E8] to-[#D6336C] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{tier === 'all' ? 'All Levels' : tier}</span>
                 </button>
               );
             })}
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
-        {/* Category Filter Bar */}
-        <div
+        {/* Category Filter Bar with Spring Active Indicator */}
+        <motion.div
+          initial={{opacity: 0, y: 12}}
+          whileInView={{opacity: 1, y: 0}}
+          viewport={VIEWPORT_ONCE}
+          transition={{duration: 0.48, delay: 0.16, ease: EASE_EDITORIAL}}
           role="tablist"
           aria-label="Skill categories"
           className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-[#E8E5EE] pb-4 sm:pb-5"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedCategory === 'all'}
-            onClick={() => setSelectedCategory('all')}
-            className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              selectedCategory === 'all'
-                ? 'bg-[#171626] text-white shadow-[0_8px_18px_-4px_rgba(23,22,38,0.28)]'
-                : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
-            }`}
-          >
-            All Categories
-          </button>
-          {SKILL_GROUPS.map((group) => {
+          {[{id: 'all', label: 'All Categories'}, ...SKILL_GROUPS].map((group) => {
             const active = selectedCategory === group.id;
             return (
               <button
@@ -196,17 +200,24 @@ export function SkillsSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(group.id)}
-                className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#171626] text-white shadow-[0_8px_18px_-4px_rgba(23,22,38,0.28)]'
-                    : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#D6336C]/45 shadow-xs'
+                    ? 'text-white'
+                    : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
                 }`}
               >
-                {group.label}
+                {active && (
+                  <motion.span
+                    layoutId="skills-category-active"
+                    transition={SPRING_TACTILE}
+                    className="absolute inset-0 rounded-xl bg-[#171626] shadow-[0_8px_18px_-4px_rgba(23,22,38,0.28)]"
+                  />
+                )}
+                <span className="relative z-10">{group.label}</span>
               </button>
             );
           })}
-        </div>
+        </motion.div>
       </div>
 
       {/* Alternating-Direction Animated Marquee Lanes */}

@@ -1,8 +1,10 @@
 import {useRef, useState, type ReactNode} from 'react';
-import {motion, useInView} from 'motion/react';
+import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
 import {siGithub, siGmail, siInstagram} from 'simple-icons';
 import {PERSONAL_INFO} from '../../data/portfolioData';
+import {MagneticWrap, MaskHeading} from '../ui/MotionPrimitives';
+import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
 
 const DECORATIVE_ACCENTS = [
   {top: '14%', left: '7%', size: 8, color: '#B6A7FF'},
@@ -138,50 +140,75 @@ export function ContactSection() {
       ))}
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{opacity: 0, y: 18}}
-          whileInView={{opacity: 1, y: 0}}
-          viewport={{once: true, amount: 0.15}}
-          transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Editorial Column */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3">
+            <motion.p
+              initial={{opacity: 0, y: 10}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={VIEWPORT_ONCE}
+              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-3"
+            >
               Contact
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.025em] text-[#171626] leading-[1.06]">
-              Have an Idea? Let&apos;s{' '}
-              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-                Build Something.
-              </em>
-            </h2>
-            <p className="mt-5 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md">
+            </motion.p>
+            <MaskHeading delay={0.05}>
+              <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.025em] text-[#171626] leading-[1.06]">
+                Have an Idea? Let&apos;s{' '}
+                <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+                  Build Something.
+                </em>
+              </h2>
+            </MaskHeading>
+            <motion.p
+              initial={{opacity: 0, y: 14}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={VIEWPORT_ONCE}
+              transition={{duration: 0.5, delay: 0.14, ease: EASE_EDITORIAL}}
+              className="mt-5 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md"
+            >
               I&apos;m always interested in connecting with developers, exploring interesting ideas,
               and collaborating on meaningful projects. Reach out directly on any platform below.
-            </p>
+            </motion.p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={`mailto:${PERSONAL_INFO.links.email}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-5 py-3 min-h-[44px] text-sm font-semibold text-white transition-all shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
-              >
-                <span>Write an Email</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+            <motion.div
+              initial={{opacity: 0, y: 14}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={VIEWPORT_ONCE}
+              transition={{duration: 0.5, delay: 0.22, ease: EASE_EDITORIAL}}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <MagneticWrap>
+                <a
+                  href={`mailto:${PERSONAL_INFO.links.email}`}
+                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-5 py-3 min-h-[44px] text-sm font-semibold text-white transition-all shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
+                >
+                  <span>Write an Email</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              </MagneticWrap>
 
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F5D73] px-2 py-2">
                 <MapPin className="h-3.5 w-3.5 text-[#D6336C]" aria-hidden="true" />
                 <span>{PERSONAL_INFO.education.location}</span>
               </span>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right Upgraded Contact Applications Grid */}
           <div className="lg:col-span-7">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
               {/* Gmail / Email Card */}
-              <div className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial">
+              <motion.div
+                initial={{opacity: 0, y: 20}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={VIEWPORT_ONCE}
+                transition={{duration: 0.48, delay: 0.08, ease: EASE_EDITORIAL}}
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
                     floatDelay="0s"
@@ -195,19 +222,35 @@ export function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] px-3 py-1.5 min-h-[34px] text-xs font-medium text-[#171626] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] active:scale-95 px-3 py-1.5 min-h-[34px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-[#EA4335]" aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copied ? (
+                        <motion.span
+                          key="copied"
+                          initial={{opacity: 0, scale: 0.8}}
+                          animate={{opacity: 1, scale: 1}}
+                          exit={{opacity: 0, scale: 0.8}}
+                          transition={{duration: 0.16}}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <span>Copied</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={{opacity: 0, scale: 0.8}}
+                          animate={{opacity: 1, scale: 1}}
+                          exit={{opacity: 0, scale: 0.8}}
+                          transition={{duration: 0.16}}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-[#EA4335]" aria-hidden="true" />
+                          <span>Copy</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                 </div>
 
@@ -229,13 +272,17 @@ export function ContactSection() {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
-              </div>
+              </motion.div>
 
               {/* LinkedIn Card */}
-              <a
+              <motion.a
                 href={PERSONAL_INFO.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                initial={{opacity: 0, y: 20}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={VIEWPORT_ONCE}
+                transition={{duration: 0.48, delay: 0.15, ease: EASE_EDITORIAL}}
                 className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#6455E8]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -248,7 +295,7 @@ export function ContactSection() {
                     <LinkedInAppIcon />
                   </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#6455E8]/40 group-hover:bg-[#F1EEFF] group-hover:text-[#6455E8] transition-colors">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -263,13 +310,17 @@ export function ContactSection() {
                     Professional profile &amp; network
                   </p>
                 </div>
-              </a>
+              </motion.a>
 
               {/* GitHub Card */}
-              <a
+              <motion.a
                 href={PERSONAL_INFO.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                initial={{opacity: 0, y: 20}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={VIEWPORT_ONCE}
+                transition={{duration: 0.48, delay: 0.22, ease: EASE_EDITORIAL}}
                 className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#171626]/40 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -282,7 +333,7 @@ export function ContactSection() {
                     <GitHubAppIcon />
                   </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#171626]/30 group-hover:bg-[#171626] group-hover:text-white transition-colors">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -297,13 +348,17 @@ export function ContactSection() {
                     Open-source code &amp; builds
                   </p>
                 </div>
-              </a>
+              </motion.a>
 
               {/* Instagram Card */}
-              <a
+              <motion.a
                 href={PERSONAL_INFO.links.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
+                initial={{opacity: 0, y: 20}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={VIEWPORT_ONCE}
+                transition={{duration: 0.48, delay: 0.29, ease: EASE_EDITORIAL}}
                 className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#E1306C]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -316,7 +371,7 @@ export function ContactSection() {
                     <InstagramAppIcon />
                   </FloatingAppIconBadge>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#E1306C]/40 group-hover:bg-[#FDF0F5] group-hover:text-[#E1306C] transition-colors">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -331,10 +386,10 @@ export function ContactSection() {
                     Life &amp; moments beyond code
                   </p>
                 </div>
-              </a>
+              </motion.a>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -18,11 +18,13 @@ const NAME_CHARS = Array.from('PRATIK GHOSH');
 interface PortfolioIntroProps {
   /** Override session persistence when testing or manually replaying */
   forceShow?: boolean;
+  /** Fired right as the intro begins its smooth fade-out so homepage elements cascade in */
+  onExitStart?: () => void;
   /** Optional callback fired when the intro finishes fading out */
   onComplete?: () => void;
 }
 
-function shouldShowIntroInitially(forceShow: boolean): boolean {
+export function willPlayIntro(forceShow = false): boolean {
   if (typeof window === 'undefined') return false;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     return false;
@@ -35,8 +37,12 @@ function shouldShowIntroInitially(forceShow: boolean): boolean {
   }
 }
 
-export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroProps) {
-  const [visible, setVisible] = useState<boolean>(() => shouldShowIntroInitially(forceShow));
+export function PortfolioIntro({
+  forceShow = false,
+  onExitStart,
+  onComplete,
+}: PortfolioIntroProps) {
+  const [visible, setVisible] = useState<boolean>(() => willPlayIntro(forceShow));
 
   useEffect(() => {
     if (!visible) return;
@@ -48,13 +54,14 @@ export function PortfolioIntro({forceShow = false, onComplete}: PortfolioIntroPr
       } catch {
         // Ignore storage restrictions in private browsing / iframes
       }
+      onExitStart?.();
       setVisible(false);
     }, 3450);
 
     return () => {
       window.clearTimeout(exitTimer);
     };
-  }, [visible]);
+  }, [visible, onExitStart]);
 
   return (
     <AnimatePresence onExitComplete={onComplete}>

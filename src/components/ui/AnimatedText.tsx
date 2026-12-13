@@ -5,9 +5,15 @@ interface MaskRevealProps {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  active?: boolean;
 }
 
-export function MaskReveal({children, delay = 0, className = ''}: MaskRevealProps) {
+export function MaskReveal({
+  children,
+  delay = 0,
+  className = '',
+  active = true,
+}: MaskRevealProps) {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
@@ -18,7 +24,7 @@ export function MaskReveal({children, delay = 0, className = ''}: MaskRevealProp
     <span className={`inline-block overflow-hidden align-bottom py-2.5 -my-2.5 pr-1 -mr-1 ${className}`}>
       <motion.span
         initial={{y: '105%', opacity: 0}}
-        animate={{y: '0%', opacity: 1}}
+        animate={active ? {y: '0%', opacity: 1} : {y: '105%', opacity: 0}}
         transition={{duration: 0.56, delay, ease: [0.16, 1, 0.3, 1]}}
         className="inline-block will-change-transform"
       >
@@ -32,9 +38,15 @@ interface CharRevealProps {
   text: string;
   delay?: number;
   className?: string;
+  active?: boolean;
 }
 
-export function CharReveal({text, delay = 0, className = ''}: CharRevealProps) {
+export function CharReveal({
+  text,
+  delay = 0,
+  className = '',
+  active = true,
+}: CharRevealProps) {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
@@ -50,7 +62,7 @@ export function CharReveal({text, delay = 0, className = ''}: CharRevealProps) {
           key={`${idx}-${char}`}
           aria-hidden="true"
           initial={{opacity: 0, y: 8}}
-          animate={{opacity: 1, y: 0}}
+          animate={active ? {opacity: 1, y: 0} : {opacity: 0, y: 8}}
           transition={{
             duration: 0.32,
             delay: delay + idx * 0.022,
@@ -71,6 +83,7 @@ interface WordRevealProps {
   stagger?: number;
   className?: string;
   inView?: boolean;
+  active?: boolean;
 }
 
 export function WordReveal({
@@ -79,6 +92,7 @@ export function WordReveal({
   stagger = 0.035,
   className = '',
   inView = false,
+  active = true,
 }: WordRevealProps) {
   const prefersReducedMotion = useReducedMotion();
   const words = text.split(' ');
@@ -103,7 +117,7 @@ export function WordReveal({
                   viewport: {once: true, amount: 0.2},
                 }
               : {
-                  animate: {y: '0%', opacity: 1},
+                  animate: active ? {y: '0%', opacity: 1} : {y: '100%', opacity: 0},
                 })}
             transition={{
               duration: 0.48,

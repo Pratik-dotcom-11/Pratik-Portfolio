@@ -13,7 +13,11 @@ const PORTRAIT_SRC =
 
 const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const;
 
-export function HeroPortrait() {
+interface HeroPortraitProps {
+  ready?: boolean;
+}
+
+export function HeroPortrait({ready = true}: HeroPortraitProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(stageRef, {once: false, margin: '150px 0px'});
@@ -61,7 +65,7 @@ export function HeroPortrait() {
     rawGlowY.set(0);
   };
 
-  const pauseClass = !isInView || prefersReducedMotion ? 'anim-paused' : '';
+  const pauseClass = !isInView || !ready || prefersReducedMotion ? 'anim-paused' : '';
 
   return (
     <div
@@ -110,11 +114,14 @@ export function HeroPortrait() {
       )}
 
       {/* Layer 2: Soft rotating dual orbital rings (pure CSS GPU transform) */}
-      <svg
+      <motion.svg
         aria-hidden="true"
         viewBox="0 0 480 480"
         fill="none"
-        className="hero-orbit-spin pointer-events-none absolute w-[430px] sm:w-[475px] lg:w-[500px] aspect-square opacity-80"
+        initial={prefersReducedMotion ? {opacity: 0.8} : {opacity: 0, scale: 0.9}}
+        animate={ready ? {opacity: 0.8, scale: 1} : {opacity: 0, scale: 0.9}}
+        transition={{duration: 0.82, delay: 0.24, ease: EASE_EDITORIAL}}
+        className="hero-orbit-spin pointer-events-none absolute w-[430px] sm:w-[475px] lg:w-[500px] aspect-square"
       >
         <circle
           cx="240"
@@ -162,15 +169,23 @@ export function HeroPortrait() {
             <stop offset="1" stopColor="#6455E8" stopOpacity="0.32" />
           </linearGradient>
         </defs>
-      </svg>
+      </motion.svg>
 
       {/* Portrait container */}
       <div className="relative w-full max-w-[330px] sm:max-w-[385px] lg:max-w-[420px]">
-        {/* Smooth entrance pop-up transition + interactive desktop tilt */}
+        {/* Smooth entrance mask-reveal + interactive desktop tilt */}
         <motion.div
-          initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, scale: 0.92, y: 22}}
-          animate={{opacity: 1, scale: 1, y: 0}}
-          transition={{duration: 0.72, delay: 0.1, ease: EASE_EDITORIAL}}
+          initial={
+            prefersReducedMotion
+              ? {opacity: 1}
+              : {opacity: 0, scale: 0.92, y: 24, clipPath: 'inset(10% 0% 0% 0% round 28px)'}
+          }
+          animate={
+            ready
+              ? {opacity: 1, scale: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 28px)'}
+              : {opacity: 0, scale: 0.92, y: 24, clipPath: 'inset(10% 0% 0% 0% round 28px)'}
+          }
+          transition={{duration: 0.78, delay: 0.24, ease: EASE_EDITORIAL}}
           style={
             prefersReducedMotion
               ? undefined

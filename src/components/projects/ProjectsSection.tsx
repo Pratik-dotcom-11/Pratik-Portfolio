@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import {FEATURED_PROJECTS} from '../../data/portfolioData';
+import {MaskHeading} from '../ui/MotionPrimitives';
+import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
 import type {
   GitHubRepoSummary,
   ProjectFilterCategory,
@@ -306,18 +308,26 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-16">
         {/* Section Header */}
         <div>
-          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-1.5">
+          <motion.p
+            initial={{opacity: 0, y: 10}}
+            whileInView={{opacity: 1, y: 0}}
+            viewport={VIEWPORT_ONCE}
+            transition={{duration: 0.44, ease: EASE_EDITORIAL}}
+            className="text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-1.5"
+          >
             Featured Projects
-          </p>
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
-            Selected Works{' '}
-            <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-              Showcase.
-            </em>
-          </h2>
+          </motion.p>
+          <MaskHeading delay={0.05}>
+            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
+              Selected Works{' '}
+              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+                Showcase.
+              </em>
+            </h2>
+          </MaskHeading>
         </div>
 
-        {/* Category Filtering Tabs */}
+        {/* Category Filtering Tabs with Spring Active Indicator */}
         <div
           role="tablist"
           aria-label="Filter projects by category"
@@ -333,15 +343,22 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(tab.value)}
-                className={`inline-flex items-center justify-between sm:justify-start gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative inline-flex items-center justify-between sm:justify-start gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#171626] text-white shadow-[0_6px_16px_-4px_rgba(23,22,38,0.24)]'
+                    ? 'text-white'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
                 }`}
               >
-                <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="projects-category-active"
+                    transition={SPRING_TACTILE}
+                    className="absolute inset-0 rounded-xl bg-[#171626] shadow-[0_6px_16px_-4px_rgba(23,22,38,0.24)]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
                 <span
-                  className={`text-[11px] tabular-nums ${
+                  className={`relative z-10 text-[11px] tabular-nums ${
                     active ? 'text-[#FDE68A]' : 'text-[#5F5D73]/80'
                   }`}
                 >

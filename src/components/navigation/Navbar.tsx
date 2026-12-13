@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowUpRight, Menu, X} from 'lucide-react';
 import {useActiveSection} from '../../hooks/useActiveSection';
+import {EASE_EDITORIAL} from '../../lib/motion';
 
 const NAV_LINKS = [
   {id: 'home', label: 'Home'},
@@ -13,7 +14,11 @@ const NAV_LINKS = [
 
 const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'contact'];
 
-export function Navbar() {
+interface NavbarProps {
+  ready?: boolean;
+}
+
+export function Navbar({ready = true}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -70,7 +75,12 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <motion.header
+      initial={{y: -24, opacity: 0}}
+      animate={ready ? {y: 0, opacity: 1} : {y: -24, opacity: 0}}
+      transition={{duration: 0.56, ease: EASE_EDITORIAL}}
+      className="fixed top-0 left-0 right-0 z-50 will-change-transform"
+    >
       {/* Hairline multi-color scroll progress (direct GPU scale3d) */}
       <div
         ref={progressBarRef}
@@ -212,6 +222,6 @@ export function Navbar() {
           </>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

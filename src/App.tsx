@@ -11,19 +11,25 @@ import {ContactSection} from './components/contact/ContactSection';
 import {ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
-import {PortfolioIntro} from './components/ui/PortfolioIntro';
+import {CustomCursor} from './components/ui/CustomCursor';
+import {PortfolioIntro, willPlayIntro} from './components/ui/PortfolioIntro';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [heroReady, setHeroReady] = useState<boolean>(() => !willPlayIntro());
   const {data: githubData} = useGitHubData();
 
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
-          <PortfolioIntro />
+          <PortfolioIntro
+            onExitStart={() => setHeroReady(true)}
+            onComplete={() => setHeroReady(true)}
+          />
+          <CustomCursor />
           <AmbientBackground />
 
           <a
@@ -33,10 +39,10 @@ export default function App() {
             Skip to main content
           </a>
 
-          <Navbar />
+          <Navbar ready={heroReady} />
 
           <main id="main-content" className="relative z-10">
-            <HeroSection onOpenResume={() => setResumeOpen(true)} />
+            <HeroSection ready={heroReady} onOpenResume={() => setResumeOpen(true)} />
             <AboutSection />
             <SkillsSection />
             <ProjectsSection repos={githubData?.repos || []} />

@@ -10,6 +10,8 @@ import {FormulaOneScene} from './scenes/FormulaOneScene';
 import {TechAiScene} from './scenes/TechAiScene';
 import {MusicScene} from './scenes/MusicScene';
 import {AnimeScene} from './scenes/AnimeScene';
+import {MaskHeading} from '../ui/MotionPrimitives';
+import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
 
 function renderActiveScene(hobbyId: HobbyId) {
   switch (hobbyId) {
@@ -54,21 +56,35 @@ export function BeyondCodeSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2.5">
+          <motion.p
+            initial={{opacity: 0, y: 10}}
+            whileInView={{opacity: 1, y: 0}}
+            viewport={VIEWPORT_ONCE}
+            transition={{duration: 0.44, ease: EASE_EDITORIAL}}
+            className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2.5"
+          >
             Personal Interests
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
-            Beyond the{' '}
-            <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-              Code.
-            </em>
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.68]">
+          </motion.p>
+          <MaskHeading delay={0.05}>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
+              Beyond the{' '}
+              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+                Code.
+              </em>
+            </h2>
+          </MaskHeading>
+          <motion.p
+            initial={{opacity: 0, y: 12}}
+            whileInView={{opacity: 1, y: 0}}
+            viewport={VIEWPORT_ONCE}
+            transition={{duration: 0.48, delay: 0.14, ease: EASE_EDITORIAL}}
+            className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.68]"
+          >
             Technology is what I build. These are the interests that inspire me outside it.
-          </p>
+          </motion.p>
         </div>
 
-        {/* Two-Column Click-to-Reveal Interactive Grid */}
+        {/* Two-Column Click-to-Reveal Interactive Grid (click-only, non-sticky) */}
         <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* LEFT COLUMN — Hobby Selection Bars */}
           <div
@@ -76,15 +92,20 @@ export function BeyondCodeSection() {
             aria-label="Select a hobby to view its animation"
             className="lg:col-span-5 flex flex-col justify-between gap-3"
           >
-            {HOBBY_SCENES.map((hobby) => {
+            {HOBBY_SCENES.map((hobby, idx) => {
               const isActive = selectedId === hobby.id;
 
               return (
-                <button
+                <motion.button
                   key={hobby.id}
                   type="button"
                   role="option"
                   aria-selected={isActive}
+                  initial={{opacity: 0, x: -16}}
+                  whileInView={{opacity: 1, x: 0}}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{duration: 0.44, delay: idx * 0.055, ease: EASE_EDITORIAL}}
+                  whileTap={{scale: 0.985}}
                   onClick={() => handleSelectHobby(hobby.id)}
                   className={`group flex w-full items-center justify-between gap-4 rounded-2xl border px-4 sm:px-5 py-3.5 min-h-[64px] text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] ${
                     isActive
@@ -94,10 +115,10 @@ export function BeyondCodeSection() {
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 ${
                         isActive
-                          ? 'border-[#6455E8]/35 bg-white shadow-xs'
-                          : 'border-[#E8E5EE] bg-[#F8F7FA] group-hover:border-[#6455E8]/30 group-hover:bg-[#F1EEFF]/50'
+                          ? 'border-[#6455E8]/35 bg-white shadow-xs scale-105'
+                          : 'border-[#E8E5EE] bg-[#F8F7FA] group-hover:border-[#6455E8]/30 group-hover:bg-[#F1EEFF]/50 group-hover:scale-105'
                       }`}
                     >
                       <HobbyIcon id={hobby.id} active={isActive} />
@@ -127,13 +148,19 @@ export function BeyondCodeSection() {
                   >
                     <ArrowRight className="h-4 w-4" />
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* RIGHT COLUMN — Non-Sticky Animated Visual Display Panel */}
-          <div className="lg:col-span-7 flex">
+          <motion.div
+            initial={{opacity: 0, y: 20, scale: 0.98}}
+            whileInView={{opacity: 1, y: 0, scale: 1}}
+            viewport={VIEWPORT_ONCE}
+            transition={{duration: 0.56, delay: 0.14, ease: EASE_EDITORIAL}}
+            className="lg:col-span-7 flex"
+          >
             <div className="flex w-full flex-col overflow-hidden rounded-3xl border border-[#E8E5EE] bg-white shadow-card-editorial">
               <div
                 className={`relative flex-1 flex flex-col min-h-[320px] sm:min-h-[400px] overflow-hidden ${
@@ -202,7 +229,7 @@ export function BeyondCodeSection() {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
