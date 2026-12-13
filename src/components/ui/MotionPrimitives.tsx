@@ -1,4 +1,4 @@
-import {useRef, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {
   motion,
   useInView,
@@ -47,7 +47,7 @@ export function MaskHeading({
       <motion.div
         initial={{y: '100%', opacity: 0}}
         animate={shouldReveal ? {y: '0%', opacity: 1} : {y: '100%', opacity: 0}}
-        transition={{duration: 0.58, delay, ease: EASE_EDITORIAL}}
+        transition={{duration: 0.72, delay, ease: EASE_EDITORIAL}}
         className="will-change-transform"
       >
         {children}
@@ -93,7 +93,7 @@ export function ClipReveal({
               ? {clipPath: 'inset(0% 0% 0% 0% round 22px)', opacity: 1, scale: 1}
               : {clipPath: 'inset(10% 0% 0% 0% round 22px)', opacity: 0, scale: 0.97},
           })}
-      transition={{duration: 0.72, delay, ease: EASE_EDITORIAL}}
+      transition={{duration: 0.78, delay, ease: EASE_EDITORIAL}}
       className={`will-change-transform ${className}`}
     >
       {children}
@@ -108,7 +108,8 @@ interface MagneticWrapProps {
 }
 
 /**
- * Subtle desktop-only magnetic attraction on primary CTAs (mouse pointer only).
+ * Subtle desktop-only magnetic attraction on primary CTAs (fine mouse pointers only).
+ * Automatically renders a plain wrapper on coarse/touch viewports so touch taps never shift.
  */
 export function MagneticWrap({
   children,
@@ -117,12 +118,23 @@ export function MagneticWrap({
 }: MagneticWrapProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const [finePointer, setFinePointer] = useState(false);
+
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const x = useSpring(rawX, {stiffness: 260, damping: 20, mass: 0.5});
   const y = useSpring(rawY, {stiffness: 260, damping: 20, mass: 0.5});
 
-  if (prefersReducedMotion) {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setFinePointer(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  if (prefersReducedMotion || !finePointer) {
     return <div className={className}>{children}</div>;
   }
 

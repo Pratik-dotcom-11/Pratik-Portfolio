@@ -77,7 +77,7 @@ export function AvatarSpeechBubble({
         mass: 0.85,
         opacity: {duration: 0.22, ease: EASE_EDITORIAL},
       }}
-      className="pointer-events-auto relative origin-bottom-right sm:origin-right w-[min(300px,calc(100vw-2rem))] sm:w-[290px] lg:w-[318px] rounded-2xl border border-[#E7E9F1] bg-[#F7F8FC] shadow-[0_20px_46px_-12px_rgba(21,23,44,0.2),0_4px_16px_-4px_rgba(100,85,232,0.16)] overflow-visible will-change-transform"
+      className="pointer-events-auto relative origin-bottom-right sm:origin-right w-[min(328px,calc(100vw-1.5rem))] sm:w-[300px] lg:w-[324px] rounded-2xl border border-[#E7E9F1] bg-[#F7F8FC] shadow-[0_20px_46px_-12px_rgba(21,23,44,0.2),0_4px_16px_-4px_rgba(100,85,232,0.16)] overflow-visible will-change-transform"
     >
       {/* Self-drawing Electric Indigo top accent hairline originating from Pratik's side */}
       <motion.div
@@ -105,7 +105,7 @@ export function AvatarSpeechBubble({
         className="block sm:hidden absolute -bottom-[7px] right-6 h-3.5 w-3.5 rotate-45 border-r border-b border-[#E7E9F1] bg-[#F7F8FC]"
       />
 
-      <div className="px-4 pt-3 pb-3.5">
+      <div className="px-3.5 sm:px-4 pt-3 pb-3.5">
         {/* Top Row: Clean unboxed metadata + compact interaction controls */}
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E7E9F1]">
           <motion.div
@@ -193,12 +193,12 @@ export function AvatarSpeechBubble({
             initial={prefersReducedMotion ? false : {opacity: 0, y: 4}}
             animate={{opacity: 1, y: 0}}
             transition={{duration: 0.28, delay: 0.12, ease: EASE_EDITORIAL}}
-            className="mt-2.5 pt-2 border-t border-[#E7E9F1]/80 flex items-center justify-between gap-2"
+            className="mt-2 pt-1.5 border-t border-[#E7E9F1]/80 flex items-center justify-between gap-2"
           >
             <button
               type="button"
               onClick={onActionClick}
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-md py-0.5"
+              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] active:scale-95 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-lg px-2 py-2 -ml-2 min-h-[40px]"
             >
               <span>{actionLabel}</span>
               <ArrowRight
@@ -208,7 +208,7 @@ export function AvatarSpeechBubble({
             </button>
 
             <span className="text-[11px] text-[#64748B] whitespace-nowrap">
-              Click Pratik to replay
+              Tap Pratik to replay
             </span>
           </motion.div>
         )}

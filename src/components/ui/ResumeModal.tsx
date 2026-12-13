@@ -254,7 +254,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                       onClick={() => adjustZoom(-0.15)}
                       disabled={zoom <= 0.75}
                       aria-label="Zoom out"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5F5D73] hover:bg-white hover:text-[#171626] disabled:opacity-35 transition-colors cursor-pointer"
+                      className="inline-flex h-10 w-10 lg:h-8 lg:w-8 items-center justify-center rounded-lg text-[#5F5D73] hover:bg-white hover:text-[#171626] disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       <ZoomOut className="h-4 w-4" />
                     </button>
@@ -266,7 +266,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                       onClick={() => adjustZoom(0.15)}
                       disabled={zoom >= 1.6}
                       aria-label="Zoom in"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5F5D73] hover:bg-white hover:text-[#171626] disabled:opacity-35 transition-colors cursor-pointer"
+                      className="inline-flex h-10 w-10 lg:h-8 lg:w-8 items-center justify-center rounded-lg text-[#5F5D73] hover:bg-white hover:text-[#171626] disabled:opacity-35 transition-colors cursor-pointer"
                     >
                       <ZoomIn className="h-4 w-4" />
                     </button>
@@ -278,7 +278,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[40px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(214,51,108,0.34)]"
+                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(214,51,108,0.34)]"
                 >
                   {downloaded ? (
                     <>
@@ -298,7 +298,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume preview"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] hover:text-[#171626] hover:border-[#6455E8]/45 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] hover:text-[#171626] hover:border-[#6455E8]/45 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -336,7 +336,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 href={RESUME_PDF_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white px-3.5 py-2 min-h-[40px] text-xs font-medium text-[#171626] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 min-h-[44px] text-xs font-medium text-[#171626] transition-all"
               >
                 <span>Open Full PDF</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
@@ -347,7 +347,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="inline-flex sm:hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2 min-h-[40px] text-xs font-semibold text-white transition-all cursor-pointer shadow-[0_8px_18px_-4px_rgba(214,51,108,0.34)]"
+                  className="inline-flex sm:hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-all cursor-pointer shadow-[0_8px_18px_-4px_rgba(214,51,108,0.34)]"
                 >
                   {downloaded ? (
                     <>
@@ -365,7 +365,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="hidden sm:inline-flex items-center rounded-xl border border-[#E8E5EE] bg-white hover:bg-[#F8F7FA] px-4 py-2 min-h-[40px] text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center rounded-xl border border-[#E8E5EE] bg-white hover:bg-[#F8F7FA] active:scale-[0.98] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-all cursor-pointer"
                 >
                   Close Preview
                 </button>

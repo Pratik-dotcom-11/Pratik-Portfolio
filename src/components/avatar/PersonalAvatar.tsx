@@ -62,7 +62,7 @@ export function PersonalAvatar({
   return (
     <aside
       aria-label="Personal portfolio guide"
-      className="pointer-events-none fixed bottom-4 right-4 sm:bottom-5 sm:right-5 lg:bottom-6 lg:right-6 z-40 max-w-[calc(100vw-2rem)]"
+      className="pointer-events-none fixed bottom-3 right-3 sm:bottom-5 sm:right-5 lg:bottom-6 lg:right-6 z-40 max-w-[calc(100vw-1.5rem)]"
     >
       <AnimatePresence mode="wait">
         {isDismissed ? (
@@ -76,9 +76,8 @@ export function PersonalAvatar({
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.85, y: 12}}
             transition={{duration: 0.25, ease: EASE_EDITORIAL}}
-            whileHover={prefersReducedMotion ? undefined : {scale: 1.06, y: -2}}
             whileTap={prefersReducedMotion ? undefined : {scale: 0.94}}
-            className="pointer-events-auto group flex items-center gap-2 rounded-2xl border border-[#E7E9F1] bg-white/96 p-1.5 pr-3 shadow-[0_12px_30px_-8px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+            className="pointer-events-auto group flex items-center gap-2 rounded-2xl border border-[#E7E9F1] bg-white/96 p-1.5 pr-3.5 min-h-[48px] shadow-[0_12px_30px_-8px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/50 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
           >
             <span className="h-9 w-9 overflow-hidden rounded-xl border border-[#6455E8]/30 bg-[#F7F8FC] shrink-0">
               <img
@@ -134,11 +133,10 @@ export function PersonalAvatar({
                   title="Show message"
                   initial={prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.8}}
                   animate={{opacity: 1, scale: 1}}
-                  whileHover={prefersReducedMotion ? undefined : {scale: 1.08}}
-                  whileTap={prefersReducedMotion ? undefined : {scale: 0.94}}
-                  className="absolute -top-2 -left-2 z-20 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_18px_-4px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  whileTap={prefersReducedMotion ? undefined : {scale: 0.92}}
+                  className="absolute -top-3.5 -left-3.5 lg:-top-2.5 lg:-left-2.5 z-20 inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-2xl lg:rounded-xl border border-[#E7E9F1] bg-white text-[#6455E8] shadow-[0_8px_18px_-4px_rgba(21,23,44,0.18)] hover:border-[#6455E8]/60 hover:bg-[#F7F8FC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
-                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  <MessageSquare className="h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
                 </motion.button>
               )}
 

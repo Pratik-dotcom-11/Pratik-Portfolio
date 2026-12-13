@@ -125,13 +125,13 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
           Pick any interest on the left—or choose a scene below—to explore and interact with Pratik&apos;s animated stories.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           {HOBBY_SCENES.map((hobby) => (
             <button
               key={hobby.id}
               type="button"
               onClick={() => onSelectHobby(hobby.id)}
-              className="rounded-xl border border-[#E8E5EE] bg-white px-3 py-1.5 min-h-[38px] text-xs font-medium text-[#171626] hover:border-[#6455E8] hover:text-[#6455E8] transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+              className="rounded-xl border border-[#E8E5EE] bg-white px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] hover:border-[#6455E8] hover:text-[#6455E8] active:scale-[0.97] transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
             >
               {hobby.title}
             </button>

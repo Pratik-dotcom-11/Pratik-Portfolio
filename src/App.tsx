@@ -27,7 +27,7 @@ export default function App() {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <SectionContextManager>
-          <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626]">
+          <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626] overflow-x-clip">
           <PortfolioIntro
             onExitStart={() => setHeroReady(true)}
             onComplete={() => setHeroReady(true)}
@@ -65,21 +65,21 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#5F5D73]">
-                <a href="#about" className="hover:text-[#171626] transition-colors">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#5F5D73]">
+                <a href="#about" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
                   About
                 </a>
-                <a href="#projects" className="hover:text-[#171626] transition-colors">
+                <a href="#projects" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
                   Projects
                 </a>
-                <a href="#beyond-the-code" className="hover:text-[#171626] transition-colors">
+                <a href="#beyond-the-code" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
                   Interests
                 </a>
                 <a
                   href={PERSONAL_INFO.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#6455E8] transition-colors"
+                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors"
                 >
                   GitHub
                 </a>
@@ -87,7 +87,7 @@ export default function App() {
                   href={PERSONAL_INFO.links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#D6336C] transition-colors"
+                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D6336C] transition-colors"
                 >
                   LinkedIn
                 </a>
@@ -95,20 +95,20 @@ export default function App() {
                   href={PERSONAL_INFO.links.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#E1306C] transition-colors"
+                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#E1306C] transition-colors"
                 >
                   Instagram
                 </a>
                 <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="hover:text-[#D97706] transition-colors"
+                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D97706] transition-colors"
                 >
                   Email
                 </a>
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="hover:text-[#059669] transition-colors cursor-pointer"
+                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#059669] transition-colors cursor-pointer"
                 >
                   Resume
                 </button>

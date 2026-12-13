@@ -381,7 +381,7 @@ export function FootballScene() {
                 key={key}
                 type="button"
                 onClick={() => triggerKick(key)}
-                className={`rounded-lg px-2.5 py-1.5 min-h-[34px] text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#34D399] text-[#052315] font-semibold shadow-sm'
                     : 'bg-white/10 text-emerald-50 border border-white/15 hover:border-emerald-300/50'

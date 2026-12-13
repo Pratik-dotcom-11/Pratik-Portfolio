@@ -366,7 +366,7 @@ export function TravellingScene() {
               key={spot.id}
               type="button"
               onClick={() => selectSpot(idx)}
-              className={`rounded-lg px-2.5 py-1.5 min-h-[34px] text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 idx === spotIdx
                   ? 'bg-sky-400 text-[#091529] font-semibold shadow-sm'
                   : 'bg-white/10 text-sky-100 border border-white/15 hover:border-sky-300/50'

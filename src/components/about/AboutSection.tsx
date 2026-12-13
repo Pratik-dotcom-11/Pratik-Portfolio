@@ -4,7 +4,14 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {motion} from 'motion/react';
 import {PERSONAL_INFO} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
-import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
+import {
+  cardReveal,
+  EASE_EDITORIAL,
+  fadeUp,
+  slideRight,
+  staggerChildren,
+  VIEWPORT_ONCE,
+} from '../../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -95,16 +102,16 @@ export function AboutSection() {
           {/* Editorial Left Column */}
           <div className="lg:col-span-7">
             <motion.p
-              initial={{opacity: 0, y: 10}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
               className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-2.5"
             >
               About Me
             </motion.p>
 
-            <MaskHeading delay={0.05}>
+            <MaskHeading delay={0.08}>
               <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.025em] text-[#171626]">
                 Beyond{' '}
                 <em className="font-serif italic font-medium gradient-text-editorial pr-1">
@@ -113,70 +120,66 @@ export function AboutSection() {
               </h2>
             </MaskHeading>
 
-            <div className="mt-5 sm:mt-6 space-y-4 max-w-2xl">
+            <motion.div
+              variants={staggerChildren(0.11, 0.14)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="mt-5 sm:mt-6 space-y-4 max-w-2xl"
+            >
               <motion.p
-                initial={{opacity: 0, y: 18}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.54, delay: 0.12, ease: EASE_EDITORIAL}}
+                variants={fadeUp}
                 className="text-xl sm:text-2xl lg:text-[25px] font-semibold leading-[1.36] tracking-[-0.015em] text-[#171626]"
               >
                 {LEAD_STATEMENT}
               </motion.p>
 
               <motion.p
-                initial={{opacity: 0, y: 16}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.52, delay: 0.2, ease: EASE_EDITORIAL}}
+                variants={fadeUp}
                 className="text-base sm:text-lg leading-[1.65] text-[#6455E8] font-medium"
               >
                 {HIGHLIGHT_STATEMENT}
               </motion.p>
-            </div>
+            </motion.div>
 
-            <div className="mt-9 pt-7 border-t border-[#E8E5EE] grid grid-cols-1 sm:grid-cols-2 gap-7 max-w-2xl">
-              <motion.div
-                initial={{opacity: 0, y: 16}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.5, delay: 0.26, ease: EASE_EDITORIAL}}
-              >
+            <motion.div
+              variants={staggerChildren(0.11, 0.24)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="mt-9 pt-7 border-t border-[#E8E5EE] grid grid-cols-1 sm:grid-cols-2 gap-7 max-w-2xl"
+            >
+              <motion.div variants={fadeUp}>
                 <h3 className="text-sm font-semibold text-[#171626]">How I Approach Problems</h3>
                 <p className="mt-2 text-sm text-[#5F5D73] leading-[1.6]">
                   Start with the core user need, ship a working prototype early, and refine clarity.
                 </p>
               </motion.div>
-              <motion.div
-                initial={{opacity: 0, y: 16}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.5, delay: 0.34, ease: EASE_EDITORIAL}}
-              >
+              <motion.div variants={fadeUp}>
                 <h3 className="text-sm font-semibold text-[#171626]">What I&apos;m Learning Next</h3>
                 <p className="mt-2 text-sm text-[#5F5D73] leading-[1.6]">
                   Full-stack TypeScript, Next.js, database systems, and applied AI workflows.
                 </p>
               </motion.div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right Editorial Ledger Column */}
           <motion.div
-            initial={{opacity: 0, y: 24, scale: 0.98}}
-            whileInView={{opacity: 1, y: 0, scale: 1}}
+            variants={cardReveal}
+            initial="hidden"
+            whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            transition={{duration: 0.6, delay: 0.14, ease: EASE_EDITORIAL}}
             className="lg:col-span-5"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial transition-all duration-300 hover:border-[#6455E8]/35">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial transition-all duration-300 lg:hover:border-[#6455E8]/35">
               {/* Self-drawing top hairline accent */}
               <motion.span
                 aria-hidden="true"
                 initial={{scaleX: 0}}
                 whileInView={{scaleX: 1}}
                 viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.75, delay: 0.2, ease: EASE_EDITORIAL}}
+                transition={{duration: 0.8, delay: 0.2, ease: EASE_EDITORIAL}}
                 className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gradient-to-r from-[#6455E8] via-[#D6336C] to-[#F59E0B]"
               />
 
@@ -187,18 +190,17 @@ export function AboutSection() {
                 <span className="text-xs font-medium text-[#D6336C]">Kolkata · India</span>
               </div>
 
-              <dl className="mt-2 divide-y divide-[#E8E5EE]">
-                {LEDGER_ROWS.map((row, idx) => (
+              <motion.dl
+                variants={staggerChildren(0.08, 0.22)}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE}
+                className="mt-2 divide-y divide-[#E8E5EE]"
+              >
+                {LEDGER_ROWS.map((row) => (
                   <motion.div
                     key={row.label}
-                    initial={{opacity: 0, x: 10}}
-                    whileInView={{opacity: 1, x: 0}}
-                    viewport={VIEWPORT_ONCE}
-                    transition={{
-                      duration: 0.42,
-                      delay: 0.22 + idx * 0.055,
-                      ease: EASE_EDITORIAL,
-                    }}
+                    variants={slideRight}
                     className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4"
                   >
                     <dt className="text-xs font-medium text-[#5F5D73] shrink-0">{row.label}</dt>
@@ -211,7 +213,7 @@ export function AboutSection() {
                     </dd>
                   </motion.div>
                 ))}
-              </dl>
+              </motion.dl>
             </div>
           </motion.div>
         </div>

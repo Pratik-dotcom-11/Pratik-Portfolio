@@ -5,7 +5,14 @@ import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {SKILL_GROUPS} from '../../data/portfolioData';
 import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
 import {MaskHeading} from '../ui/MotionPrimitives';
-import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
+import {
+  cardReveal,
+  EASE_EDITORIAL,
+  fadeUp,
+  SPRING_TACTILE,
+  staggerChildren,
+  VIEWPORT_ONCE,
+} from '../../lib/motion';
 
 const GROUP_THEMES: Record<
   string,
@@ -129,15 +136,15 @@ export function SkillsSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <motion.p
-              initial={{opacity: 0, y: 10}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
               className="text-xs font-semibold tracking-[0.14em] uppercase text-[#047857] mb-3"
             >
               Skills &amp; Technologies
             </motion.p>
-            <MaskHeading delay={0.05}>
+            <MaskHeading delay={0.08}>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] max-w-2xl">
                 Tools Used in Real Builds{' '}
                 <em className="font-serif italic font-medium gradient-text-editorial pr-1">
@@ -148,10 +155,10 @@ export function SkillsSection() {
           </div>
 
           <motion.div
-            initial={{opacity: 0, y: 12}}
-            whileInView={{opacity: 1, y: 0}}
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            transition={{duration: 0.48, delay: 0.12, ease: EASE_EDITORIAL}}
             role="group"
             aria-label="Filter by familiarity level"
             className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#E8E5EE] bg-[#F1EEFF]/80 shadow-[0_6px_18px_-6px_rgba(23,22,38,0.1)] w-full sm:w-auto self-start lg:self-auto"
@@ -163,7 +170,7 @@ export function SkillsSection() {
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`relative flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[40px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active ? 'text-white' : 'text-[#5F5D73] hover:text-[#171626]'
                   }`}
                 >
@@ -183,10 +190,10 @@ export function SkillsSection() {
 
         {/* Category Filter Bar with Spring Active Indicator */}
         <motion.div
-          initial={{opacity: 0, y: 12}}
-          whileInView={{opacity: 1, y: 0}}
+          variants={staggerChildren(0.06, 0.12)}
+          initial="hidden"
+          whileInView="visible"
           viewport={VIEWPORT_ONCE}
-          transition={{duration: 0.48, delay: 0.16, ease: EASE_EDITORIAL}}
           role="tablist"
           aria-label="Skill categories"
           className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-[#E8E5EE] pb-4 sm:pb-5"
@@ -194,13 +201,14 @@ export function SkillsSection() {
           {[{id: 'all', label: 'All Categories'}, ...SKILL_GROUPS].map((group) => {
             const active = selectedCategory === group.id;
             return (
-              <button
+              <motion.button
                 key={group.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                variants={fadeUp}
                 onClick={() => setSelectedCategory(group.id)}
-                className={`relative px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'text-white'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
@@ -214,7 +222,7 @@ export function SkillsSection() {
                   />
                 )}
                 <span className="relative z-10">{group.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </motion.div>
@@ -224,10 +232,10 @@ export function SkillsSection() {
       <AnimatePresence mode="wait">
         <motion.div
           key={`${selectedCategory}-${tierFilter}`}
-          initial={{opacity: 0, y: 10}}
+          initial={{opacity: 0, y: 12}}
           animate={{opacity: 1, y: 0}}
           exit={{opacity: 0, y: -6}}
-          transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
+          transition={{duration: 0.24, ease: EASE_EDITORIAL}}
           className="relative mt-10 space-y-12"
         >
           {visibleGroups.map((group, groupIndex) => {
@@ -238,7 +246,13 @@ export function SkillsSection() {
             const repeatedHalf = Array.from({length: repeatCount}, () => group.items).flat();
 
             return (
-              <div key={group.id}>
+              <motion.div
+                key={group.id}
+                variants={cardReveal}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE}
+              >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-4">
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#E8E5EE]/80">
                     <div className="flex items-center gap-3">
@@ -300,12 +314,12 @@ export function SkillsSection() {
                           return (
                             <article
                               key={`${group.id}-${halfIdx}-${itemIdx}-${item.name}`}
-                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 ${theme.hoverBorder}`}
+                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-transform duration-300 lg:hover:-translate-y-1.5 ${theme.hoverBorder}`}
                             >
                               {/* Official Graphical Logo Showcase Pedestal */}
                               <div className="relative flex items-center justify-center">
                                 <div
-                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_6px_16px_-8px_rgba(23,22,38,0.14)] transition-transform duration-300 ease-out group-hover/card:scale-110 group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
+                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_6px_16px_-8px_rgba(23,22,38,0.14)] transition-transform duration-300 ease-out lg:group-hover/card:scale-110 lg:group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
                                 >
                                   <SkillBrandLogo name={item.name} className="h-11 w-11" />
                                 </div>
@@ -339,7 +353,7 @@ export function SkillsSection() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </motion.div>

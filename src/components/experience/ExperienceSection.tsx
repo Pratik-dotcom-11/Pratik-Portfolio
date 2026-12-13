@@ -2,7 +2,7 @@ import {useRef} from 'react';
 import {motion, useInView} from 'motion/react';
 import {EXPERIENCE_TIMELINE} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
-import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
+import {cardReveal, EASE_EDITORIAL, fadeUp, VIEWPORT_ONCE} from '../../lib/motion';
 
 const NODE_ACCENTS = [
   {ring: 'ring-[#F1EEFF] border-[#6455E8]', period: 'text-[#6455E8]', org: 'text-[#D6336C]', dot: 'bg-[#6455E8]'},
@@ -29,16 +29,16 @@ export function ExperienceSection() {
           {/* Left Sticky Header */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <motion.p
-              initial={{opacity: 0, y: 10}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
               className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6455E8] mb-2.5"
             >
               Education &amp; Journey
             </motion.p>
 
-            <MaskHeading delay={0.05}>
+            <MaskHeading delay={0.08}>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.025em] leading-[1.12] text-[#171626]">
                 Foundations, Hackathons{' '}
                 <em className="font-serif italic font-medium gradient-text-editorial pr-1">
@@ -48,10 +48,10 @@ export function ExperienceSection() {
             </MaskHeading>
 
             <motion.p
-              initial={{opacity: 0, y: 14}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.5, delay: 0.16, ease: EASE_EDITORIAL}}
               className="mt-4 text-[15px] sm:text-base text-[#5F5D73] leading-[1.7]"
             >
               An honest record of my academic path at JIS University, collaborative hackathon
@@ -91,10 +91,11 @@ export function ExperienceSection() {
                 return (
                   <motion.div
                     key={item.title}
-                    initial={{opacity: 0, y: 22}}
-                    whileInView={{opacity: 1, y: 0}}
+                    variants={cardReveal}
+                    initial="hidden"
+                    whileInView="visible"
                     viewport={VIEWPORT_ONCE}
-                    transition={{duration: 0.52, delay: index * 0.08, ease: EASE_EDITORIAL}}
+                    transition={{duration: 0.72, delay: index * 0.1, ease: EASE_EDITORIAL}}
                     className="relative"
                   >
                     <motion.span
@@ -106,12 +107,12 @@ export function ExperienceSection() {
                         type: 'spring',
                         stiffness: 420,
                         damping: 22,
-                        delay: 0.08 + index * 0.08,
+                        delay: 0.1 + index * 0.1,
                       }}
                       className={`absolute -left-[25px] sm:-left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 bg-white ring-4 ${accent.ring}`}
                     />
 
-                    <div className="group rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial hover:border-[#D6336C]/45 hover:-translate-y-0.5 transition-all duration-200">
+                    <div className="group rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial lg:hover:border-[#D6336C]/45 lg:hover:-translate-y-0.5 transition-all duration-200">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className={`font-semibold ${accent.period}`}>
                           <span className="text-[#5F5D73] font-medium mr-2 tabular-nums">
@@ -122,7 +123,7 @@ export function ExperienceSection() {
                         <span className="text-[#5F5D73] font-medium">{item.type}</span>
                       </div>
 
-                      <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.015em] text-[#171626] group-hover:text-[#6455E8] transition-colors">
+                      <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.015em] text-[#171626] lg:group-hover:text-[#6455E8] transition-colors">
                         {item.title}
                       </h3>
                       <p className={`mt-1 text-sm font-medium ${accent.org}`}>

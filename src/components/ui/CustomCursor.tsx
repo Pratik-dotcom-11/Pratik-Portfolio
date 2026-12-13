@@ -40,7 +40,11 @@ export function CustomCursor() {
     if (!enabled) return;
 
     const handleMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse') {
+        visibleRef.current = false;
+        setVisible(false);
+        return;
+      }
       rawX.set(e.clientX);
       rawY.set(e.clientY);
       if (!visibleRef.current) {
@@ -53,7 +57,13 @@ export function CustomCursor() {
     };
 
     const handleDown = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') setPressed(true);
+      if (e.pointerType === 'mouse') {
+        setPressed(true);
+      } else {
+        visibleRef.current = false;
+        setVisible(false);
+        setPressed(false);
+      }
     };
 
     const handleUp = () => setPressed(false);

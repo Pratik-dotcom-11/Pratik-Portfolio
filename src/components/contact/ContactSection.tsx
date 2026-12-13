@@ -4,7 +4,14 @@ import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
 import {siGithub, siGmail, siInstagram} from 'simple-icons';
 import {PERSONAL_INFO} from '../../data/portfolioData';
 import {MagneticWrap, MaskHeading} from '../ui/MotionPrimitives';
-import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
+import {
+  cardReveal,
+  EASE_EDITORIAL,
+  fadeUp,
+  slideLeft,
+  staggerChildren,
+  VIEWPORT_ONCE,
+} from '../../lib/motion';
 
 const DECORATIVE_ACCENTS = [
   {top: '14%', left: '7%', size: 8, color: '#B6A7FF'},
@@ -144,15 +151,15 @@ export function ContactSection() {
           {/* Left Editorial Column */}
           <div className="lg:col-span-5">
             <motion.p
-              initial={{opacity: 0, y: 10}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.44, ease: EASE_EDITORIAL}}
               className="text-xs font-semibold tracking-[0.14em] uppercase text-[#D6336C] mb-2.5"
             >
               Contact
             </motion.p>
-            <MaskHeading delay={0.05}>
+            <MaskHeading delay={0.08}>
               <h2 className="font-display text-3xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.025em] text-[#171626] leading-[1.06]">
                 Have an Idea? Let&apos;s{' '}
                 <em className="font-serif italic font-medium gradient-text-editorial pr-1">
@@ -161,10 +168,10 @@ export function ContactSection() {
               </h2>
             </MaskHeading>
             <motion.p
-              initial={{opacity: 0, y: 14}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={slideLeft}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.5, delay: 0.14, ease: EASE_EDITORIAL}}
               className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.7] max-w-md"
             >
               I&apos;m always interested in connecting with developers, exploring interesting ideas,
@@ -172,20 +179,20 @@ export function ContactSection() {
             </motion.p>
 
             <motion.div
-              initial={{opacity: 0, y: 14}}
-              whileInView={{opacity: 1, y: 0}}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.5, delay: 0.22, ease: EASE_EDITORIAL}}
               className="mt-6 flex flex-wrap items-center gap-3"
             >
               <MagneticWrap>
                 <a
                   href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-5 py-3 min-h-[44px] text-sm font-semibold text-white transition-all shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.97] px-5 py-3 min-h-[46px] text-sm font-semibold text-white transition-all shadow-[0_12px_26px_-6px_rgba(214,51,108,0.34),0_6px_14px_-4px_rgba(100,85,232,0.24)]"
                 >
                   <span>Write an Email</span>
                   <ArrowUpRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="h-4 w-4 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </a>
@@ -200,21 +207,24 @@ export function ContactSection() {
 
           {/* Right Upgraded Contact Applications Grid */}
           <div className="lg:col-span-7">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+            <motion.div
+              variants={staggerChildren(0.1, 0.08)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch"
+            >
               {/* Gmail / Email Card */}
               <motion.div
-                initial={{opacity: 0, y: 20}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.48, delay: 0.08, ease: EASE_EDITORIAL}}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#EA4335]/45 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                variants={cardReveal}
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#EA4335]/45 lg:hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
                     floatDelay="0s"
                     tileClassName="border-[#FECACA]/80 bg-[#FEF2F2]"
                     pulseRingColor="rgba(234, 67, 53, 0.45)"
-                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(234,67,53,0.34)]"
+                    hoverShadowClassName="lg:group-hover:shadow-[0_10px_22px_-6px_rgba(234,67,53,0.34)]"
                   >
                     <GmailAppIcon />
                   </FloatingAppIconBadge>
@@ -222,7 +232,7 @@ export function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] active:scale-95 px-3 py-1.5 min-h-[34px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] active:scale-95 px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {copied ? (
@@ -254,19 +264,19 @@ export function ContactSection() {
                   </button>
                 </div>
 
-                <div className="mt-5 min-w-0">
+                <div className="mt-4 min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#EA4335]">
                     Gmail
                   </p>
                   <a
                     href={`mailto:${PERSONAL_INFO.links.email}`}
-                    className="mt-1 block font-display text-base sm:text-[17px] font-semibold text-[#171626] hover:text-[#EA4335] transition-colors truncate"
+                    className="mt-1 inline-flex items-center min-h-[44px] w-full font-display text-base sm:text-[17px] font-semibold text-[#171626] hover:text-[#EA4335] transition-colors truncate"
                   >
                     {PERSONAL_INFO.links.email}
                   </a>
                   <a
                     href={`mailto:${PERSONAL_INFO.links.email}`}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-colors"
+                    className="inline-flex items-center gap-1 min-h-[44px] px-1 -ml-1 text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-colors"
                   >
                     <span>Direct inbox</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -279,23 +289,20 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{opacity: 0, y: 20}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.48, delay: 0.15, ease: EASE_EDITORIAL}}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#6455E8]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                variants={cardReveal}
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#6455E8]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
                     floatDelay="0.6s"
                     tileClassName="border-[#B6A7FF]/55 bg-[#F1EEFF]"
                     pulseRingColor="rgba(100, 85, 232, 0.45)"
-                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(100,85,232,0.34)]"
+                    hoverShadowClassName="lg:group-hover:shadow-[0_10px_22px_-6px_rgba(100,85,232,0.34)]"
                   >
                     <LinkedInAppIcon />
                   </FloatingAppIconBadge>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#6455E8]/40 group-hover:bg-[#F1EEFF] group-hover:text-[#6455E8] transition-colors">
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] lg:group-hover:border-[#6455E8]/40 lg:group-hover:bg-[#F1EEFF] lg:group-hover:text-[#6455E8] transition-colors">
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -303,7 +310,7 @@ export function ContactSection() {
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6455E8]">
                     LinkedIn
                   </p>
-                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] group-hover:text-[#6455E8] transition-colors truncate">
+                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] lg:group-hover:text-[#6455E8] transition-colors truncate">
                     Pratik Ghosh
                   </p>
                   <p className="mt-2 text-xs font-medium text-[#5F5D73]">
@@ -317,23 +324,20 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{opacity: 0, y: 20}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.48, delay: 0.22, ease: EASE_EDITORIAL}}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#171626]/40 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                variants={cardReveal}
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#171626]/40 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
                     floatDelay="1.2s"
                     tileClassName="border-[#E8E5EE] bg-[#F8F7FA]"
                     pulseRingColor="rgba(23, 22, 38, 0.34)"
-                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(23,22,38,0.24)]"
+                    hoverShadowClassName="lg:group-hover:shadow-[0_10px_22px_-6px_rgba(23,22,38,0.24)]"
                   >
                     <GitHubAppIcon />
                   </FloatingAppIconBadge>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#171626]/30 group-hover:bg-[#171626] group-hover:text-white transition-colors">
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] lg:group-hover:border-[#171626]/30 lg:group-hover:bg-[#171626] lg:group-hover:text-white transition-colors">
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -355,23 +359,20 @@ export function ContactSection() {
                 href={PERSONAL_INFO.links.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{opacity: 0, y: 20}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={VIEWPORT_ONCE}
-                transition={{duration: 0.48, delay: 0.29, ease: EASE_EDITORIAL}}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 hover:border-[#E1306C]/50 hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                variants={cardReveal}
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#E1306C]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
                     floatDelay="1.8s"
                     tileClassName="border-[#FBCFE8] bg-[#FDF0F5]"
                     pulseRingColor="rgba(225, 48, 108, 0.45)"
-                    hoverShadowClassName="group-hover:shadow-[0_10px_22px_-6px_rgba(225,48,108,0.34)]"
+                    hoverShadowClassName="lg:group-hover:shadow-[0_10px_22px_-6px_rgba(225,48,108,0.34)]"
                   >
                     <InstagramAppIcon />
                   </FloatingAppIconBadge>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] group-hover:border-[#E1306C]/40 group-hover:bg-[#FDF0F5] group-hover:text-[#E1306C] transition-colors">
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] lg:group-hover:border-[#E1306C]/40 lg:group-hover:bg-[#FDF0F5] lg:group-hover:text-[#E1306C] transition-colors">
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 lg:group-hover:translate-x-0.5 lg:group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </div>
 
@@ -379,7 +380,7 @@ export function ContactSection() {
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#E1306C]">
                     Instagram
                   </p>
-                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] group-hover:text-[#E1306C] transition-colors truncate">
+                  <p className="mt-1 font-display text-base sm:text-[17px] font-semibold text-[#171626] lg:group-hover:text-[#E1306C] transition-colors truncate">
                     @_prytk__
                   </p>
                   <p className="mt-2 text-xs font-medium text-[#5F5D73]">
@@ -387,7 +388,7 @@ export function ContactSection() {
                   </p>
                 </div>
               </motion.a>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

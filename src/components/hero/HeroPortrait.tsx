@@ -57,7 +57,8 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
     rawGlowY.set(py * 72);
   };
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     rawHover.set(0);
     rawRotateX.set(0);
     rawRotateY.set(0);
@@ -73,7 +74,7 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative w-full flex items-center justify-center py-10 sm:py-12 lg:py-2 select-none ${pauseClass}`}
+      className={`relative w-full flex items-center justify-center py-8 sm:py-12 lg:py-2 select-none ${pauseClass}`}
       style={{perspective: 1100}}
     >
       {/* Layer 1: Base breathing studio ambient glow (desktop only, pure CSS GPU loop) */}
@@ -121,7 +122,7 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
         initial={prefersReducedMotion ? {opacity: 0.8} : {opacity: 0, scale: 0.9}}
         animate={ready ? {opacity: 0.8, scale: 1} : {opacity: 0, scale: 0.9}}
         transition={{duration: 0.82, delay: 0.24, ease: EASE_EDITORIAL}}
-        className="hero-orbit-spin pointer-events-none absolute w-[430px] sm:w-[475px] lg:w-[500px] aspect-square"
+        className="hero-orbit-spin pointer-events-none absolute w-[min(340px,calc(100vw-1rem))] sm:w-[465px] lg:w-[500px] aspect-square"
       >
         <circle
           cx="240"

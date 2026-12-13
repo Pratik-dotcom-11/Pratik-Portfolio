@@ -120,6 +120,16 @@ export function AvatarAnimation({
 }: AvatarAnimationProps) {
   const prefersReducedMotion = useReducedMotion();
   const [imageError, setImageError] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setFinePointer(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Preload all 6 consistent poses once so state switches are zero-flicker
   useEffect(() => {
@@ -211,7 +221,7 @@ export function AvatarAnimation({
               }
             : {duration: 0.2}
         }
-        whileHover={prefersReducedMotion ? undefined : {scale: 1.06, y: -5}}
+        whileHover={prefersReducedMotion || !finePointer ? undefined : {scale: 1.06, y: -5}}
         whileTap={prefersReducedMotion ? undefined : {scale: 0.94, y: 0}}
         className="group relative h-[60px] w-[60px] sm:h-[84px] sm:w-[84px] lg:h-[104px] lg:w-[104px] rounded-[22px] sm:rounded-[28px] lg:rounded-[32px] p-[2.5px] bg-gradient-to-br from-[#6455E8] via-[#B6A7FF] to-[#3478F6] shadow-[0_14px_34px_-8px_rgba(100,85,232,0.38),0_4px_12px_-2px_rgba(21,23,44,0.14)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F8FC] will-change-transform"
       >

@@ -43,6 +43,15 @@
     font-family: var(--font-display);
     text-wrap: balance;
   }
+
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  [role='option'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(100, 85, 232, 0.14);
+  }
 }
 
 .font-display,
@@ -96,10 +105,12 @@ em.font-serif.gradient-text-editorial {
     0 12px 26px -10px rgba(23, 22, 38, 0.12);
 }
 
-.shadow-card-editorial:hover {
-  box-shadow:
-    0 2px 6px rgba(23, 22, 38, 0.07),
-    0 18px 34px -12px rgba(100, 85, 232, 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .shadow-card-editorial:hover {
+    box-shadow:
+      0 2px 6px rgba(23, 22, 38, 0.07),
+      0 18px 34px -12px rgba(100, 85, 232, 0.16);
+  }
 }
 
 /* Subtle recessed inner stage depth for framed media containers */
@@ -174,8 +185,13 @@ em.font-serif.gradient-text-editorial {
   will-change: transform;
 }
 
-.marquee-viewport:hover .marquee-track-left,
-.marquee-viewport:hover .marquee-track-right,
+@media (hover: hover) and (pointer: fine) {
+  .marquee-viewport:hover .marquee-track-left,
+  .marquee-viewport:hover .marquee-track-right {
+    animation-play-state: paused;
+  }
+}
+
 .marquee-viewport:focus-within .marquee-track-left,
 .marquee-viewport:focus-within .marquee-track-right {
   animation-play-state: paused;
@@ -257,7 +273,12 @@ em.font-serif.gradient-text-editorial {
   will-change: transform;
 }
 
-.contact-card:hover .contact-icon-pulse,
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover .contact-icon-pulse {
+    animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+}
+
 .contact-card:focus-within .contact-icon-pulse {
   animation: contact-icon-pulse-ring 1.55s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }

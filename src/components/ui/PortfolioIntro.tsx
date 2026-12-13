@@ -43,10 +43,12 @@ export function PortfolioIntro({
   onComplete,
 }: PortfolioIntroProps) {
   const [visible, setVisible] = useState<boolean>(() => willPlayIntro(forceShow));
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
 
+    let rafId = 0;
     // 3.45s cinematic sequence + hold, then 0.80s smooth exit -> ~4.25s total
     const exitTimer = window.setTimeout(() => {
       try {
@@ -54,12 +56,16 @@ export function PortfolioIntro({
       } catch {
         // Ignore storage restrictions in private browsing / iframes
       }
+      setExiting(true);
       onExitStart?.();
-      setVisible(false);
+      rafId = window.requestAnimationFrame(() => {
+        setVisible(false);
+      });
     }, 3450);
 
     return () => {
       window.clearTimeout(exitTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [visible, onExitStart]);
 
@@ -73,7 +79,9 @@ export function PortfolioIntro({
           initial={{opacity: 1}}
           exit={{opacity: 0}}
           transition={{duration: 0.8, ease: EASE_CINEMATIC}}
-          className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#F7F8FC] select-none touch-none overscroll-none"
+          className={`fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#F7F8FC] select-none ${
+            exiting ? 'pointer-events-none touch-auto' : 'touch-none overscroll-none'
+          }`}
         >
           {/* 0.0–0.8s: Pearl-white canvas + subtle electric-indigo radial glow */}
           <motion.div

@@ -59,22 +59,34 @@ export function Navbar({ready = true}: NavbarProps) {
   }, []);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
   const handleNavClick = (id: string) => {
     setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({behavior: 'smooth', block: 'start'});
-    }
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+    });
   };
 
   return (
+    <>
     <motion.header
       initial={{y: -24, opacity: 0}}
       animate={ready ? {y: 0, opacity: 1} : {y: -24, opacity: 0}}
@@ -89,9 +101,9 @@ export function Navbar({ready = true}: NavbarProps) {
         style={{transform: 'scale3d(0, 1, 1)'}}
       />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 relative z-50">
         <div
-          className={`flex items-center justify-between gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-shadow duration-200 ${
+          className={`flex items-center justify-between gap-4 sm:gap-8 rounded-2xl px-4 sm:px-6 h-14 transition-shadow duration-200 ${
             scrolled
               ? 'bg-white/98 border border-[#E8E5EE] shadow-[0_12px_30px_-12px_rgba(23,22,38,0.14)]'
               : 'bg-white/95 border border-[#E8E5EE]/85 shadow-[0_6px_18px_-8px_rgba(23,22,38,0.08)]'
@@ -104,7 +116,7 @@ export function Navbar({ready = true}: NavbarProps) {
               e.preventDefault();
               handleNavClick('home');
             }}
-            className="flex items-center gap-2.5 text-[15px] font-display font-semibold tracking-tight text-[#171626] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-lg px-1 py-1"
+            className="flex items-center gap-2.5 text-[15px] font-display font-semibold tracking-tight text-[#171626] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-lg px-1 py-1.5 min-h-[44px]"
           >
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#B6A7FF]/45 bg-gradient-to-br from-[#F1EEFF] to-[#FDF0F5] text-[11px] font-display font-bold text-[#6455E8] shadow-xs">
               PG
@@ -154,7 +166,7 @@ export function Navbar({ready = true}: NavbarProps) {
                 e.preventDefault();
                 handleNavClick('contact');
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-4 py-2 text-xs sm:text-sm font-medium text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-4px_rgba(214,51,108,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-4 py-2 min-h-[44px] lg:min-h-[40px] text-xs sm:text-sm font-medium text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-4px_rgba(214,51,108,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
               <span>Contact</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -164,37 +176,40 @@ export function Navbar({ready = true}: NavbarProps) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation-drawer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#D6336C]/45 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] active:scale-95 active:bg-[#F8F7FA] transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] cursor-pointer"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </div>
+    </motion.header>
 
-      {/* Animated Mobile Navigation Drawer */}
+      {/* Animated Mobile Navigation Drawer (outside transformed header so fixed inset-0 spans viewport) */}
       <AnimatePresence>
         {mobileOpen && (
           <>
             <motion.div
               initial={{opacity: 0}}
               animate={{opacity: 1}}
-              exit={{opacity: 0}}
-              transition={{duration: 0.15}}
+              exit={{opacity: 0, pointerEvents: 'none'}}
+              transition={{duration: 0.16}}
               onClick={() => setMobileOpen(false)}
               className="fixed inset-0 z-40 bg-[#171626]/40 backdrop-blur-xs lg:hidden"
               aria-hidden="true"
             />
             <motion.div
+              id="mobile-navigation-drawer"
               initial={{opacity: 0, y: -10}}
               animate={{opacity: 1, y: 0}}
-              exit={{opacity: 0, y: -10}}
-              transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
-              className="relative z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)]"
+              exit={{opacity: 0, y: -10, pointerEvents: 'none'}}
+              transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
+              className="fixed top-[4.5rem] left-0 right-0 z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)]"
             >
-              <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {[...NAV_LINKS, {id: 'contact', label: 'Contact'}].map((item) => {
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
+                {[...NAV_LINKS, {id: 'beyond-the-code', label: 'Interests'}, {id: 'contact', label: 'Contact'}].map((item) => {
                   const isActive = activeSection === item.id;
                   return (
                     <a
@@ -204,10 +219,10 @@ export function Navbar({ready = true}: NavbarProps) {
                         e.preventDefault();
                         handleNavClick(item.id);
                       }}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[44px] text-sm font-medium transition-colors ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[48px] text-[15px] font-medium transition-all active:scale-[0.985] ${
                         isActive
                           ? 'bg-gradient-to-r from-[#F1EEFF] to-[#FDF0F5] text-[#6455E8] border border-[#B6A7FF]/45'
-                          : 'text-[#5F5D73] hover:bg-[#F8F7FA] hover:text-[#171626]'
+                          : 'text-[#5F5D73] active:bg-[#F1EEFF]/70 active:text-[#171626]'
                       }`}
                     >
                       <span>{item.label}</span>
@@ -222,6 +237,6 @@ export function Navbar({ready = true}: NavbarProps) {
           </>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }
