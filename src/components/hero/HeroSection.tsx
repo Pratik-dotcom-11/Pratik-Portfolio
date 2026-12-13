@@ -19,7 +19,7 @@ const ROTATING_TITLES = [
 ];
 
 const HERO_IDENTITY_ITEMS = [
-  {label: 'Academic Program', value: 'B.Tech CSE (AI & ML) · First Year', color: 'text-[#6455E8]'},
+  {label: 'Academic Program', value: 'B.Tech CSE (CORE) · First Year', color: 'text-[#6455E8]'},
   {label: 'Institution', value: 'JIS University, Kolkata', color: 'text-[#D6336C]'},
   {label: 'Primary Focus', value: 'Web Products, SaaS Workflows & Applied AI', color: 'text-[#047857]'},
 ];

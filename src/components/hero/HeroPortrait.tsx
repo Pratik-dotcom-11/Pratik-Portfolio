@@ -321,7 +321,7 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
                         Pratik Ghosh
                       </p>
                       <p className="mt-0.5 text-[11px] sm:text-xs text-[#F1EEFF]">
-                        CSE (AI &amp; ML) · JIS University
+                        CSE (CORE) · JIS University
                       </p>
                     </div>
                     <span className="text-[11px] font-medium text-[#FDE68A] shrink-0">

@@ -9,7 +9,7 @@ import {EASE_EDITORIAL, VIEWPORT_ONCE} from '../../lib/motion';
 gsap.registerPlugin(ScrollTrigger);
 
 const LEAD_STATEMENT =
-  "I'm Pratik Ghosh, a CSE (AI & ML) student at JIS University building practical web and AI products.";
+  "I'm Pratik Ghosh, a CSE (CORE) student at JIS University building practical web and AI products.";
 
 const HIGHLIGHT_STATEMENT =
   'Driven by curiosity and hands-on experimentation, I turn raw ideas into clean, real-world software.';
@@ -19,7 +19,7 @@ const LEDGER_ROWS = [
   {label: 'Institution', value: PERSONAL_INFO.education.institution, accent: false},
   {label: 'Academic Level', value: PERSONAL_INFO.education.level, accent: false},
   {label: 'Location', value: PERSONAL_INFO.education.location, accent: false},
-  {label: 'Core Interests', value: 'Web Engineering · SaaS · AI/ML', accent: true},
+  {label: 'Core Interests', value: 'Web Engineering · SaaS · Applied AI', accent: true},
 ];
 
 export function AboutSection() {

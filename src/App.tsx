@@ -61,7 +61,7 @@ export default function App() {
                   Pratik Ghosh
                 </p>
                 <p className="mt-1 text-xs text-[#5F5D73]">
-                  Kolkata, West Bengal, India · B.Tech CSE (AI &amp; ML), JIS University
+                  Kolkata, West Bengal, India · B.Tech CSE (CORE), JIS University
                 </p>
               </div>
 

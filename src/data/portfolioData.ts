@@ -11,7 +11,7 @@ export const PERSONAL_INFO = {
   aboutDescription:
     'I am an aspiring software developer and computer science student passionate about building meaningful digital products, exploring modern technologies, and transforming ideas into functional applications.',
   education: {
-    degree: 'B.Tech in Computer Science and Engineering (AI & ML)',
+    degree: 'B.Tech in Computer Science and Engineering (CORE)',
     institution: 'JIS University, Kolkata',
     location: 'Kolkata, West Bengal, India',
     level: 'First-year undergraduate student',
@@ -151,7 +151,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       {
         name: 'Artificial Intelligence',
         tier: 'Currently Exploring',
-        note: 'Core specialization in B.Tech CSE and practical integration in tools like Mivo.',
+        note: 'Explored alongside B.Tech CSE (CORE) studies and integrated in tools like Mivo.',
       },
       {
         name: 'Machine Learning',
@@ -287,13 +287,13 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
 export const EXPERIENCE_TIMELINE = [
   {
     period: 'Present · First-Year Undergraduate',
-    title: 'B.Tech in Computer Science and Engineering (AI & ML)',
+    title: 'B.Tech in Computer Science and Engineering (CORE)',
     organization: 'JIS University, Kolkata',
     type: 'Academic Foundation',
     description:
       'Building a strong foundation in computer science fundamentals, programming in C and Python, and exploring Artificial Intelligence and Machine Learning alongside practical web engineering.',
     points: [
-      'Computer Science & Engineering curriculum with AI & ML specialization',
+      'Computer Science & Engineering (CORE) curriculum fundamentals',
       'Translating core programming concepts into full-stack web products',
     ],
   },
