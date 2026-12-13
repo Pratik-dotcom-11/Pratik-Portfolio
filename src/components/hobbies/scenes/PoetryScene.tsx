@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 interface Stanza {
   id: string;
@@ -40,10 +46,10 @@ const STANZAS: Stanza[] = [
 ];
 
 const MOTES = [
-  {x: 150, y: 120, r: 2.5, delay: 0},
-  {x: 240, y: 95, r: 2, delay: 0.8},
-  {x: 560, y: 110, r: 3, delay: 0.4},
-  {x: 640, y: 165, r: 2.2, delay: 1.2},
+  {x: 85, y: 55, r: 2.5, delay: 0},
+  {x: 170, y: 35, r: 2, delay: 0.8},
+  {x: 265, y: 48, r: 3, delay: 0.4},
+  {x: 340, y: 80, r: 2.2, delay: 1.2},
 ];
 
 export function PoetryScene() {
@@ -77,13 +83,12 @@ export function PoetryScene() {
         <p className="font-medium">Choose a stanza for Pratik to ink</p>
       </div>
 
-      {/* Main Split Visual Stage: Pratik Writing on Left + Verse Card on Right (stacks cleanly on tiny screens) */}
+      {/* Main Split Visual Stage */}
       <div className="relative flex-1 grid grid-cols-1 sm:grid-cols-12 items-center gap-3 px-3 sm:px-5 py-2">
-        {/* Left/Center SVG Stage with Pratik Writing at His Desk */}
         <div className="sm:col-span-6 flex items-center justify-center">
           <svg
-            viewBox="90 150 325 275"
-            className="w-full max-w-[300px] sm:max-w-full h-auto max-h-[210px] sm:max-h-[285px]"
+            viewBox="0 0 380 285"
+            className="w-full max-w-[300px] sm:max-w-full h-auto max-h-[220px] sm:max-h-[285px]"
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label="Pratik stickman seated at a candlelit desk writing poetry in an open notebook"
@@ -96,13 +101,13 @@ export function PoetryScene() {
               </radialGradient>
             </defs>
 
-            <circle cx="255" cy="295" r="150" fill="url(#po-glow)" />
+            <circle cx="195" cy="160" r="150" fill="url(#po-glow)" />
 
             {MOTES.map((m, idx) => (
               <motion.circle
                 key={idx}
-                cx={115 + (idx * 75)}
-                cy={185 + (idx % 2) * 30}
+                cx={m.x}
+                cy={m.y}
                 r={m.r}
                 fill={idx % 2 === 0 ? '#FDE68A' : '#F9A8D4'}
                 animate={reduced ? {opacity: 0.55} : {y: [0, -18, 0], opacity: [0.2, 0.85, 0.2]}}
@@ -111,29 +116,29 @@ export function PoetryScene() {
             ))}
 
             {/* Wooden Writing Desk */}
-            <rect x="112" y="346" width="286" height="10" rx="5" fill="#3C234B" stroke="#F472B6" strokeOpacity="0.38" />
-            <line x1="145" y1="356" x2="145" y2="412" stroke="#2D1A3B" strokeWidth="6" strokeLinecap="round" />
-            <line x1="365" y1="356" x2="365" y2="412" stroke="#2D1A3B" strokeWidth="6" strokeLinecap="round" />
+            <rect x="46" y="212" width="292" height="10" rx="5" fill="#3C234B" stroke="#F472B6" strokeOpacity="0.38" />
+            <line x1="78" y1="222" x2="78" y2="274" stroke="#2D1A3B" strokeWidth="6" strokeLinecap="round" />
+            <line x1="306" y1="222" x2="306" y2="274" stroke="#2D1A3B" strokeWidth="6" strokeLinecap="round" />
 
             {/* Warm Candle & Flame */}
             <g>
-              <rect x="352" y="324" width="12" height="22" rx="2" fill="#FEF3C7" />
+              <rect x="292" y="190" width="12" height="22" rx="2" fill="#FEF3C7" />
               <motion.path
-                d="M 358 310 Q 363 318 358 323 Q 353 318 358 310 Z"
+                d="M 298 176 Q 303 184 298 189 Q 293 184 298 176 Z"
                 fill="#FBBF24"
                 animate={reduced ? undefined : {scaleY: [1, 1.18, 0.94, 1], opacity: [0.88, 1, 0.85]}}
                 transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
-                style={{transformOrigin: '358px 323px'}}
+                style={{transformOrigin: '298px 189px'}}
               />
-              <circle cx="358" cy="316" r="24" fill="#FBBF24" opacity="0.18" />
+              <circle cx="298" cy="182" r="24" fill="#FBBF24" opacity="0.18" />
             </g>
 
             {/* Open Notebook */}
             <g>
-              <path d="M 244 344 L 332 344 L 324 334 L 252 334 Z" fill="#FFFDF5" stroke="#F472B6" strokeWidth="1.2" />
+              <path d="M 184 210 L 272 210 L 264 200 L 192 200 Z" fill="#FFFDF5" stroke="#F472B6" strokeWidth="1.2" />
               <motion.path
                 key={`ink-${inkSeq}`}
-                d="M 260 339 Q 275 337 290 339 T 316 338"
+                d="M 200 205 Q 215 203 230 205 T 256 204"
                 fill="none"
                 stroke="#D6336C"
                 strokeWidth="1.6"
@@ -146,52 +151,58 @@ export function PoetryScene() {
 
             {/* Study Chair */}
             <path
-              d="M 134 274 L 132 336 L 176 336 M 154 336 L 154 398 M 138 398 L 172 398"
+              d="M 76 142 L 74 204 L 118 204 M 96 204 L 96 266 M 80 266 L 114 266"
               fill="none"
               stroke="#5B3873"
-              strokeWidth="5"
+              strokeWidth="5.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* PRATIK WRITING POETRY */}
-            <g>
-              <PratikNameTag x={176} y={202} accent="#F472B6" theme="dark" />
-              <PratikLimb d="M 162 326 L 204 332 L 210 394" stroke="#F8FAFC" width={5.4} />
-              <PratikLimb d="M 156 330 L 196 338 L 202 396" stroke="#E2E8F0" width={5.2} />
-              <path d="M 198 396 L 220 396" stroke="#D6336C" strokeWidth="5.8" strokeLinecap="round" />
-              <PratikLimb d="M 160 328 L 180 266" stroke="#F8FAFC" width={5.8} />
-              <path d="M 171 278 L 184 281" stroke="#D6336C" strokeWidth="4.8" strokeLinecap="round" />
-              <PratikLimb d="M 176 274 L 212 316 L 248 338" stroke="#E2E8F0" width={4.6} />
+            {/* PRATIK WRITING POETRY (Hip anchored at 108, 196) */}
+            <g transform="translate(108, 196)">
+              <PratikNameTag x={10} y={-92} accent="#F472B6" theme="dark" />
 
-              <motion.g
-                style={{transformOrigin: '182px 276px'}}
-                animate={
-                  reduced
-                    ? {rotate: 0}
-                    : isWriting
-                      ? {rotate: [0, -7, 4, -6, 3, 0]}
-                      : {rotate: [0, -2, 0]}
-                }
-                transition={{
-                  duration: isWriting ? 1.15 : 2.8,
-                  repeat: isWriting ? 0 : Infinity,
-                  ease: 'easeInOut',
-                }}
-              >
-                <PratikLimb d="M 182 276 L 222 316 L 268 336" stroke="#F8FAFC" width={4.8} />
-                <path d="M 266 338 L 284 316" stroke="#FDE68A" strokeWidth="2.6" strokeLinecap="round" />
-                <circle cx="266" cy="338" r="2" fill="#F472B6" />
-              </motion.g>
+              {/* Seated Legs */}
+              <PratikLimb d="M 2 0 L 42 6 L 48 64" stroke="#F8FAFC" width={7} />
+              <PratikLimb d="M -4 4 L 34 12 L 40 66" stroke="#E2E8F0" width={6.6} />
+              <path d="M 38 66 L 58 66" stroke="#D6336C" strokeWidth="6.4" strokeLinecap="round" />
 
-              <PratikHead
-                x={186}
-                y={246}
-                mood={isWriting ? 'focused' : 'thoughtful'}
-                facing="right"
-                accentColor="#D6336C"
-                reduced={Boolean(reduced)}
-              />
+              {/* Leaning Torso + Locked Writing Arms + Head */}
+              <PratikJoint x={0} y={0} angle={14} reduced={Boolean(reduced)}>
+                <PratikTorso accentColor="#D6336C" theme="dark" />
+
+                {/* Left Arm resting on notebook margin */}
+                <PratikLimb d="M -6 -32 L 32 -8 L 76 12" stroke="#E2E8F0" width={6} />
+                <circle cx="78" cy="13" r="3.2" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.4" />
+
+                {/* Right Writing Arm + Golden Fountain Pen anchored cleanly to shoulder (6, -32) */}
+                <PratikJoint
+                  x={6}
+                  y={-32}
+                  angle={isWriting ? [0, -4, 3, -4, 2, 0] : [0, -1.5, 0]}
+                  transition={{
+                    duration: isWriting ? 1.15 : 2.8,
+                    repeat: isWriting ? 0 : Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  reduced={Boolean(reduced)}
+                >
+                  <PratikLimb d="M 0 0 L 38 14 L 82 20" stroke="#F8FAFC" width={6.2} />
+                  <circle cx="84" cy="20" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
+                  <path d="M 85 21 L 104 2" stroke="#FDE68A" strokeWidth="2.8" strokeLinecap="round" />
+                  <circle cx="85" cy="21" r="2.2" fill="#F472B6" />
+                </PratikJoint>
+
+                <PratikHead
+                  x={2}
+                  y={-58}
+                  mood={isWriting ? 'focused' : 'thoughtful'}
+                  facing="right"
+                  accentColor="#D6336C"
+                  reduced={Boolean(reduced)}
+                />
+              </PratikJoint>
             </g>
           </svg>
         </div>

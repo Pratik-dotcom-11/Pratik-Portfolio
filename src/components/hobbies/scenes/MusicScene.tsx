@@ -1,6 +1,12 @@
 import {useState} from 'react';
 import {motion, useReducedMotion} from 'motion/react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 type VibeMode = 'lofi' | 'indie' | 'synth';
 
@@ -46,10 +52,10 @@ const EQ_BARS = [
 ];
 
 const NOTES = [
-  {x: 332, y: 205, glyph: '♪', delay: 0},
-  {x: 472, y: 192, glyph: '♫', delay: 0.7},
-  {x: 312, y: 252, glyph: '♫', delay: 1.4},
-  {x: 492, y: 244, glyph: '♪', delay: 2.0},
+  {x: 332, y: 185, glyph: '♪', delay: 0},
+  {x: 472, y: 172, glyph: '♫', delay: 0.7},
+  {x: 312, y: 232, glyph: '♫', delay: 1.4},
+  {x: 492, y: 224, glyph: '♪', delay: 2.0},
 ];
 
 export function MusicScene() {
@@ -65,7 +71,7 @@ export function MusicScene() {
 
       <div className="relative flex-1 flex items-center justify-center px-1 sm:px-2">
         <svg
-          viewBox="90 95 620 315"
+          viewBox="0 0 800 400"
           className="w-full h-full max-h-[290px] sm:max-h-[310px] cursor-pointer"
           preserveAspectRatio="xMidYMid meet"
           onClick={() => {
@@ -83,13 +89,13 @@ export function MusicScene() {
             </radialGradient>
           </defs>
 
-          <circle cx="400" cy="235" r="245" fill="url(#mus-glow)" />
+          <circle cx="400" cy="215" r="245" fill="url(#mus-glow)" />
 
           {[0, 1, 2].map((ring) => (
             <motion.circle
               key={`${vibe}-${ring}`}
               cx="400"
-              cy="224"
+              cy="208"
               r="54"
               fill="none"
               stroke={active.secondary}
@@ -106,7 +112,7 @@ export function MusicScene() {
                 delay: ring * 0.9 * active.speed,
                 ease: 'easeOut',
               }}
-              style={{transformOrigin: '400px 224px'}}
+              style={{transformOrigin: '400px 208px'}}
             />
           ))}
 
@@ -118,7 +124,7 @@ export function MusicScene() {
                 <motion.rect
                   key={`${vibe}-eq-${i}`}
                   x={x}
-                  y={346 - maxH}
+                  y={326 - maxH}
                   width="13"
                   height={maxH}
                   rx="6.5"
@@ -130,14 +136,14 @@ export function MusicScene() {
                     delay: i * 0.04,
                     ease: 'easeInOut',
                   }}
-                  style={{transformOrigin: `${x + 6.5}px 346px`}}
+                  style={{transformOrigin: `${x + 6.5}px 326px`}}
                 />
               );
             })}
           </g>
 
           <motion.path
-            d="M0 326 Q100 288 200 326 T400 326 T600 326 T800 326"
+            d="M0 306 Q100 268 200 306 T400 306 T600 306 T800 306"
             fill="none"
             stroke={active.secondary}
             strokeOpacity="0.45"
@@ -147,59 +153,75 @@ export function MusicScene() {
                 ? undefined
                 : {
                     d: [
-                      'M0 326 Q100 288 200 326 T400 326 T600 326 T800 326',
-                      'M0 326 Q100 364 200 326 T400 326 T600 326 T800 326',
-                      'M0 326 Q100 288 200 326 T400 326 T600 326 T800 326',
+                      'M0 306 Q100 268 200 306 T400 306 T600 306 T800 306',
+                      'M0 306 Q100 344 200 306 T400 306 T600 306 T800 306',
+                      'M0 306 Q100 268 200 306 T400 306 T600 306 T800 306',
                     ],
                   }
             }
             transition={{duration: 2.2 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
           />
 
-          <ellipse cx="400" cy="368" rx="38" ry="8" fill="#090514" opacity="0.65" />
+          <ellipse cx="400" cy="348" rx="38" ry="8" fill="#090514" opacity="0.65" />
 
-          <g>
-            <PratikNameTag x={400} y={168} accent={active.secondary} theme="dark" />
-            <PratikLimb d="M 392 308 L 380 338 L 376 364" stroke="#F8FAFC" width={5.6} />
-            <path d="M 368 364 L 382 364" stroke={active.accent} strokeWidth="6" strokeLinecap="round" />
+          {/* PRATIK LISTENING WITH EARPHONES (Hip anchored at 400, 290) */}
+          <g transform="translate(400, 290)">
+            <PratikNameTag x={0} y={-92} accent={active.secondary} theme="dark" />
 
-            <PratikLimb d="M 408 308 L 420 338 L 424 364" stroke="#F8FAFC" width={5.6} />
-            <motion.path
-              d="M 420 364 L 436 364"
-              stroke={active.accent}
-              strokeWidth="6"
-              strokeLinecap="round"
-              style={{transformOrigin: '422px 364px'}}
-              animate={reduced ? undefined : {rotate: [0, -16, 0]}}
+            {/* Left Supporting Leg */}
+            <PratikLimb d="M -5 0 L -14 28 L -18 54" stroke="#F8FAFC" width={7.2} />
+            <path d="M -24 55 L -11 55" stroke={active.accent} strokeWidth="6.4" strokeLinecap="round" />
+
+            {/* Right Leg + Beat-Tapping Foot locked at ankle (18, 55) */}
+            <PratikLimb d="M 5 0 L 14 28 L 18 54" stroke="#F8FAFC" width={7.2} />
+            <PratikJoint
+              x={16}
+              y={55}
+              angle={[0, -14, 0]}
               transition={{duration: 0.68 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
-            />
-
-            <motion.g
-              style={{transformOrigin: '400px 308px'}}
-              animate={reduced ? undefined : {rotate: [-3, 3, -3], y: [0, 2.5, 0]}}
-              transition={{duration: 1.36 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
             >
-              <PratikLimb d="M 400 256 L 400 308" stroke="#F8FAFC" width={6} />
-              <rect x="383" y="290" width="12" height="17" rx="3" fill="#1E1B4B" stroke={active.secondary} strokeWidth="1.5" />
-              <PratikLimb d="M 396 264 L 372 252 L 378 224" stroke="#F8FAFC" width={4.8} />
-              <PratikLimb d="M 404 264 L 426 284 L 418 304" stroke="#F8FAFC" width={4.8} />
+              <path d="M 0 0 L 15 0" stroke={active.accent} strokeWidth="6.4" strokeLinecap="round" />
+            </PratikJoint>
 
-              <motion.g
-                style={{transformOrigin: '400px 245px'}}
-                animate={reduced ? undefined : {rotate: [-7, 7, -7], y: [0, 3, 0]}}
+            {/* Grooving Upper Body pivoted gently at hip (0, 0) */}
+            <PratikJoint
+              x={0}
+              y={0}
+              angle={[-2.5, 2.5, -2.5]}
+              transition={{duration: 1.36 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
+            >
+              <PratikTorso accentColor={active.accent} theme="dark" />
+              <rect x="-15" y="-14" width="11" height="16" rx="3" fill="#1E1B4B" stroke={active.secondary} strokeWidth="1.5" />
+
+              {/* Left hand holding earphone cup, anchored to shoulder (-9, -32) */}
+              <PratikLimb d="M -9 -32 L -28 -26 L -20 -55" stroke="#F8FAFC" width={6} />
+              <circle cx="-20" cy="-56" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
+
+              {/* Right relaxed arm anchored to shoulder (9, -32) */}
+              <PratikLimb d="M 9 -32 L 24 -12 L 15 4" stroke="#F8FAFC" width={6} />
+              <circle cx="15" cy="5" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
+
+              {/* Head Nodding at exact neck pivot (0, -45) */}
+              <PratikJoint
+                x={0}
+                y={-45}
+                angle={[-5, 5, -5]}
                 transition={{duration: 0.68 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
+                reduced={Boolean(reduced)}
               >
                 <PratikHead
-                  x={400}
-                  y={224}
+                  x={0}
+                  y={-13}
                   mood="vibing"
                   facing="right"
                   earphones
                   accentColor={active.accent}
                   reduced={Boolean(reduced)}
                 />
-              </motion.g>
-            </motion.g>
+              </PratikJoint>
+            </PratikJoint>
           </g>
 
           {NOTES.map((note, idx) => (

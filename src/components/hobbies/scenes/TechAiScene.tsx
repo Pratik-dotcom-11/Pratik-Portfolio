@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 type AiTopic = 'neural' | 'prompt' | 'build';
 
@@ -33,11 +39,11 @@ const TOPICS: Record<AiTopic, TopicSpec> = {
 };
 
 const NODES = [
-  {x: 190, y: 112, color: '#6455E8'},
-  {x: 590, y: 110, color: '#B6A7FF'},
-  {x: 642, y: 224, color: '#38BDF8'},
-  {x: 492, y: 92, color: '#D6336C'},
-  {x: 340, y: 102, color: '#34D399'},
+  {x: 190, y: 82, color: '#6455E8'},
+  {x: 615, y: 80, color: '#B6A7FF'},
+  {x: 668, y: 196, color: '#38BDF8'},
+  {x: 506, y: 60, color: '#D6336C'},
+  {x: 345, y: 74, color: '#34D399'},
 ];
 
 export function TechAiScene() {
@@ -75,7 +81,7 @@ export function TechAiScene() {
 
       <div className="relative flex-1 flex items-center justify-center px-1 sm:px-2">
         <svg
-          viewBox="90 50 620 385"
+          viewBox="0 0 800 420"
           className="w-full h-full max-h-[290px] sm:max-h-[310px] cursor-pointer"
           preserveAspectRatio="xMidYMid meet"
           onClick={() => triggerExperiment()}
@@ -91,31 +97,24 @@ export function TechAiScene() {
           </defs>
 
           <motion.circle
-            cx="455"
-            cy="210"
+            cx="475"
+            cy="190"
             r="210"
             fill="url(#ai-screen-glow)"
             animate={reduced ? undefined : {scale: isBurst ? 1.15 : [0.95, 1.05, 0.95]}}
             transition={{duration: isBurst ? 0.45 : 3.6, repeat: isBurst ? 0 : Infinity}}
-            style={{transformOrigin: '455px 210px'}}
+            style={{transformOrigin: '475px 190px'}}
           />
 
+          {/* Neural Lattice */}
           <g strokeLinecap="round">
             {NODES.map((node, i) => (
               <g key={i}>
-                <line
-                  x1="468"
-                  y1="205"
-                  x2={node.x}
-                  y2={node.y}
-                  stroke="#B6A7FF"
-                  strokeOpacity="0.24"
-                  strokeWidth="1.5"
-                />
+                <line x1="485" y1="176" x2={node.x} y2={node.y} stroke="#B6A7FF" strokeOpacity="0.24" strokeWidth="1.5" />
                 {!reduced && (
                   <motion.line
-                    x1="468"
-                    y1="205"
+                    x1="485"
+                    y1="176"
                     x2={node.x}
                     y2={node.y}
                     stroke={isBurst ? active.accent : node.color}
@@ -134,48 +133,26 @@ export function TechAiScene() {
                   cy={node.y}
                   r="6.5"
                   fill={isBurst ? active.accent : node.color}
-                  animate={
-                    reduced
-                      ? {scale: 1}
-                      : {scale: isBurst ? [1, 1.45, 1] : [0.86, 1.15, 0.86]}
-                  }
-                  transition={{
-                    duration: isBurst ? 0.65 : 2.2,
-                    delay: i * 0.1,
-                    repeat: isBurst ? 0 : Infinity,
-                  }}
+                  animate={reduced ? {scale: 1} : {scale: isBurst ? [1, 1.45, 1] : [0.86, 1.15, 0.86]}}
+                  transition={{duration: isBurst ? 0.65 : 2.2, delay: i * 0.1, repeat: isBurst ? 0 : Infinity}}
                   style={{transformOrigin: `${node.x}px ${node.y}px`}}
                 />
               </g>
             ))}
           </g>
 
+          {/* AI Hexagon Core */}
           <motion.g
             animate={reduced ? undefined : {rotate: 360}}
             transition={{duration: 24, repeat: Infinity, ease: 'linear'}}
-            style={{transformOrigin: '468px 205px'}}
+            style={{transformOrigin: '485px 176px'}}
           >
-            <circle
-              cx="468"
-              cy="205"
-              r="44"
-              fill="none"
-              stroke="#B6A7FF"
-              strokeOpacity="0.4"
-              strokeWidth="1.4"
-              strokeDasharray="6 6"
-            />
-            <polygon
-              points="468,172 496,188 496,222 468,238 440,222 440,188"
-              fill={active.accent}
-              fillOpacity="0.22"
-              stroke="#C4B5FD"
-              strokeWidth="1.8"
-            />
+            <circle cx="485" cy="176" r="44" fill="none" stroke="#B6A7FF" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="6 6" />
+            <polygon points="485,143 513,159 513,193 485,209 457,193 457,159" fill={active.accent} fillOpacity="0.22" stroke="#C4B5FD" strokeWidth="1.8" />
           </motion.g>
           <text
-            x="468"
-            y="210"
+            x="485"
+            y="181"
             textAnchor="middle"
             fill="#F8FAFC"
             fontSize="13"
@@ -185,26 +162,30 @@ export function TechAiScene() {
             AI
           </text>
 
-          <rect x="190" y="348" width="440" height="10" rx="5" fill="#2A2652" stroke="#6455E8" strokeOpacity="0.45" />
-          <line x1="225" y1="358" x2="225" y2="412" stroke="#312E59" strokeWidth="6" strokeLinecap="round" />
-          <line x1="595" y1="358" x2="595" y2="412" stroke="#312E59" strokeWidth="6" strokeLinecap="round" />
+          {/* Desk */}
+          <rect x="175" y="330" width="465" height="10" rx="5" fill="#2A2652" stroke="#6455E8" strokeOpacity="0.45" />
+          <line x1="215" y1="340" x2="215" y2="394" stroke="#312E59" strokeWidth="6" strokeLinecap="round" />
+          <line x1="605" y1="340" x2="605" y2="394" stroke="#312E59" strokeWidth="6" strokeLinecap="round" />
 
-          <rect x="526" y="324" width="18" height="22" rx="3" fill="#E2E8F0" />
-          <path d="M 544 328 Q 552 332 544 340" fill="none" stroke="#E2E8F0" strokeWidth="2.4" />
+          {/* Coffee Mug */}
+          <rect x="546" y="306" width="18" height="22" rx="3" fill="#E2E8F0" />
+          <path d="M 564 310 Q 572 314 564 322" fill="none" stroke="#E2E8F0" strokeWidth="2.4" />
 
+          {/* Ergonomic Chair */}
           <path
-            d="M 225 272 L 222 336 L 268 336 M 245 336 L 245 398 M 228 398 L 264 398"
+            d="M 222 252 L 218 320 L 270 320 M 244 320 L 244 384 M 224 384 L 266 384"
             fill="none"
             stroke="#475569"
-            strokeWidth="5"
+            strokeWidth="5.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
+          {/* Open Glowing Laptop */}
           <g>
-            <path d="M 342 346 L 424 346 L 434 348 L 336 348 Z" fill="#94A3B8" />
+            <path d="M 342 328 L 424 328 L 434 330 L 336 330 Z" fill="#94A3B8" />
             <path
-              d="M 412 346 L 436 286 L 502 286 L 478 346 Z"
+              d="M 412 328 L 436 268 L 502 268 L 478 328 Z"
               fill="#1E1B4B"
               stroke="#C4B5FD"
               strokeWidth="2.2"
@@ -215,49 +196,60 @@ export function TechAiScene() {
               animate={reduced ? undefined : {opacity: [0.55, 1, 0.55]}}
               transition={{duration: 1.4, repeat: Infinity}}
             >
-              <line x1="444" y1="300" x2="482" y2="300" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="439" y1="311" x2="474" y2="311" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="434" y1="322" x2="468" y2="322" stroke="#F472B6" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="430" y1="333" x2="458" y2="333" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="444" y1="282" x2="482" y2="282" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="439" y1="293" x2="474" y2="293" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="434" y1="304" x2="468" y2="304" stroke="#F472B6" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="430" y1="315" x2="458" y2="315" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" />
             </motion.g>
           </g>
 
-          <motion.g
-            animate={reduced ? undefined : isBurst ? {y: [0, -3, 0]} : {y: [0, -1.5, 0]}}
-            transition={{duration: isBurst ? 0.45 : 2.2, repeat: isBurst ? 0 : Infinity}}
-          >
-            <PratikNameTag x={266} y={208} accent={active.accent} theme="dark" />
-            <PratikLimb d="M 250 326 L 298 332 L 306 394" stroke="#F8FAFC" width={5.4} />
-            <PratikLimb d="M 244 330 L 288 338 L 294 396" stroke="#CBD5E1" width={5.2} />
-            <path d="M 294 396 L 316 396" stroke={active.accent} strokeWidth="5.8" strokeLinecap="round" />
-            <PratikLimb d="M 248 328 L 266 266" stroke="#F8FAFC" width={5.8} />
-            <path d="M 258 278 L 270 280" stroke={active.accent} strokeWidth="4.8" strokeLinecap="round" />
+          {/* PRATIK SITTING & TYPING ON LAPTOP (Hip anchored at 254, 312) */}
+          <g transform="translate(254, 312)">
+            <PratikNameTag x={12} y={-92} accent={active.accent} theme="dark" />
 
-            <motion.g
-              style={{transformOrigin: '264px 274px'}}
-              animate={reduced ? undefined : {rotate: isBurst ? [-6, 6, -6, 6, 0] : [0, -3, 0, -3, 0]}}
-              transition={{duration: isBurst ? 0.5 : 1.1, repeat: Infinity, ease: 'easeInOut'}}
-            >
-              <PratikLimb d="M 264 274 L 302 316 L 348 340" stroke="#CBD5E1" width={4.8} />
-            </motion.g>
+            {/* Seated Legs */}
+            <PratikLimb d="M 2 0 L 46 6 L 54 68" stroke="#F8FAFC" width={7} />
+            <PratikLimb d="M -4 4 L 38 12 L 44 70" stroke="#CBD5E1" width={6.6} />
+            <path d="M 42 70 L 64 70" stroke={active.accent} strokeWidth="6.4" strokeLinecap="round" />
 
-            <motion.g
-              style={{transformOrigin: '268px 276px'}}
-              animate={reduced ? undefined : {rotate: isBurst ? [5, -6, 5, -6, 0] : [0, 3, 0, 3, 0]}}
-              transition={{duration: isBurst ? 0.5 : 0.95, repeat: Infinity, ease: 'easeInOut'}}
-            >
-              <PratikLimb d="M 268 276 L 308 318 L 356 342" stroke="#F8FAFC" width={5} />
-            </motion.g>
+            {/* Leaning Torso + Locked Typing Arms + Head */}
+            <PratikJoint x={0} y={0} angle={14} reduced={Boolean(reduced)}>
+              <PratikTorso accentColor={active.accent} theme="dark" />
 
-            <PratikHead
-              x={270}
-              y={246}
-              mood={isBurst ? 'excited' : 'focused'}
-              facing="right"
-              accentColor={active.accent}
-              reduced={Boolean(reduced)}
-            />
-          </motion.g>
+              {/* Left Typing Arm locked to shoulder (-6, -32) */}
+              <PratikJoint
+                x={-6}
+                y={-32}
+                angle={isBurst ? [-4, 3, -4, 3, 0] : [0, -2.5, 0]}
+                transition={{duration: isBurst ? 0.5 : 1.1, repeat: Infinity, ease: 'easeInOut'}}
+                reduced={Boolean(reduced)}
+              >
+                <PratikLimb d="M 0 0 L 38 22 L 82 28" stroke="#CBD5E1" width={6} />
+                <circle cx="84" cy="28" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
+              </PratikJoint>
+
+              {/* Right Typing Arm locked to shoulder (6, -32) */}
+              <PratikJoint
+                x={6}
+                y={-32}
+                angle={isBurst ? [3, -4, 3, -4, 0] : [0, 2.5, 0]}
+                transition={{duration: isBurst ? 0.5 : 0.95, repeat: Infinity, ease: 'easeInOut'}}
+                reduced={Boolean(reduced)}
+              >
+                <PratikLimb d="M 0 0 L 40 24 L 88 28" stroke="#F8FAFC" width={6.2} />
+                <circle cx="90" cy="28" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
+              </PratikJoint>
+
+              <PratikHead
+                x={2}
+                y={-58}
+                mood={isBurst ? 'excited' : 'focused'}
+                facing="right"
+                accentColor={active.accent}
+                reduced={Boolean(reduced)}
+              />
+            </PratikJoint>
+          </g>
 
           <AnimatePresence>
             {isBurst && !reduced && (
@@ -267,7 +259,7 @@ export function TechAiScene() {
                 animate={{opacity: 1, y: -6, scale: 1}}
                 exit={{opacity: 0, y: -14}}
                 transition={{duration: 0.35}}
-                transform="translate(310, 214)"
+                transform="translate(306, 204)"
               >
                 <circle cx="0" cy="0" r="11" fill="#FDE68A" fillOpacity="0.22" stroke="#FDE68A" strokeWidth="1.6" />
                 <path d="M 0 -5 L 0 -10 M -6 -3 L -10 -7 M 6 -3 L 10 -7" stroke="#FDE68A" strokeWidth="1.6" strokeLinecap="round" />

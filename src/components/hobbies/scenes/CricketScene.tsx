@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 type CricketShot = 'cover-drive' | 'lofted-six' | 'pull-shot';
 
@@ -8,8 +14,8 @@ interface ShotTrajectory {
   id: CricketShot;
   label: string;
   caption: string;
-  batStart: number;
-  batSwing: number;
+  batReadyAngle: number;
+  batSwingKeys: number[];
   ballX: number[];
   ballY: number[];
   ballScale: number[];
@@ -20,30 +26,30 @@ const CRICKET_SHOTS: Record<CricketShot, ShotTrajectory> = {
     id: 'cover-drive',
     label: 'Cover Drive',
     caption: 'Front-foot lean piercing the extra-cover gap',
-    batStart: -22,
-    batSwing: 58,
-    ballX: [645, 455, 294, 520, 725],
-    ballY: [256, 344, 320, 348, 326],
+    batReadyAngle: 12,
+    batSwingKeys: [12, 24, -48, -32],
+    ballX: [645, 455, 306, 520, 725],
+    ballY: [256, 344, 326, 348, 326],
     ballScale: [0.56, 0.78, 0.96, 0.86, 0.68],
   },
   'lofted-six': {
     id: 'lofted-six',
     label: 'Lofted Six',
     caption: 'Clean extension launching high over long-on',
-    batStart: -16,
-    batSwing: 84,
-    ballX: [645, 460, 294, 505, 742],
-    ballY: [258, 344, 314, 152, 84],
+    batReadyAngle: 12,
+    batSwingKeys: [12, 26, -78, -56],
+    ballX: [645, 460, 308, 505, 742],
+    ballY: [258, 344, 320, 152, 84],
     ballScale: [0.56, 0.78, 0.98, 0.9, 0.56],
   },
   'pull-shot': {
     id: 'pull-shot',
     label: 'Pull Shot',
     caption: 'Quick swivel whipping a short ball square',
-    batStart: -45,
-    batSwing: 45,
-    ballX: [645, 480, 290, 155, 46],
-    ballY: [252, 325, 292, 232, 194],
+    batReadyAngle: 16,
+    batSwingKeys: [16, 30, -56, -38],
+    ballX: [645, 480, 304, 155, 46],
+    ballY: [252, 325, 298, 232, 194],
     ballScale: [0.56, 0.76, 0.96, 0.92, 0.74],
   },
 };
@@ -105,7 +111,7 @@ export function CricketScene() {
 
       <div className="relative flex-1 flex items-center justify-center px-1 sm:px-2">
         <svg
-          viewBox="0 40 800 390"
+          viewBox="0 0 800 420"
           className="w-full h-full max-h-[290px] sm:max-h-[310px] cursor-pointer"
           preserveAspectRatio="xMidYMid meet"
           onClick={() => bowlDelivery()}
@@ -124,7 +130,7 @@ export function CricketScene() {
             </linearGradient>
           </defs>
 
-          <rect width="800" height="440" fill="url(#cr-sunset)" />
+          <rect width="800" height="420" fill="url(#cr-sunset)" />
           <path d="M0 240 Q400 198 800 240 L800 282 L0 282 Z" fill="#0B1B14" />
 
           <g opacity="0.9">
@@ -134,13 +140,13 @@ export function CricketScene() {
             <rect x="622" y="61" width="44" height="16" rx="3" fill="#FDE68A" />
           </g>
 
-          <rect x="0" y="275" width="800" height="165" fill="#0E5A36" />
+          <rect x="0" y="275" width="800" height="145" fill="#0E5A36" />
 
           <motion.ellipse
             cx="400"
-            cy="355"
+            cy="350"
             rx="360"
-            ry="68"
+            ry="62"
             fill="none"
             stroke="#FBBF24"
             strokeWidth="3"
@@ -153,13 +159,15 @@ export function CricketScene() {
           <polygon points="180,368 680,295 706,322 225,402" fill="url(#cr-pitch)" opacity="0.94" />
           <line x1="210" y1="358" x2="275" y2="404" stroke="#FFFDF5" strokeWidth="2.4" strokeLinecap="round" />
 
+          {/* Striker Stumps */}
           <g stroke="#FDE047" strokeWidth="3.6" strokeLinecap="round">
-            <line x1="212" y1="366" x2="212" y2="322" />
-            <line x1="220" y1="368" x2="220" y2="324" />
-            <line x1="228" y1="370" x2="228" y2="326" />
-            <line x1="210" y1="322" x2="230" y2="326" strokeWidth="2.2" stroke="#FEF08A" />
+            <line x1="208" y1="366" x2="208" y2="322" />
+            <line x1="216" y1="368" x2="216" y2="324" />
+            <line x1="224" y1="370" x2="224" y2="326" />
+            <line x1="206" y1="322" x2="226" y2="326" strokeWidth="2.2" stroke="#FEF08A" />
           </g>
 
+          {/* Far Bowler Stumps */}
           <g stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" opacity="0.85">
             <line x1="654" y1="302" x2="654" y2="278" />
             <line x1="659" y1="302" x2="659" y2="278" />
@@ -168,58 +176,89 @@ export function CricketScene() {
 
           <ellipse cx="268" cy="380" rx="34" ry="7.5" fill="#052113" opacity="0.55" />
 
-          {/* PRATIK THE BATSMAN */}
+          {/* PRATIK THE HEALTHY BATSMAN (Hip anchored at 266, 326) */}
           <motion.g
-            animate={
-              reduced ? {x: 0} : isSwinging ? {x: 10, y: -2} : {x: 0, y: [0, -2, 0]}
-            }
-            transition={
-              isSwinging ? {duration: 0.25, ease: 'easeOut'} : {duration: 2.2, repeat: Infinity, ease: 'easeInOut'}
-            }
+            animate={reduced ? {x: 266, y: 326} : isSwinging ? {x: 274, y: 326} : {x: 266, y: 326}}
+            transition={{duration: 0.24, ease: 'easeOut'}}
           >
-            <PratikNameTag x={265} y={240} accent="#FBBF24" theme="dark" />
-            <PratikLimb d="M 259 326 L 250 354 L 245 377" stroke="#F8FAFC" width={5.6} />
-            <PratikLimb d="M 271 326 L 284 352 L 291 378" stroke="#F8FAFC" width={5.6} />
-            <rect x="242" y="348" width="11" height="28" rx="4" fill="#FFFDF5" stroke="#171626" strokeWidth="1.6" />
-            <rect x="279" y="348" width="11" height="28" rx="4" fill="#FFFDF5" stroke="#171626" strokeWidth="1.6" />
+            <PratikNameTag x={0} y={-92} accent="#FBBF24" theme="dark" />
 
-            <PratikLimb d="M 265 286 L 265 326" stroke="#F8FAFC" width={6} />
-            <path d="M 260 294 L 270 294" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
+            {/* Back & Front Batting Legs with Pads */}
+            <PratikLimb d="M -5 0 L -15 26 L -18 51" stroke="#F8FAFC" width={7.2} />
+            <PratikLimb d="M 6 0 L 18 24 L 24 52" stroke="#F8FAFC" width={7.2} />
+            <rect x="-22" y="23" width="12" height="28" rx="4.5" fill="#FFFDF5" stroke="#171626" strokeWidth="1.7" />
+            <rect x="13" y="23" width="12" height="28" rx="4.5" fill="#FFFDF5" stroke="#171626" strokeWidth="1.7" />
 
-            <motion.g
-              style={{transformOrigin: '268px 294px'}}
-              animate={
-                reduced
-                  ? {rotate: 16}
-                  : isSwinging
-                    ? {rotate: [activeShot.batStart, activeShot.batSwing]}
-                    : {rotate: [activeShot.batStart, activeShot.batStart + 5, activeShot.batStart]}
-              }
-              transition={{duration: 0.28, ease: [0.22, 1, 0.36, 1]}}
-            >
-              <PratikLimb d="M 262 293 L 281 304 L 288 308" stroke="#F8FAFC" width={4.8} />
-              <PratikLimb d="M 270 293 L 287 302 L 290 312" stroke="#F8FAFC" width={4.8} />
-              <rect x="286" y="302" width="6.5" height="24" rx="3" fill="#FDE68A" stroke="#171626" strokeWidth="1.4" />
-              <rect x="282" y="324" width="14.5" height="48" rx="3.5" fill="#FFFDF5" stroke="#D97706" strokeWidth="2" />
-            </motion.g>
-
-            <PratikHead
-              x={267}
-              y={267}
-              mood={isSwinging ? 'excited' : 'focused'}
-              facing="right"
-              helmet
-              accentColor="#F59E0B"
+            {/* Unified Upper Body (Torso + Locked Arms + Bat + Head pivoted at Hip (0,0)) */}
+            <PratikJoint
+              x={0}
+              y={0}
+              angle={isSwinging ? 10 : 3}
+              transition={{duration: 0.25, ease: 'easeOut'}}
               reduced={Boolean(reduced)}
-            />
+            >
+              <PratikTorso accentColor="#F59E0B" theme="dark" />
+
+              {/* Shoulder Pivot (4, -32): Both arms, gloves, and bat rotate TOGETHER around exact shoulder socket */}
+              <PratikJoint
+                x={4}
+                y={-32}
+                angle={isSwinging ? activeShot.batSwingKeys : activeShot.batReadyAngle}
+                transition={{duration: 0.34, ease: [0.22, 1, 0.36, 1]}}
+                reduced={Boolean(reduced)}
+              >
+                {/* Back Arm (shoulder -> elbow -> bat top hand) */}
+                <PratikLimb d="M -3 0 L 12 12 L 22 14" stroke="#E2E8F0" width={6.2} />
+                {/* Front Arm (shoulder -> elbow -> bat bottom hand) */}
+                <PratikLimb d="M 3 1 L 16 14 L 23 21" stroke="#F8FAFC" width={6.4} />
+
+                {/* Cricket Bat Handle + Willow Blade locked directly inside hands */}
+                <rect
+                  x="20.5"
+                  y="7"
+                  width="5.8"
+                  height="22"
+                  rx="2.6"
+                  fill="#FDE68A"
+                  stroke="#171626"
+                  strokeWidth="1.4"
+                />
+                <rect
+                  x="17"
+                  y="27"
+                  width="13.5"
+                  height="46"
+                  rx="3.5"
+                  fill="#FFFDF5"
+                  stroke="#D97706"
+                  strokeWidth="2"
+                />
+
+                {/* Batting Gloves firmly gripping bat handle */}
+                <rect x="19" y="10" width="9" height="8" rx="3.5" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="1.6" />
+                <rect x="19.5" y="18" width="9" height="8" rx="3.5" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="1.6" />
+              </PratikJoint>
+
+              {/* Helmeted Head */}
+              <PratikHead
+                x={2}
+                y={-58}
+                mood={isSwinging ? 'excited' : 'focused'}
+                facing="right"
+                helmet
+                accentColor="#F59E0B"
+                reduced={Boolean(reduced)}
+              />
+            </PratikJoint>
           </motion.g>
 
+          {/* Bowled & Struck Cricket Ball */}
           <motion.g
             key={`cball-${deliverySeq}`}
             initial={{x: 645, y: 258, scale: 0.56}}
             animate={
               phase === 'ready' || reduced
-                ? {x: 298, y: 342, scale: 0.92}
+                ? {x: 306, y: 344, scale: 0.92}
                 : {x: activeShot.ballX, y: activeShot.ballY, scale: activeShot.ballScale}
             }
             transition={{duration: 1.45, times: [0, 0.26, 0.44, 0.72, 1], ease: [0.22, 1, 0.36, 1]}}
@@ -228,12 +267,13 @@ export function CricketScene() {
             <path d="M-7 -3 Q0 1 7 -3" stroke="#FEF3C7" strokeWidth="1.4" fill="none" strokeDasharray="2 2" />
           </motion.g>
 
+          {/* Sweet-Spot Contact Flash */}
           <AnimatePresence>
             {isSwinging && !reduced && (
               <motion.circle
                 key={`spark-${deliverySeq}`}
-                cx={296}
-                cy={322}
+                cx={306}
+                cy={326}
                 r="28"
                 fill="none"
                 stroke="#FDE047"
@@ -242,7 +282,7 @@ export function CricketScene() {
                 animate={{scale: 1.7, opacity: 0}}
                 exit={{opacity: 0}}
                 transition={{duration: 0.5, ease: 'easeOut'}}
-                style={{transformOrigin: '296px 322px'}}
+                style={{transformOrigin: '306px 326px'}}
               />
             )}
           </AnimatePresence>

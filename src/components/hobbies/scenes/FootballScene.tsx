@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 type ShotType = 'top-corner' | 'low-drive' | 'free-kick';
 
@@ -21,9 +27,9 @@ const SHOTS: Record<ShotType, ShotSpec> = {
     id: 'top-corner',
     label: 'Top Corner',
     caption: 'Curled top-bins strike right past the keeper',
-    ballX: [270, 415, 588],
+    ballX: [272, 420, 588],
     ballY: [370, 232, 236],
-    shadowX: [270, 415, 588],
+    shadowX: [272, 420, 588],
     shadowY: [388, 355, 316],
     targetX: 588,
     targetY: 236,
@@ -32,9 +38,9 @@ const SHOTS: Record<ShotType, ShotSpec> = {
     id: 'low-drive',
     label: 'Low Drive',
     caption: 'Crisp laced daisy-cutter inside the far post',
-    ballX: [270, 450, 636],
+    ballX: [272, 450, 636],
     ballY: [370, 344, 304],
-    shadowX: [270, 450, 636],
+    shadowX: [272, 450, 636],
     shadowY: [388, 358, 316],
     targetX: 636,
     targetY: 304,
@@ -43,9 +49,9 @@ const SHOTS: Record<ShotType, ShotSpec> = {
     id: 'free-kick',
     label: 'Free Kick',
     caption: 'Swerving whip dipping cleanly under the crossbar',
-    ballX: [270, 435, 622],
+    ballX: [272, 435, 622],
     ballY: [370, 188, 242],
-    shadowX: [270, 445, 622],
+    shadowX: [272, 445, 622],
     shadowY: [388, 346, 316],
     targetX: 622,
     targetY: 242,
@@ -101,16 +107,14 @@ export function FootballScene() {
 
   return (
     <div className="flex-1 flex h-full w-full min-h-[340px] sm:min-h-[420px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#081221] via-[#0E2438] to-[#062617]">
-      {/* Top Hint Bar */}
       <div className="flex items-center justify-between gap-2 px-4 pt-3.5 sm:px-5 text-xs text-emerald-100/85">
         <p className="font-medium">Tap the pitch or pick a shot for Pratik</p>
         <span className="font-semibold tabular-nums text-emerald-300">Goals: {goals}</span>
       </div>
 
-      {/* Uncropped Animated Stage */}
       <div className="relative flex-1 flex items-center justify-center px-1 sm:px-2">
         <svg
-          viewBox="0 20 800 410"
+          viewBox="0 0 800 430"
           className="w-full h-full max-h-[290px] sm:max-h-[310px] cursor-pointer"
           preserveAspectRatio="xMidYMid meet"
           onClick={() => triggerKick()}
@@ -148,18 +152,18 @@ export function FootballScene() {
           </g>
 
           {/* Emerald Pitch Ground */}
-          <path d="M0 285 L800 285 L800 440 L0 440 Z" fill="url(#fb-turf)" />
+          <path d="M0 285 L800 285 L800 430 L0 430 Z" fill="url(#fb-turf)" />
           <g opacity="0.14" fill="#34D399">
-            <polygon points="90,285 160,285 95,440 0,440" />
-            <polygon points="240,285 310,285 280,440 190,440" />
-            <polygon points="390,285 460,285 465,440 375,440" />
-            <polygon points="540,285 610,285 660,440 560,440" />
+            <polygon points="90,285 160,285 95,430 0,430" />
+            <polygon points="240,285 310,285 280,430 190,430" />
+            <polygon points="390,285 460,285 465,430 375,430" />
+            <polygon points="540,285 610,285 660,430 560,430" />
           </g>
 
           {/* Self-Drawing Pitch Lines */}
           <g fill="none" stroke="#E2F8EE" strokeWidth="2.2" strokeLinecap="round" opacity="0.82">
             <motion.path
-              d="M55 418 L145 298 L695 298 L755 418 Z"
+              d="M55 412 L145 298 L695 298 L755 412 Z"
               initial={{pathLength: 0}}
               animate={{pathLength: 1}}
               transition={{duration: 0.9, ease: [0.16, 1, 0.3, 1]}}
@@ -180,7 +184,7 @@ export function FootballScene() {
                 : {scaleX: 1, x: 0}
             }
             transition={{duration: 0.45}}
-            style={{transformOrigin: '560px 316px'}}
+            style={{transformOrigin: '609px 265px'}}
           >
             <path d="M 548 214 L 575 198 L 692 198 L 670 214" stroke="#94A3B8" strokeWidth="1.8" fill="none" />
             <path
@@ -211,7 +215,6 @@ export function FootballScene() {
                   : {x: [604, 616, 604], y: 282, rotate: 0}
             }
             transition={isGoal ? {duration: 0.35} : {duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
-            style={{transformOrigin: '610px 282px'}}
             opacity="0.72"
           >
             <circle cx="0" cy="-18" r="7" fill="#38BDF8" />
@@ -221,93 +224,91 @@ export function FootballScene() {
           {/* Pratik Ground Shadow */}
           <ellipse cx="206" cy="390" rx="34" ry="8" fill="#03130B" opacity="0.55" />
 
-          {/* PRATIK THE FOOTBALLER */}
+          {/* PRATIK THE HEALTHY FOOTBALLER (Hip anchored at 206, 332) */}
           <motion.g
             animate={
               reduced
-                ? {x: 0, y: 0}
+                ? {x: 206, y: 332}
                 : isGoal
-                  ? {y: [0, -14, 0, -10, 0]}
+                  ? {x: 208, y: [332, 318, 332, 322, 332]}
                   : isKicking
-                    ? {x: [0, 8, 4]}
-                    : {y: [0, -2, 0]}
+                    ? {x: 212, y: 332}
+                    : {x: 206, y: 332}
             }
             transition={
               isGoal
-                ? {duration: 0.9, ease: 'easeOut'}
-                : isKicking
-                  ? {duration: 0.36, ease: 'easeOut'}
-                  : {duration: 2.2, repeat: Infinity, ease: 'easeInOut'}
+                ? {duration: 0.85, ease: 'easeOut'}
+                : {duration: 0.25, ease: 'easeOut'}
             }
           >
-            <PratikNameTag x={202} y={248} accent="#34D399" theme="dark" />
-            <PratikLimb d="M 198 332 L 186 360 L 182 387" stroke="#F8FAFC" width={5.6} />
-            <path d="M 178 387 L 191 387" stroke="#34D399" strokeWidth="6" strokeLinecap="round" />
+            <PratikNameTag x={0} y={-92} accent="#34D399" theme="dark" />
 
-            <motion.g
-              style={{transformOrigin: '204px 332px'}}
-              animate={
-                reduced
-                  ? {rotate: -12}
-                  : isKicking
-                    ? {rotate: [34, -52, -32]}
-                    : isGoal
-                      ? {rotate: 0}
-                      : {rotate: [8, 2, 8]}
-              }
-              transition={{duration: 0.36, ease: [0.22, 1, 0.36, 1]}}
+            {/* Planted Left Supporting Leg anchored at (-5, 0) */}
+            <PratikLimb d="M -5 0 L -15 28 L -18 54" stroke="#F8FAFC" width={7.2} />
+            <path d="M -23 55 L -9 55" stroke="#34D399" strokeWidth="6.8" strokeLinecap="round" />
+
+            {/* Articulated Right Kicking Leg pivoted cleanly at hip (5, 0) */}
+            <PratikJoint
+              x={5}
+              y={0}
+              angle={isKicking ? [6, 32, -46, -24] : isGoal ? 0 : 8}
+              transition={{duration: 0.42, ease: [0.22, 1, 0.36, 1]}}
+              reduced={Boolean(reduced)}
             >
-              <PratikLimb d="M 204 332 L 222 356 L 236 376" stroke="#F8FAFC" width={5.6} />
-              <path d="M 233 376 L 246 373" stroke="#34D399" strokeWidth="6.4" strokeLinecap="round" />
-            </motion.g>
+              <PratikLimb d="M 0 0 L 12 26 L 20 50" stroke="#F8FAFC" width={7.2} />
+              <path d="M 16 51 L 30 49" stroke="#34D399" strokeWidth="6.8" strokeLinecap="round" />
+            </PratikJoint>
 
-            <motion.g
-              style={{transformOrigin: '201px 332px'}}
-              animate={
-                reduced
-                  ? {rotate: 6}
-                  : isKicking
-                    ? {rotate: [-14, 10, 4]}
-                    : isGoal
-                      ? {rotate: 0}
-                      : {rotate: 5}
-              }
-              transition={{duration: 0.38}}
+            {/* Unified Upper Body (Torso + Arms + Head pivoted cleanly at hip (0, 0)) */}
+            <PratikJoint
+              x={0}
+              y={0}
+              angle={isKicking ? [-8, 8, 4] : isGoal ? 0 : 4}
+              transition={{duration: 0.38, ease: 'easeOut'}}
+              reduced={Boolean(reduced)}
             >
-              <PratikLimb d="M 201 292 L 201 332" stroke="#F8FAFC" width={6} />
-              <path d="M 196 300 L 206 300" stroke="#34D399" strokeWidth="5" strokeLinecap="round" />
+              <PratikTorso accentColor="#34D399" theme="dark" />
 
-              <motion.g
-                style={{transformOrigin: '198px 298px'}}
-                animate={isGoal ? {rotate: 52} : isKicking ? {rotate: [28, -22, 10]} : {rotate: 8}}
+              {/* Left Balance Arm locked to left shoulder (-9, -32) */}
+              <PratikJoint
+                x={-9}
+                y={-32}
+                angle={isGoal ? 128 : isKicking ? [18, -16, 12] : 16}
                 transition={{duration: 0.35}}
+                reduced={Boolean(reduced)}
               >
-                <PratikLimb d="M 198 298 L 176 308 L 166 296" stroke="#F8FAFC" width={5} />
-              </motion.g>
+                <PratikLimb d="M 0 0 L -16 14 L -24 6" stroke="#F8FAFC" width={6.4} />
+                <circle cx="-25" cy="5" r="3.6" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.6" />
+              </PratikJoint>
 
-              <motion.g
-                style={{transformOrigin: '204px 298px'}}
-                animate={isGoal ? {rotate: -52} : isKicking ? {rotate: [-16, 26, 12]} : {rotate: 0}}
+              {/* Right Arm locked to right shoulder (9, -32) */}
+              <PratikJoint
+                x={9}
+                y={-32}
+                angle={isGoal ? -128 : isKicking ? [-14, 24, 10] : -12}
                 transition={{duration: 0.35}}
+                reduced={Boolean(reduced)}
               >
-                <PratikLimb d="M 204 298 L 223 310 L 233 298" stroke="#F8FAFC" width={5} />
-              </motion.g>
+                <PratikLimb d="M 0 0 L 16 14 L 24 6" stroke="#F8FAFC" width={6.4} />
+                <circle cx="25" cy="5" r="3.6" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.6" />
+              </PratikJoint>
 
+              {/* Head */}
               <PratikHead
-                x={203}
-                y={272}
+                x={1}
+                y={-58}
                 mood={isGoal ? 'excited' : isKicking ? 'focused' : 'happy'}
                 facing="right"
                 accentColor="#34D399"
                 reduced={Boolean(reduced)}
               />
-            </motion.g>
+            </PratikJoint>
           </motion.g>
 
           {/* Football Shadow */}
           <motion.ellipse
             key={`shadow-${kickSeq}`}
-            cx={270}
+            cx={272}
             cy={388}
             rx={15}
             ry={4.5}
@@ -315,7 +316,7 @@ export function FootballScene() {
             opacity="0.55"
             animate={
               phase === 'ready' || reduced
-                ? {cx: 270, cy: 388, rx: 15, opacity: 0.55}
+                ? {cx: 272, cy: 388, rx: 15, opacity: 0.55}
                 : {cx: activeShot.shadowX, cy: activeShot.shadowY, rx: [15, 10, 7], opacity: [0.55, 0.2, 0.48]}
             }
             transition={{duration: 0.78, delay: 0.14, ease: [0.22, 1, 0.36, 1]}}
@@ -324,10 +325,10 @@ export function FootballScene() {
           {/* Football */}
           <motion.g
             key={`ball-${kickSeq}`}
-            initial={{x: 270, y: 370, rotate: 0, scale: 1}}
+            initial={{x: 272, y: 370, rotate: 0, scale: 1}}
             animate={
               phase === 'ready' || reduced
-                ? {x: 270, y: 370, rotate: 0, scale: 1}
+                ? {x: 272, y: 370, rotate: 0, scale: 1}
                 : {x: activeShot.ballX, y: activeShot.ballY, rotate: [0, 340, 720], scale: [1, 0.9, 0.72]}
             }
             transition={{duration: 0.78, delay: 0.14, ease: [0.22, 1, 0.36, 1]}}
@@ -362,7 +363,7 @@ export function FootballScene() {
         </svg>
       </div>
 
-      {/* Bottom Interactive Dock (never covers SVG) */}
+      {/* Bottom Interactive Dock */}
       <div className="border-t border-white/10 bg-[#051510]/65 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="text-left">
           <p className="font-display text-xs sm:text-sm font-semibold text-white">

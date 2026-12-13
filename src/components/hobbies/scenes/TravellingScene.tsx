@@ -1,7 +1,13 @@
 import {useEffect, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {MapPin} from 'lucide-react';
-import {PratikHead, PratikLimb, PratikNameTag} from './PratikStickman';
+import {
+  PratikHead,
+  PratikJoint,
+  PratikLimb,
+  PratikNameTag,
+  PratikTorso,
+} from './PratikStickman';
 
 interface KolkataSpot {
   id: string;
@@ -50,6 +56,7 @@ export function TravellingScene() {
 
   const current = KOLKATA_SPOTS[spotIdx];
   const facing: 'left' | 'right' = current.x >= prevX ? 'right' : 'left';
+  const dir = facing === 'right' ? 1 : -1;
 
   const selectSpot = (nextIdx: number) => {
     if (nextIdx === spotIdx) return;
@@ -72,7 +79,7 @@ export function TravellingScene() {
 
       <div className="relative flex-1 flex items-center justify-center px-1 sm:px-2">
         <svg
-          viewBox="0 30 800 390"
+          viewBox="0 0 800 420"
           className="w-full h-full max-h-[290px] sm:max-h-[310px]"
           preserveAspectRatio="xMidYMid meet"
           role="img"
@@ -86,7 +93,7 @@ export function TravellingScene() {
             </radialGradient>
           </defs>
 
-          <rect width="800" height="440" fill="url(#kol-dusk)" />
+          <rect width="800" height="420" fill="url(#kol-dusk)" />
 
           {[
             [95, 58],
@@ -148,7 +155,7 @@ export function TravellingScene() {
           })}
 
           {/* Road & Tram Tracks */}
-          <rect x="0" y="310" width="800" height="130" fill="#0A1628" />
+          <rect x="0" y="310" width="800" height="110" fill="#0A1628" />
           <line x1="0" y1="312" x2="800" y2="312" stroke="#334155" strokeWidth="2" />
           <rect x="0" y="312" width="800" height="38" fill="#13233C" />
           <line x1="0" y1="196" x2="800" y2="196" stroke="#94A3B8" strokeOpacity="0.28" strokeWidth="1.2" />
@@ -177,17 +184,17 @@ export function TravellingScene() {
             transition={{duration: 10.5, repeat: Infinity, ease: 'linear'}}
           >
             <path
-              d="M 10 388 L 22 372 L 64 372 L 78 388 L 94 391 L 94 405 L 4 405 L 4 392 Z"
+              d="M 10 386 L 22 370 L 64 370 L 78 386 L 94 389 L 94 403 L 4 403 L 4 390 Z"
               fill="#FACC15"
               stroke="#171626"
               strokeWidth="1.8"
             />
-            <rect x="26" y="376" width="16" height="11" rx="2" fill="#1E293B" />
-            <rect x="46" y="376" width="16" height="11" rx="2" fill="#1E293B" />
-            <rect x="38" y="367" width="12" height="5" rx="1.5" fill="#171626" />
-            <circle cx="6" cy="396" r="3" fill="#FEF9C3" />
-            <circle cx="24" cy="406" r="7" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
-            <circle cx="74" cy="406" r="7" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
+            <rect x="26" y="374" width="16" height="11" rx="2" fill="#1E293B" />
+            <rect x="46" y="374" width="16" height="11" rx="2" fill="#1E293B" />
+            <rect x="38" y="365" width="12" height="5" rx="1.5" fill="#171626" />
+            <circle cx="6" cy="394" r="3" fill="#FEF9C3" />
+            <circle cx="24" cy="404" r="7" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
+            <circle cx="74" cy="404" r="7" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
           </motion.g>
 
           {/* Clickable Waypoint Markers */}
@@ -227,75 +234,102 @@ export function TravellingScene() {
             );
           })}
 
-          {/* PRATIK TRAVELLING ON KOLKATA STREETS */}
+          {/* PRATIK TRAVELLING ON KOLKATA STREETS (Hip anchored at x = current.x, y = 286) */}
           <motion.g
-            initial={{x: KOLKATA_SPOTS[1].x, y: 0}}
-            animate={{x: current.x, y: isWalking && !reduced ? [0, -3, 0, -3, 0] : 0}}
+            initial={{x: KOLKATA_SPOTS[1].x, y: 286}}
+            animate={{x: current.x, y: isWalking && !reduced ? [286, 283, 286, 283, 286] : 286}}
             transition={{
               x: {duration: reduced ? 0 : 0.92, ease: [0.22, 1, 0.36, 1]},
               y: {duration: 0.45, repeat: isWalking ? 2 : 0},
             }}
           >
-            <ellipse cx="0" cy="338" rx="22" ry="5.5" fill="#040B16" opacity="0.6" />
-            <PratikNameTag x={0} y={208} accent={current.color} theme="dark" />
+            {/* Sidewalk Shadow */}
+            <ellipse cx="0" cy="52" rx="22" ry="5.5" fill="#040B16" opacity="0.6" />
+            <PratikNameTag x={0} y={-90} accent={current.color} theme="dark" />
+
+            {/* Travel Backpack strapped behind torso */}
             <rect
-              x={facing === 'right' ? -15 : 5}
-              y="264"
+              x={facing === 'right' ? -18 : 6}
+              y="-34"
               width="12"
-              height="24"
+              height="25"
               rx="4"
               fill={current.color}
               stroke="#171626"
               strokeWidth="1.8"
             />
-            <motion.g
-              style={{transformOrigin: '-2px 294px'}}
-              animate={isWalking && !reduced ? {rotate: [-22, 24, -22, 20, 0]} : {rotate: -8}}
+
+            {/* Left Walking Leg anchored cleanly at hip (-4, 0) */}
+            <PratikJoint
+              x={-4}
+              y={0}
+              angle={isWalking ? [-16, 18, -16, 14, -4] : -6}
               transition={{duration: 0.9, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
             >
-              <PratikLimb d="M -2 294 L -6 316 L -10 335" stroke="#F8FAFC" width={5.2} />
-              <path d="M -12 335 L -4 335" stroke={current.color} strokeWidth="5.4" strokeLinecap="round" />
-            </motion.g>
-            <motion.g
-              style={{transformOrigin: '2px 294px'}}
-              animate={isWalking && !reduced ? {rotate: [24, -22, 24, -20, 0]} : {rotate: 8}}
+              <PratikLimb d="M 0 0 L -4 25 L -6 48" stroke="#F8FAFC" width={6.8} />
+              <path d="M -9 49 L 2 49" stroke={current.color} strokeWidth="6.4" strokeLinecap="round" />
+            </PratikJoint>
+
+            {/* Right Walking Leg anchored cleanly at hip (4, 0) */}
+            <PratikJoint
+              x={4}
+              y={0}
+              angle={isWalking ? [18, -16, 18, -14, 6] : 6}
               transition={{duration: 0.9, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
             >
-              <PratikLimb d="M 2 294 L 8 316 L 11 335" stroke="#F8FAFC" width={5.2} />
-              <path d="M 8 335 L 17 335" stroke={current.color} strokeWidth="5.4" strokeLinecap="round" />
-            </motion.g>
-            <PratikLimb d="M 0 258 L 0 294" stroke="#F8FAFC" width={5.8} />
-            <motion.g
-              style={{transformOrigin: '-2px 264px'}}
-              animate={isWalking && !reduced ? {rotate: [18, -18, 18, 0]} : {rotate: 6}}
-              transition={{duration: 0.9}}
-            >
-              <PratikLimb d="M -2 264 L -12 280 L -10 292" stroke="#F8FAFC" width={4.6} />
-            </motion.g>
-            <motion.g
-              style={{transformOrigin: '2px 264px'}}
-              animate={isWalking && !reduced ? {rotate: [-16, 16, -10, 0]} : {rotate: -6}}
-              transition={{duration: 0.9}}
+              <PratikLimb d="M 0 0 L 4 25 L 6 48" stroke="#F8FAFC" width={6.8} />
+              <path d="M 2 49 L 13 49" stroke={current.color} strokeWidth="6.4" strokeLinecap="round" />
+            </PratikJoint>
+
+            {/* Healthy Torso */}
+            <PratikTorso accentColor={current.color} theme="dark" />
+
+            {/* Back Arm anchored cleanly at shoulder */}
+            <PratikJoint
+              x={-dir * 7}
+              y={-32}
+              angle={isWalking ? [14, -14, 14, 0] : 4}
+              transition={{duration: 0.9, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
             >
               <PratikLimb
-                d={facing === 'right' ? 'M 2 264 L 14 276 L 20 272' : 'M -2 264 L -14 276 L -20 272'}
+                d={`M 0 0 L ${-dir * 8} 16 L ${-dir * 6} 28`}
                 stroke="#F8FAFC"
-                width={4.6}
+                width={5.8}
+              />
+            </PratikJoint>
+
+            {/* Front Arm Holding Travel Camera anchored cleanly at shoulder */}
+            <PratikJoint
+              x={dir * 7}
+              y={-32}
+              angle={isWalking ? [-12, 12, -8, 0] : -4}
+              transition={{duration: 0.9, ease: 'easeInOut'}}
+              reduced={Boolean(reduced)}
+            >
+              <PratikLimb
+                d={`M 0 0 L ${dir * 10} 14 L ${dir * 16} 10`}
+                stroke="#F8FAFC"
+                width={6}
               />
               <rect
-                x={facing === 'right' ? 18 : -27}
-                y="266"
-                width="9"
-                height="7"
-                rx="1.8"
+                x={facing === 'right' ? 14 : -24}
+                y="4"
+                width="10"
+                height="7.5"
+                rx="2"
                 fill="#FDE68A"
                 stroke="#171626"
                 strokeWidth="1.2"
               />
-            </motion.g>
+            </PratikJoint>
+
+            {/* Pratik Head */}
             <PratikHead
               x={0}
-              y={238}
+              y={-58}
               mood="happy"
               facing={facing}
               accentColor={current.color}
