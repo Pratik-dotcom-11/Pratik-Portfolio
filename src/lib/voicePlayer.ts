@@ -3,6 +3,7 @@ import {
   type VoiceDeliveryContextId,
   type VoiceStylePresetId,
 } from '../data/voiceConfig';
+import {getBundledVoicePackUrl} from '../data/voicePackManifest';
 
 export type VoicePlaybackStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -46,6 +47,10 @@ export function getCachedVoiceUrl(
   sectionId: VoiceDeliveryContextId = 'home',
   presetId: VoiceStylePresetId = 'conversational'
 ): string | null {
+  const bundledUrl = getBundledVoicePackUrl(text);
+  if (bundledUrl) {
+    return bundledUrl;
+  }
   const key = buildVoiceCacheKey(text, sectionId, presetId);
   return sessionWavUrlCache.get(key) ?? null;
 }
@@ -59,6 +64,12 @@ export async function synthesizeVoiceClip({
   const cleanText = text.trim();
   if (!cleanText) {
     throw new Error('Speech text cannot be empty.');
+  }
+
+  // Always prefer bundled static voice pack assets (works on Vercel/static hosting with zero API latency)
+  const bundledUrl = getBundledVoicePackUrl(cleanText);
+  if (bundledUrl) {
+    return bundledUrl;
   }
 
   const cacheKey = buildVoiceCacheKey(cleanText, sectionId, presetId);
