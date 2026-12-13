@@ -217,7 +217,7 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
                   e.preventDefault();
                   scrollToSection('contact');
                 }}
-                className="col-span-2 justify-self-start sm:justify-self-auto inline-flex items-center justify-center gap-2 rounded-xl px-1 sm:px-4 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="col-span-2 justify-self-center sm:justify-self-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Mail className="h-4 w-4 text-[#059669]" aria-hidden="true" />
                 <span>Let&apos;s Connect</span>
