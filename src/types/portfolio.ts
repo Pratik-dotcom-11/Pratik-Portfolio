@@ -95,3 +95,5 @@ export interface SkillGroup {
     note: string;
   }[];
 }
+
+export type SkillItem = SkillGroup['items'][number];

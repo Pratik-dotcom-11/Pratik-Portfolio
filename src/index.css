@@ -153,48 +153,8 @@ em.font-serif.gradient-text-editorial {
   scrollbar-width: none;
 }
 
-@keyframes marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .marquee-viewport {
   contain: layout style paint;
-}
-
-.marquee-track-left {
-  animation: marquee-left var(--marquee-duration, 32s) linear infinite;
-  will-change: transform;
-}
-
-.marquee-track-right {
-  animation: marquee-right var(--marquee-duration, 32s) linear infinite;
-  will-change: transform;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .marquee-viewport:hover .marquee-track-left,
-  .marquee-viewport:hover .marquee-track-right {
-    animation-play-state: paused;
-  }
-}
-
-.marquee-viewport:focus-within .marquee-track-left,
-.marquee-viewport:focus-within .marquee-track-right {
-  animation-play-state: paused;
 }
 
 @keyframes hero-orbit-spin {
@@ -294,12 +254,6 @@ em.font-serif.gradient-text-editorial {
     scroll-behavior: auto;
   }
 
-  .marquee-viewport {
-    overflow-x: auto;
-  }
-
-  .marquee-track-left,
-  .marquee-track-right,
   .hero-orbit-spin,
   .hero-portrait-float,
   .hero-glow-breathe,

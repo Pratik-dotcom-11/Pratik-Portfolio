@@ -1,9 +1,8 @@
-import type {CSSProperties} from 'react';
 import {useRef, useState} from 'react';
 import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {SKILL_GROUPS} from '../../data/portfolioData';
-import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
+import {InteractiveMarqueeLane} from './InteractiveMarqueeLane';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {
   cardReveal,
@@ -242,8 +241,6 @@ export function SkillsSection() {
             const theme = GROUP_THEMES[group.id] || GROUP_THEMES.programming;
             // Alternate direction per visible lane so adjacent marquees always flow opposite ways
             const direction = groupIndex % 2 === 0 ? 'left' : 'right';
-            const repeatCount = Math.max(2, Math.ceil(8 / group.items.length));
-            const repeatedHalf = Array.from({length: repeatCount}, () => group.items).flat();
 
             return (
               <motion.div
@@ -280,79 +277,18 @@ export function SkillsSection() {
                   </div>
                 </div>
 
-                <div
-                  className={`marquee-viewport relative overflow-hidden py-4 ${
-                    isMarqueeVisible ? '' : 'anim-paused'
-                  }`}
-                >
-                  {/* Lightweight static edge fades (zero per-frame CSS alpha mask recompositing) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-14 bg-gradient-to-r from-[#F8F7FA] to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-14 bg-gradient-to-l from-[#F8F7FA] to-transparent"
-                  />
-
-                  <div
-                    className={`flex w-max ${
-                      direction === 'right' ? 'marquee-track-right' : 'marquee-track-left'
-                    }`}
-                    style={{'--marquee-duration': `${theme.durationSec}s`} as CSSProperties}
-                  >
-                    {[0, 1].map((halfIdx) => (
-                      <div
-                        key={halfIdx}
-                        aria-hidden={halfIdx === 1}
-                        className="flex shrink-0 items-stretch gap-4 sm:gap-5 pr-4 sm:pr-5"
-                      >
-                        {repeatedHalf.map((item, itemIdx) => {
-                          const accent = getSkillBrandAccent(item.name);
-                          const isPracticed = item.tier === 'Core & Practiced';
-
-                          return (
-                            <article
-                              key={`${group.id}-${halfIdx}-${itemIdx}-${item.name}`}
-                              className={`group/card relative w-[208px] sm:w-[236px] shrink-0 rounded-3xl p-5 bg-white border border-[#E8E5EE] shadow-card-editorial flex flex-col items-center text-center transition-transform duration-300 lg:hover:-translate-y-1.5 ${theme.hoverBorder}`}
-                            >
-                              {/* Official Graphical Logo Showcase Pedestal */}
-                              <div className="relative flex items-center justify-center">
-                                <div
-                                  className={`relative h-[72px] w-[72px] rounded-2xl border flex items-center justify-center shadow-[0_6px_16px_-8px_rgba(23,22,38,0.14)] transition-transform duration-300 ease-out lg:group-hover/card:scale-110 lg:group-hover/card:-rotate-2 ${accent.pedestalBg} ${accent.pedestalBorder}`}
-                                >
-                                  <SkillBrandLogo name={item.name} className="h-11 w-11" />
-                                </div>
-                              </div>
-
-                              <h4 className="mt-4 font-display text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-[#171626]">
-                                {item.name}
-                              </h4>
-
-                              <p
-                                className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                                  isPracticed ? theme.accentText : 'text-[#B45309]'
-                                }`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`h-1.5 w-1.5 rounded-full ${
-                                    isPracticed ? theme.dotBg : 'bg-[#D97706]'
-                                  }`}
-                                />
-                                <span>{item.tier}</span>
-                              </p>
-
-                              <p className="mt-2.5 text-xs text-[#5F5D73] leading-[1.55] line-clamp-2">
-                                {item.note}
-                              </p>
-                            </article>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <InteractiveMarqueeLane
+                  groupId={group.id}
+                  items={group.items}
+                  direction={direction}
+                  durationSec={theme.durationSec}
+                  isVisible={isMarqueeVisible}
+                  theme={{
+                    accentText: theme.accentText,
+                    dotBg: theme.dotBg,
+                    hoverBorder: theme.hoverBorder,
+                  }}
+                />
               </motion.div>
             );
           })}
