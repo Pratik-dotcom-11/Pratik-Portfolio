@@ -467,13 +467,13 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                     }w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/50 transition-[border-color,transform] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-                      {/* Studio-framed Preview Stage with Vignette */}
-                      <div className={`md:col-span-7 p-3 sm:p-4 flex shadow-stage-inset ${accent.stage}`}>
+                      {/* Studio-framed Preview Stage */}
+                      <div className={`md:col-span-7 p-3 sm:p-4 lg:p-5 flex items-center justify-center shadow-stage-inset ${accent.stage}`}>
                         <button
                           type="button"
                           onClick={() => setSelectedProject(project)}
                           aria-label={`Inspect ${project.name} details`}
-                          className="relative aspect-[16/9] max-h-[150px] sm:max-h-[220px] md:max-h-none md:aspect-auto md:min-h-[320px] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] shadow-[0_12px_28px_-10px_rgba(23,22,38,0.36)] cursor-pointer text-left active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                          className="relative aspect-[2/1] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] ring-1 ring-[#171626]/10 shadow-[0_14px_30px_-10px_rgba(23,22,38,0.28)] cursor-pointer text-left active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                         >
                           {!imgFailed ? (
                             <img
@@ -485,7 +485,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                               onError={() =>
                                 setFailedImages((prev) => ({...prev, [project.id]: true}))
                               }
-                              className="h-full w-full object-cover transition-transform duration-500 ease-out lg:group-hover:scale-[1.04]"
+                              className="h-full w-full object-cover object-center transition-transform duration-500 ease-out lg:group-hover:scale-[1.03]"
                             />
                           ) : (
                             <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
@@ -496,15 +496,15 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                             </div>
                           )}
 
-                          {/* Studio vignette inside project frame */}
+                          {/* Subtle inner border highlight */}
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 vignette-media"
+                            className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl shadow-[inset_0_0_0_1px_rgba(23,22,38,0.08)]"
                           />
 
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-95 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200"
+                            className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3 sm:right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-95 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200"
                           >
                             <span>Inspect</span>
                             <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
@@ -630,16 +630,12 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               </button>
 
               <div className="bg-gradient-to-br from-[#F1EEFF] via-[#FDF0F5] to-[#FFF7ED] p-3 sm:p-4">
-                <div className="relative aspect-[16/9] w-full rounded-xl bg-[#171626] overflow-hidden shrink-0 shadow-[0_14px_34px_-10px_rgba(23,22,38,0.35)]">
+                <div className="relative aspect-[2/1] w-full rounded-xl bg-[#171626] overflow-hidden shrink-0 ring-1 ring-[#171626]/10 shadow-[0_14px_34px_-10px_rgba(23,22,38,0.28)]">
                   <img
                     src={selectedProject.image}
                     alt={selectedProject.imageAlt}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 vignette-media"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
               </div>
