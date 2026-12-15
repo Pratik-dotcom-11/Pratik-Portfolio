@@ -179,30 +179,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const FEATURED_PROJECTS: ProjectItem[] = [
   {
-    id: 'subpilot',
-    indexLabel: '01',
-    name: 'Subpilot',
-    repoName: 'Subpilot',
-    category: 'SaaS / Subscription Management',
-    filterCategory: 'SaaS',
-    tagline: 'Unified recurring subscription tracking, renewal monitoring, and spend clarity.',
-    description:
-      'A subscription management platform designed to help users organize and monitor their recurring digital subscriptions.',
-    highlights: [
-      'Subscription lifecycle tracking and upcoming renewal alerts',
-      'Modern analytical dashboard experience with spend insights',
-      'User authentication and account-scoped data workflows',
-      'Supported payment-related organization and custom subscription details',
-    ],
-    image: '/assets/aistudio/Subpilot_Landing_Page_b377507d.png',
-    imageAlt: 'Subpilot landing page hero and subscription intelligence preview',
-    fallbackLiveUrl: 'https://subpilot-navy.vercel.app/',
-    stack: ['TypeScript', 'React', 'Tailwind CSS', 'Authentication', 'Vercel'],
-    featured: true,
-  },
-  {
     id: 'cafeos',
-    indexLabel: '02',
+    indexLabel: '01',
     name: 'CafeOS',
     repoName: 'CafeOS',
     category: 'Restaurant Management System',
@@ -224,7 +202,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'quantumhost',
-    indexLabel: '03',
+    indexLabel: '02',
     name: 'QuantumHost',
     repoName: 'QuantumHost',
     category: 'Cloud Hosting Platform Concept',
@@ -241,6 +219,28 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     imageAlt: 'QuantumHost deployment platform landing page hero preview',
     fallbackLiveUrl: 'https://quantumhost.vercel.app',
     stack: ['TypeScript', 'React', 'Tailwind CSS', 'Vercel'],
+  },
+  {
+    id: 'subpilot',
+    indexLabel: '03',
+    name: 'Subpilot',
+    repoName: 'Subpilot',
+    category: 'SaaS / Subscription Management',
+    filterCategory: 'SaaS',
+    tagline: 'Unified recurring subscription tracking, renewal monitoring, and spend clarity.',
+    description:
+      'A subscription management platform designed to help users organize and monitor their recurring digital subscriptions.',
+    highlights: [
+      'Subscription lifecycle tracking and upcoming renewal alerts',
+      'Modern analytical dashboard experience with spend insights',
+      'User authentication and account-scoped data workflows',
+      'Supported payment-related organization and custom subscription details',
+    ],
+    image: '/assets/aistudio/Subpilot_Landing_Page_b377507d.png',
+    imageAlt: 'Subpilot landing page hero and subscription intelligence preview',
+    fallbackLiveUrl: 'https://subpilot-navy.vercel.app/',
+    stack: ['TypeScript', 'React', 'Tailwind CSS', 'Authentication', 'Vercel'],
+    featured: true,
   },
   {
     id: 'mivo',
