@@ -4,6 +4,7 @@ import {Navbar} from './components/navigation/Navbar';
 import {HeroSection} from './components/hero/HeroSection';
 import {AboutSection} from './components/about/AboutSection';
 import {BeyondCodeSection} from './components/hobbies/BeyondCodeSection';
+import {StickmanRunSection} from './components/game/StickmanRunSection';
 import {SkillsSection} from './components/skills/SkillsSection';
 import {ProjectsSection} from './components/projects/ProjectsSection';
 import {ExperienceSection} from './components/experience/ExperienceSection';
@@ -51,6 +52,7 @@ export default function App() {
             <ProjectsSection repos={githubData?.repos || []} />
             <ExperienceSection />
             <BeyondCodeSection />
+            <StickmanRunSection />
             <ContactSection />
           </main>
 
@@ -74,6 +76,9 @@ export default function App() {
                 </a>
                 <a href="#beyond-the-code" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
                   Interests
+                </a>
+                <a href="#stickman-run" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors">
+                  Play
                 </a>
                 <a
                   href={PERSONAL_INFO.links.github}

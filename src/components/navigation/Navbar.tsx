@@ -10,9 +10,10 @@ const NAV_LINKS = [
   {id: 'skills', label: 'Skills'},
   {id: 'projects', label: 'Projects'},
   {id: 'experience', label: 'Experience'},
+  {id: 'stickman-run', label: 'Play'},
 ];
 
-const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'contact'];
+const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'beyond-the-code', 'contact'];
 
 interface NavbarProps {
   ready?: boolean;
@@ -125,7 +126,7 @@ export function Navbar({ready = true}: NavbarProps) {
           </a>
 
           {/* Zone 2: Concise single-line nav links */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -209,7 +210,16 @@ export function Navbar({ready = true}: NavbarProps) {
               className="fixed top-[4.5rem] left-0 right-0 z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)]"
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
-                {[...NAV_LINKS, {id: 'beyond-the-code', label: 'Interests'}, {id: 'contact', label: 'Contact'}].map((item) => {
+                {[
+                  {id: 'home', label: 'Home'},
+                  {id: 'about', label: 'About'},
+                  {id: 'skills', label: 'Skills'},
+                  {id: 'projects', label: 'Projects'},
+                  {id: 'experience', label: 'Experience'},
+                  {id: 'beyond-the-code', label: 'Interests'},
+                  {id: 'stickman-run', label: 'Stickman Run'},
+                  {id: 'contact', label: 'Contact'},
+                ].map((item) => {
                   const isActive = activeSection === item.id;
                   return (
                     <a
