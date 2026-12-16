@@ -52,18 +52,18 @@ export function drawGameWorld({
   reducedMotion,
   isCompact,
 }: DrawWorldOptions) {
-  // Subtle atmospheric tone progression as score climbs (pearl-white -> soft lavender dusk shimmer -> clean crisp sky)
+  // Subtle atmospheric tone progression as score climbs (soft pearl-indigo sky -> lavender horizon)
   const cycle = Math.min(1, (score % 800) / 800);
   const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, PALETTE.pureWhite);
-  skyGrad.addColorStop(0.55, PALETTE.pearlWhite);
-  skyGrad.addColorStop(1, cycle > 0.5 ? '#EDE9FE' : '#F1EEFF');
+  skyGrad.addColorStop(0, '#EDF0FF');
+  skyGrad.addColorStop(0.45, PALETTE.pearlWhite);
+  skyGrad.addColorStop(1, cycle > 0.5 ? '#EAE4FF' : '#EFEBFF');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft atmospheric solar / indigo horizon halo in upper right
-  const sunX = width * 0.78;
-  const sunY = groundY * 0.26;
+  // Soft atmospheric solar / indigo horizon halo in upper right (clear of floating HUD)
+  const sunX = width * 0.8;
+  const sunY = isCompact ? Math.max(134, groundY * 0.46) : Math.max(108, groundY * 0.31);
   const sunRadius = Math.min(width, height) * 0.42;
   const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, sunRadius);
   sunGrad.addColorStop(0, 'rgba(182, 167, 255, 0.34)');
@@ -84,8 +84,9 @@ export function drawGameWorld({
   ctx.restore();
 
   // 1. Parallax Layer: Soft Clouds (0.12x)
+  const minCloudY = isCompact ? 118 : 88;
   for (const cloud of clouds) {
-    drawCloud(ctx, cloud.x, cloud.y, cloud.scale * scale, cloud.opacity);
+    drawCloud(ctx, cloud.x, Math.max(minCloudY, cloud.y), cloud.scale * scale, cloud.opacity);
   }
 
   // 2. Parallax Layer: Distant Soft Lavender Mountains (0.18x)
