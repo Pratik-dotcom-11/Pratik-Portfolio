@@ -332,5 +332,30 @@ export function drawPratikStickman({
   }
 
   ctx.restore(); // End head
+
+  // 5. PratikNameTag above head (mirrors PratikStickman's architectural callout)
+  ctx.save();
+  ctx.translate(0, hipY - 82);
+  ctx.rotate(-bodyLean);
+  ctx.strokeStyle = 'rgba(100, 85, 232, 0.85)';
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, -10);
+  ctx.stroke();
+
+  ctx.fillStyle = '#6455E8';
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#171626';
+  ctx.font = "600 12px 'Bricolage Grotesque', system-ui, sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Pratik', 0, -13);
+  ctx.restore();
+
   ctx.restore(); // End character root
 }
