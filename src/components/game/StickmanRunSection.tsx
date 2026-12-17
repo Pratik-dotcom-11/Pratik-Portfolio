@@ -42,21 +42,37 @@ const STATUS_LABELS: Record<GameState, string> = {
   RESTARTING: 'Restarting',
 };
 
-export function StickmanRunSection() {
+interface StickmanRunSectionProps {
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
+  overlayOpen?: boolean;
+  playRequestNonce?: number;
+}
+
+export function StickmanRunSection({
+  soundEnabled: controlledSoundEnabled,
+  onToggleSound,
+  overlayOpen = false,
+  playRequestNonce = 0,
+}: StickmanRunSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const gameHandleRef = useRef<StickmanRunHandle | null>(null);
   const scoreDisplayRef = useRef<HTMLSpanElement | null>(null);
   const bestDisplayRef = useRef<HTMLSpanElement | null>(null);
   const speedDisplayRef = useRef<HTMLSpanElement | null>(null);
   const milestoneTimerRef = useRef<number | null>(null);
+  const lastPlayRequestRef = useRef(playRequestNonce);
 
   const [gameState, setGameState] = useState<GameState>('READY');
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [localSoundEnabled, setLocalSoundEnabled] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
   const [bestScore, setBestScore] = useState<number>(() => getInitialBestScore());
   const [isNewBest, setIsNewBest] = useState(false);
   const [milestoneFlash, setMilestoneFlash] = useState(false);
 
+  const soundEnabled = controlledSoundEnabled ?? localSoundEnabled;
+  const gameStateRef = useRef<GameState>(gameState);
+  gameStateRef.current = gameState;
   const bestAtRunStartRef = useRef<number>(bestScore);
   const lastHudValuesRef = useRef({score: 0, best: bestScore});
 
@@ -119,8 +135,12 @@ export function StickmanRunSection() {
   }, []);
 
   const handleToggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
+    if (onToggleSound) {
+      onToggleSound();
+      return;
+    }
+    const next = !localSoundEnabled;
+    setLocalSoundEnabled(next);
     gameSounds.setEnabled(next);
     if (next) {
       gameSounds.unlock();
@@ -128,9 +148,43 @@ export function StickmanRunSection() {
     }
   };
 
+  // Auto-pause active run if Command Center or another overlay modal opens
+  useEffect(() => {
+    if (overlayOpen && gameState === 'RUNNING') {
+      gameHandleRef.current?.pause();
+    }
+  }, [gameState, overlayOpen]);
+
+  // Launch or resume game cleanly when triggered from Pratik Command Center
+  useEffect(() => {
+    if (playRequestNonce === 0 || playRequestNonce === lastPlayRequestRef.current) return;
+    lastPlayRequestRef.current = playRequestNonce;
+
+    sectionRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const timer = window.setTimeout(() => {
+      const currentState = gameStateRef.current;
+      if (currentState === 'READY') {
+        handleStart();
+      } else if (currentState === 'GAME_OVER') {
+        handleRestart();
+      } else if (currentState === 'PAUSED') {
+        gameHandleRef.current?.togglePause();
+        gameHandleRef.current?.focusCanvas();
+      } else {
+        gameHandleRef.current?.focusCanvas();
+      }
+    }, 440);
+
+    return () => window.clearTimeout(timer);
+  }, [handleRestart, handleStart, playRequestNonce]);
+
   // Global keyboard handler scoped strictly to active game / focused game container
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (overlayOpen || document.querySelector('[aria-modal="true"], [role="dialog"]')) {
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -186,6 +240,9 @@ export function StickmanRunSection() {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      if (overlayOpen || document.querySelector('[aria-modal="true"], [role="dialog"]')) {
+        return;
+      }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         gameHandleRef.current?.releaseJump();
       }
@@ -197,7 +254,7 @@ export function StickmanRunSection() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [gameState, handleRestart, handleStart]);
+  }, [gameState, handleRestart, handleStart, overlayOpen]);
 
   const encouragement =
     ENCOURAGING_MESSAGES[finalScore % ENCOURAGING_MESSAGES.length];

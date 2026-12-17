@@ -15,8 +15,30 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
-const RESUME_PDF_URL = '/assets/aistudio/Pratik_Ghosh_Resume_2__7ed7c9dd.pdf';
-const RESUME_DOWNLOAD_NAME = 'Pratik_Ghosh_Resume.pdf';
+export const RESUME_PDF_URL = '/assets/aistudio/Pratik_Ghosh_Resume_2__7ed7c9dd.pdf';
+export const RESUME_DOWNLOAD_NAME = 'Pratik_Ghosh_Resume.pdf';
+
+export async function downloadResumePdf(): Promise<void> {
+  try {
+    const response = await fetch(RESUME_PDF_URL);
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = RESUME_DOWNLOAD_NAME;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+  } catch {
+    const fallbackLink = document.createElement('a');
+    fallbackLink.href = RESUME_PDF_URL;
+    fallbackLink.download = RESUME_DOWNLOAD_NAME;
+    document.body.appendChild(fallbackLink);
+    fallbackLink.click();
+    document.body.removeChild(fallbackLink);
+  }
+}
 
 interface ResumeModalProps {
   open: boolean;
@@ -176,25 +198,9 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
     if (downloading) return;
     setDownloading(true);
     try {
-      const response = await fetch(RESUME_PDF_URL);
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = RESUME_DOWNLOAD_NAME;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+      await downloadResumePdf();
       setDownloaded(true);
       window.setTimeout(() => setDownloaded(false), 2600);
-    } catch {
-      const fallbackLink = document.createElement('a');
-      fallbackLink.href = RESUME_PDF_URL;
-      fallbackLink.download = RESUME_DOWNLOAD_NAME;
-      document.body.appendChild(fallbackLink);
-      fallbackLink.click();
-      document.body.removeChild(fallbackLink);
     } finally {
       setDownloading(false);
     }
@@ -219,6 +225,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="resume-dialog-title"
+            data-resume-modal="true"
             initial={{opacity: 0, scale: 0.96, y: 12}}
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={{opacity: 0, scale: 0.96, y: 12}}

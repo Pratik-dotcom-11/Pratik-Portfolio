@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {ArrowUpRight, Menu, X} from 'lucide-react';
+import {ArrowUpRight, Menu, Search, X} from 'lucide-react';
 import {useActiveSection} from '../../hooks/useActiveSection';
 import {EASE_EDITORIAL} from '../../lib/motion';
 
@@ -17,13 +17,22 @@ const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'beyond-the-code', 'cont
 
 interface NavbarProps {
   ready?: boolean;
+  onOpenCommandCenter?: () => void;
 }
 
-export function Navbar({ready = true}: NavbarProps) {
+export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMac, setIsMac] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const activeSection = useActiveSection(ALL_SECTION_IDS);
+
+  useEffect(() => {
+    const navWithUAData = navigator as Navigator & {userAgentData?: {platform?: string}};
+    const platform =
+      navWithUAData.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+    setIsMac(/mac|iphone|ipad|ipod/i.test(platform));
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -126,7 +135,7 @@ export function Navbar({ready = true}: NavbarProps) {
           </a>
 
           {/* Zone 2: Concise single-line nav links */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-4 xl:gap-6">
             {NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -159,8 +168,26 @@ export function Navbar({ready = true}: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Primary Action + Mobile Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Command Trigger + Primary Action + Mobile Menu */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {onOpenCommandCenter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenCommandCenter();
+                }}
+                aria-label="Open Pratik Command Center (Ctrl+K or Cmd+K)"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC]/90 hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] h-11 min-w-[44px] px-2.5 sm:px-3 lg:h-10 text-xs sm:text-sm font-medium text-[#5F5D73] hover:text-[#15172C] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              >
+                <Search className="h-4 w-4 text-[#6455E8] shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Search</span>
+                <kbd className="hidden lg:inline-flex items-center rounded border border-[#E7E9F1] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#64748B]">
+                  {isMac ? '⌘K' : 'Ctrl K'}
+                </kbd>
+              </button>
+            )}
+
             <a
               href="#contact"
               onClick={(e) => {
@@ -210,6 +237,22 @@ export function Navbar({ready = true}: NavbarProps) {
               className="fixed top-[4.5rem] left-0 right-0 z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)]"
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
+                {onOpenCommandCenter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenCommandCenter();
+                    }}
+                    className="mb-1 flex items-center justify-between rounded-xl border border-[#B6A7FF]/45 bg-[#F7F8FC] px-4 py-3 min-h-[48px] text-[15px] font-medium text-[#15172C] active:scale-[0.985] transition-all cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Search className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
+                      <span>Search Commands</span>
+                    </span>
+                    <span className="text-xs font-medium text-[#3478F6]">Quick Jump</span>
+                  </button>
+                )}
                 {[
                   {id: 'home', label: 'Home'},
                   {id: 'about', label: 'About'},

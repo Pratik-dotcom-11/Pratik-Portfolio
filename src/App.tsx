@@ -1,15 +1,17 @@
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
 import {MotionConfig} from 'motion/react';
 import {Navbar} from './components/navigation/Navbar';
 import {HeroSection} from './components/hero/HeroSection';
 import {AboutSection} from './components/about/AboutSection';
 import {BeyondCodeSection} from './components/hobbies/BeyondCodeSection';
 import {StickmanRunSection} from './components/game/StickmanRunSection';
+import {gameSounds} from './components/game/soundEffects';
 import {SkillsSection} from './components/skills/SkillsSection';
 import {ProjectsSection} from './components/projects/ProjectsSection';
 import {ExperienceSection} from './components/experience/ExperienceSection';
 import {ContactSection} from './components/contact/ContactSection';
-import {ResumeModal} from './components/ui/ResumeModal';
+import {CommandCenter} from './components/ui/CommandCenter';
+import {downloadResumePdf, ResumeModal} from './components/ui/ResumeModal';
 import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
 import {CustomCursor} from './components/ui/CustomCursor';
@@ -22,8 +24,27 @@ import {PERSONAL_INFO} from './data/portfolioData';
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
+  const [playRequestNonce, setPlayRequestNonce] = useState(0);
   const [heroReady, setHeroReady] = useState<boolean>(() => !willPlayIntro());
   const {data: githubData} = useGitHubData();
+
+  const handleToggleGameSound = useCallback(() => {
+    setGameSoundEnabled((prev) => {
+      const next = !prev;
+      gameSounds.setEnabled(next);
+      if (next) {
+        gameSounds.unlock();
+        gameSounds.playClick();
+      }
+      return next;
+    });
+  }, []);
+
+  const handlePlayStickmanGame = useCallback(() => {
+    setPlayRequestNonce((prev) => prev + 1);
+  }, []);
 
   return (
     <ErrorBoundary>
@@ -44,7 +65,10 @@ export default function App() {
             Skip to main content
           </a>
 
-          <Navbar ready={heroReady} />
+          <Navbar
+            ready={heroReady}
+            onOpenCommandCenter={() => setCommandOpen(true)}
+          />
 
           <RubberBandScroll enabled={heroReady}>
             <main id="main-content">
@@ -54,7 +78,12 @@ export default function App() {
               <ProjectsSection repos={githubData?.repos || []} />
               <ExperienceSection />
               <BeyondCodeSection />
-              <StickmanRunSection />
+              <StickmanRunSection
+                soundEnabled={gameSoundEnabled}
+                onToggleSound={handleToggleGameSound}
+                overlayOpen={commandOpen || resumeOpen}
+                playRequestNonce={playRequestNonce}
+              />
               <ContactSection />
             </main>
 
@@ -125,6 +154,18 @@ export default function App() {
           </RubberBandScroll>
 
             <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+            <CommandCenter
+              open={commandOpen}
+              onOpenChange={setCommandOpen}
+              ready={heroReady}
+              soundEnabled={gameSoundEnabled}
+              onToggleSound={handleToggleGameSound}
+              onOpenResume={() => setResumeOpen(true)}
+              onDownloadResume={() => {
+                void downloadResumePdf();
+              }}
+              onPlayGame={handlePlayStickmanGame}
+            />
             <AvatarController ready={heroReady} />
           </div>
         </SectionContextManager>
