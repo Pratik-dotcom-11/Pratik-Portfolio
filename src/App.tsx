@@ -14,6 +14,7 @@ import {ErrorBoundary} from './components/ui/ErrorBoundary';
 import {AmbientBackground} from './components/ui/AmbientBackground';
 import {CustomCursor} from './components/ui/CustomCursor';
 import {PortfolioIntro, willPlayIntro} from './components/ui/PortfolioIntro';
+import {RubberBandScroll} from './components/ui/RubberBandScroll';
 import {SectionContextManager} from './components/avatar/SectionContextManager';
 import {AvatarController} from './components/avatar/AvatarController';
 import {useGitHubData} from './hooks/useGitHubData';
@@ -45,81 +46,83 @@ export default function App() {
 
           <Navbar ready={heroReady} />
 
-          <main id="main-content" className="relative z-10">
-            <HeroSection ready={heroReady} onOpenResume={() => setResumeOpen(true)} />
-            <AboutSection />
-            <SkillsSection />
-            <ProjectsSection repos={githubData?.repos || []} />
-            <ExperienceSection />
-            <BeyondCodeSection />
-            <StickmanRunSection />
-            <ContactSection />
-          </main>
+          <RubberBandScroll enabled={heroReady}>
+            <main id="main-content">
+              <HeroSection ready={heroReady} onOpenResume={() => setResumeOpen(true)} />
+              <AboutSection />
+              <SkillsSection />
+              <ProjectsSection repos={githubData?.repos || []} />
+              <ExperienceSection />
+              <BeyondCodeSection />
+              <StickmanRunSection />
+              <ContactSection />
+            </main>
 
-          <footer className="relative z-10 border-t border-[#E8E5EE] bg-white py-10 shadow-[0_-12px_36px_-18px_rgba(23,22,38,0.08)]">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <p className="font-display text-sm font-semibold text-[#171626]">
-                  Pratik Ghosh
-                </p>
-                <p className="mt-1 text-xs text-[#5F5D73]">
-                  Kolkata, West Bengal, India · B.Tech CSE (CORE), JIS University
-                </p>
-              </div>
+            <footer className="relative border-t border-[#E8E5EE] bg-white py-10 shadow-[0_-12px_36px_-18px_rgba(23,22,38,0.08)]">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <p className="font-display text-sm font-semibold text-[#171626]">
+                    Pratik Ghosh
+                  </p>
+                  <p className="mt-1 text-xs text-[#5F5D73]">
+                    Kolkata, West Bengal, India · B.Tech CSE (CORE), JIS University
+                  </p>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#5F5D73]">
-                <a href="#about" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
-                  About
-                </a>
-                <a href="#projects" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
-                  Projects
-                </a>
-                <a href="#beyond-the-code" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
-                  Interests
-                </a>
-                <a href="#stickman-run" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors">
-                  Play
-                </a>
-                <a
-                  href={PERSONAL_INFO.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors"
-                >
-                  GitHub
-                </a>
-                <a
-                  href={PERSONAL_INFO.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D6336C] transition-colors"
-                >
-                  LinkedIn
-                </a>
-                <a
-                  href={PERSONAL_INFO.links.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#E1306C] transition-colors"
-                >
-                  Instagram
-                </a>
-                <a
-                  href={`mailto:${PERSONAL_INFO.links.email}`}
-                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D97706] transition-colors"
-                >
-                  Email
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setResumeOpen(true)}
-                  className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#059669] transition-colors cursor-pointer"
-                >
-                  Resume
-                </button>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#5F5D73]">
+                  <a href="#about" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
+                    About
+                  </a>
+                  <a href="#projects" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
+                    Projects
+                  </a>
+                  <a href="#beyond-the-code" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#171626] transition-colors">
+                    Interests
+                  </a>
+                  <a href="#stickman-run" className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors">
+                    Play
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#6455E8] transition-colors"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D6336C] transition-colors"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.links.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#E1306C] transition-colors"
+                  >
+                    Instagram
+                  </a>
+                  <a
+                    href={`mailto:${PERSONAL_INFO.links.email}`}
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#D97706] transition-colors"
+                  >
+                    Email
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(true)}
+                    className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#059669] transition-colors cursor-pointer"
+                  >
+                    Resume
+                  </button>
+                </div>
               </div>
-            </div>
-          </footer>
+            </footer>
+          </RubberBandScroll>
 
             <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
             <AvatarController ready={heroReady} />

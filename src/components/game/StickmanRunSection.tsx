@@ -241,321 +241,319 @@ export function StickmanRunSection() {
             </motion.p>
           </div>
         </div>
-      </div>
 
-      {/* Wide Game Stage Frame */}
-      <div className="mx-auto max-w-[1480px] px-3 sm:px-5 lg:px-8 mt-8 sm:mt-10">
+        {/* Game Stage Frame */}
         <motion.div
           variants={scaleReveal}
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
-          className="rounded-3xl border border-[#E7E9F1] bg-white shadow-card-editorial overflow-hidden"
+          className="mt-8 sm:mt-10 rounded-3xl border border-[#E7E9F1] bg-white shadow-card-editorial overflow-hidden"
         >
-          {/* Full-Bleed Interactive 2D Canvas Viewport + In-Screen HUD & State Overlays */}
-          <div className="relative w-full overflow-hidden bg-white">
-            <StickmanRunCanvas
-              ref={gameHandleRef}
-              gameState={gameState}
-              onStateChange={handleStateChange}
-              onHudUpdate={handleHudUpdate}
-              bestScoreStorageKey={BEST_SCORE_STORAGE_KEY}
-              initialBestScore={bestScore}
-            />
-
-            {/* In-Screen Floating HUD Bar (Header · Telemetry · Controls) */}
-            <div className="absolute top-2.5 inset-x-2.5 sm:top-3.5 sm:inset-x-4 lg:inset-x-5 z-20 rounded-2xl border border-[#E7E9F1]/90 bg-white/82 backdrop-blur-md shadow-[0_8px_24px_-12px_rgba(21,23,44,0.12)] px-3.5 py-2 sm:px-4 sm:py-2.5 lg:px-5">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-4">
-                <div className="flex items-center flex-wrap lg:flex-nowrap gap-x-2.5 gap-y-0.5 min-w-0">
-                  <h3 className="font-display text-sm sm:text-base lg:text-[17px] font-semibold tracking-tight text-[#15172C] whitespace-nowrap">
-                    Pratik&apos;s Stickman Run
-                  </h3>
-                  <span aria-hidden="true" className="text-[#CBD5E1] hidden sm:inline lg:hidden xl:inline">
-                    ·
-                  </span>
-                  <span className="text-xs lg:text-[13px] text-[#64748B] hidden sm:inline lg:hidden xl:inline whitespace-nowrap">
-                    How far can you run?
-                  </span>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">
-                    ·
-                  </span>
-                  <span
-                    data-testid="game-status-label"
-                    className={`text-xs font-semibold whitespace-nowrap ${
-                      gameState === 'RUNNING'
-                        ? 'text-[#3478F6]'
-                        : gameState === 'GAME_OVER'
-                          ? 'text-[#D6336C]'
-                          : 'text-[#6455E8]'
-                    }`}
-                  >
-                    {STATUS_LABELS[gameState]}
-                  </span>
-                </div>
-
-                {/* Scoreboard & Tactile Utility Controls */}
-                <div className="flex items-center justify-between lg:justify-end gap-2.5 sm:gap-4 lg:gap-5 shrink-0">
-                  <div className="flex items-center gap-2.5 sm:gap-3.5 lg:gap-4 text-xs sm:text-sm whitespace-nowrap">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-[#64748B] font-medium">Score</span>
-                      <span
-                        ref={scoreDisplayRef}
-                        data-testid="game-score"
-                        className={`font-mono text-sm sm:text-[15px] font-semibold tabular-nums transition-colors duration-200 ${
-                          milestoneFlash ? 'text-[#6455E8]' : 'text-[#15172C]'
-                        }`}
-                      >
-                        0000
-                      </span>
-                    </div>
-
-                    <span aria-hidden="true" className="text-[#CBD5E1]">
-                      /
-                    </span>
-
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-[#64748B] font-medium">Best</span>
-                      <span
-                        ref={bestDisplayRef}
-                        data-testid="game-best-score"
-                        className="font-mono text-sm sm:text-[15px] font-semibold tabular-nums text-[#6455E8]"
-                      >
-                        {String(bestScore).padStart(4, '0')}
-                      </span>
-                    </div>
-
-                    <span aria-hidden="true" className="hidden sm:inline text-[#CBD5E1]">
-                      /
-                    </span>
-
-                    <div className="hidden sm:flex items-baseline gap-1.5">
-                      <span className="text-[#64748B] font-medium">Pace</span>
-                      <span
-                        ref={speedDisplayRef}
-                        className="font-mono text-xs sm:text-sm font-semibold tabular-nums text-[#3478F6]"
-                      >
-                        1.0x
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <button
-                      type="button"
-                      onClick={handleToggleSound}
-                      aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-                      aria-pressed={soundEnabled}
-                      className="inline-flex h-11 min-w-[44px] lg:h-9 lg:min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-white/95 px-2.5 lg:px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                    >
-                      {soundEnabled ? (
-                        <Volume2 className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
-                      ) : (
-                        <VolumeX className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
-                      )}
-                      <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => gameHandleRef.current?.togglePause()}
-                      disabled={gameState !== 'RUNNING' && gameState !== 'PAUSED'}
-                      aria-label={gameState === 'PAUSED' ? 'Resume game' : 'Pause game'}
-                      className="inline-flex h-11 min-w-[44px] lg:h-9 lg:min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-white/95 px-2.5 lg:px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                    >
-                      {gameState === 'PAUSED' ? (
-                        <>
-                          <Play className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
-                          <span className="hidden sm:inline">Resume</span>
-                        </>
-                      ) : (
-                        <>
-                          <Pause className="h-4 w-4 text-[#15172C]" aria-hidden="true" />
-                          <span className="hidden sm:inline">Pause</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleRestart}
-                      disabled={gameState === 'READY'}
-                      aria-label="Restart run"
-                      className="inline-flex h-11 min-w-[44px] lg:h-9 lg:min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-white/95 px-2.5 lg:px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                    >
-                      <RotateCcw className="h-4 w-4 text-[#3478F6]" aria-hidden="true" />
-                      <span className="hidden sm:inline">Restart</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+          {/* Game Header & Unboxed Telemetry Bar */}
+          <div className="border-b border-[#E7E9F1] px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#15172C]">
+                Pratik&apos;s Stickman Run
+              </h3>
+              <span aria-hidden="true" className="text-[#E7E9F1] hidden sm:inline">
+                ·
+              </span>
+              <span className="text-xs sm:text-sm text-[#64748B]">
+                How far can you run?
+              </span>
+              <span aria-hidden="true" className="text-[#E7E9F1]">
+                ·
+              </span>
+              <span
+                data-testid="game-status-label"
+                className={`text-xs font-semibold ${
+                  gameState === 'RUNNING'
+                    ? 'text-[#3478F6]'
+                    : gameState === 'GAME_OVER'
+                      ? 'text-[#D6336C]'
+                      : 'text-[#6455E8]'
+                }`}
+              >
+                {STATUS_LABELS[gameState]}
+              </span>
             </div>
 
-            {/* Milestone Toast inside Viewport (non-blocking, below floating HUD) */}
-            <AnimatePresence>
-              {milestoneFlash && gameState === 'RUNNING' && (
-                <motion.div
-                  initial={{opacity: 0, y: -8, scale: 0.96}}
-                  animate={{opacity: 1, y: 0, scale: 1}}
-                  exit={{opacity: 0, y: -6}}
-                  transition={{duration: 0.2, ease: EASE_EDITORIAL}}
-                  className="pointer-events-none absolute top-28 sm:top-24 lg:top-20 left-1/2 -translate-x-1/2 z-10 rounded-xl border border-[#B6A7FF]/60 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#6455E8] shadow-sm"
-                >
-                  Milestone Reached
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Clean Scoreboard & Tactile Utility Controls */}
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 sm:gap-5">
+              <div className="flex items-center gap-4 sm:gap-5 text-xs sm:text-sm">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[#64748B] font-medium">Score</span>
+                  <span
+                    ref={scoreDisplayRef}
+                    data-testid="game-score"
+                    className={`font-mono text-sm sm:text-base font-semibold tabular-nums transition-colors duration-200 ${
+                      milestoneFlash ? 'text-[#6455E8]' : 'text-[#15172C]'
+                    }`}
+                  >
+                    0000
+                  </span>
+                </div>
 
-            {/* READY / PAUSED / GAME OVER Overlays */}
-            <AnimatePresence>
-              {gameState === 'READY' && (
-                <motion.div
-                  key="ready-overlay"
-                  initial={{opacity: 0}}
-                  animate={{opacity: 1}}
-                  exit={{opacity: 0}}
-                  transition={{duration: 0.2}}
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F7F8FC]/74 backdrop-blur-[2px] px-4 pb-4 pt-24 sm:px-6 sm:pb-6 sm:pt-24 lg:pt-14 text-center"
+                <span aria-hidden="true" className="text-[#E7E9F1]">
+                  /
+                </span>
+
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[#64748B] font-medium">Best</span>
+                  <span
+                    ref={bestDisplayRef}
+                    data-testid="game-best-score"
+                    className="font-mono text-sm sm:text-base font-semibold tabular-nums text-[#6455E8]"
+                  >
+                    {String(bestScore).padStart(4, '0')}
+                  </span>
+                </div>
+
+                <span aria-hidden="true" className="hidden sm:inline text-[#E7E9F1]">
+                  /
+                </span>
+
+                <div className="hidden sm:flex items-baseline gap-1.5">
+                  <span className="text-[#64748B] font-medium">Pace</span>
+                  <span
+                    ref={speedDisplayRef}
+                    className="font-mono text-xs sm:text-sm font-semibold tabular-nums text-[#3478F6]"
+                  >
+                    1.0x
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleToggleSound}
+                  aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                  aria-pressed={soundEnabled}
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
+                  {soundEnabled ? (
+                    <Volume2 className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                  )}
+                  <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => gameHandleRef.current?.togglePause()}
+                  disabled={gameState !== 'RUNNING' && gameState !== 'PAUSED'}
+                  aria-label={gameState === 'PAUSED' ? 'Resume game' : 'Pause game'}
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                >
+                  {gameState === 'PAUSED' ? (
+                    <>
+                      <Play className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
+                      <span className="hidden sm:inline">Resume</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-4 w-4 text-[#15172C]" aria-hidden="true" />
+                      <span className="hidden sm:inline">Pause</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  disabled={gameState === 'READY'}
+                  aria-label="Restart run"
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                >
+                  <RotateCcw className="h-4 w-4 text-[#3478F6]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Restart</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive 2D Canvas Viewport + Clean State Overlays */}
+          <div className="relative p-2 sm:p-3 bg-[#F7F8FC]">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E7E9F1] bg-white">
+              <StickmanRunCanvas
+                ref={gameHandleRef}
+                gameState={gameState}
+                onStateChange={handleStateChange}
+                onHudUpdate={handleHudUpdate}
+                bestScoreStorageKey={BEST_SCORE_STORAGE_KEY}
+                initialBestScore={bestScore}
+              />
+
+              {/* Milestone Toast inside Viewport (non-blocking) */}
+              <AnimatePresence>
+                {milestoneFlash && gameState === 'RUNNING' && (
                   <motion.div
-                    initial={{opacity: 0, y: 10, scale: 0.97}}
+                    initial={{opacity: 0, y: -8, scale: 0.96}}
                     animate={{opacity: 1, y: 0, scale: 1}}
-                    exit={{opacity: 0, y: -8, scale: 0.97}}
-                    transition={{duration: 0.24, ease: EASE_EDITORIAL}}
-                    className="max-w-md rounded-2xl border border-[#E7E9F1] bg-white/95 px-4 py-3.5 sm:px-7 sm:py-6 shadow-card-editorial"
+                    exit={{opacity: 0, y: -6}}
+                    transition={{duration: 0.2, ease: EASE_EDITORIAL}}
+                    className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-xl border border-[#B6A7FF]/60 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#6455E8] shadow-sm"
                   >
-                    <h4 className="font-display text-lg sm:text-2xl font-semibold tracking-tight text-[#15172C]">
-                      Ready to Run?
-                    </h4>
-                    <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#64748B]">
-                      Help Pratik&apos;s stickman survive as long as possible!
-                    </p>
-
-                    <div className="mt-3 sm:mt-4 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={handleStart}
-                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 sm:px-6 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(100,85,232,0.42)] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                      >
-                        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                        <span>Play Game</span>
-                      </button>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-[#E7E9F1] hidden sm:flex flex-row items-center justify-center gap-3 text-xs text-[#64748B]">
-                      <span>Desktop: Space / ↑ / W to jump</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Mobile: Tap screen or Jump button</span>
-                    </div>
+                    Milestone Reached
                   </motion.div>
-                </motion.div>
-              )}
+                )}
+              </AnimatePresence>
 
-              {/* PAUSED Overlay */}
-              {gameState === 'PAUSED' && (
-                <motion.div
-                  key="paused-overlay"
-                  initial={{opacity: 0}}
-                  animate={{opacity: 1}}
-                  exit={{opacity: 0}}
-                  transition={{duration: 0.18}}
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#15172C]/28 backdrop-blur-[2px] px-4 pb-4 pt-24 sm:pt-24 lg:pt-14 text-center"
-                >
+              {/* READY Overlay */}
+              <AnimatePresence>
+                {gameState === 'READY' && (
                   <motion.div
-                    initial={{opacity: 0, scale: 0.96}}
-                    animate={{opacity: 1, scale: 1}}
-                    exit={{opacity: 0, scale: 0.96}}
-                    transition={{duration: 0.18, ease: EASE_EDITORIAL}}
-                    className="rounded-2xl border border-[#E7E9F1] bg-white px-6 py-5 shadow-card-editorial max-w-sm w-full"
+                    key="ready-overlay"
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.2}}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F7F8FC]/78 backdrop-blur-[2px] p-4 sm:p-6 text-center"
                   >
-                    <h4 className="font-display text-xl font-semibold text-[#15172C]">
-                      Game Paused
-                    </h4>
-                    <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
-                      Take a breather whenever you need.
-                    </p>
-                    <div className="mt-4 flex items-center justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => gameHandleRef.current?.togglePause()}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                        <span>Resume</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleRestart}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#15172C] transition-all cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <RotateCcw className="h-4 w-4 text-[#3478F6]" aria-hidden="true" />
-                        <span>Restart</span>
-                      </button>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              )}
+                    <motion.div
+                      initial={{opacity: 0, y: 10, scale: 0.97}}
+                      animate={{opacity: 1, y: 0, scale: 1}}
+                      exit={{opacity: 0, y: -8, scale: 0.97}}
+                      transition={{duration: 0.24, ease: EASE_EDITORIAL}}
+                      className="max-w-md rounded-2xl border border-[#E7E9F1] bg-white/95 px-4 py-3.5 sm:px-7 sm:py-6 shadow-card-editorial"
+                    >
+                      <h4 className="font-display text-lg sm:text-2xl font-semibold tracking-tight text-[#15172C]">
+                        Ready to Run?
+                      </h4>
+                      <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#64748B]">
+                        Help Pratik&apos;s stickman survive as long as possible!
+                      </p>
 
-              {/* GAME OVER Overlay */}
-              {gameState === 'GAME_OVER' && (
-                <motion.div
-                  key="gameover-overlay"
-                  initial={{opacity: 0}}
-                  animate={{opacity: 1}}
-                  exit={{opacity: 0}}
-                  transition={{duration: 0.2}}
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#15172C]/34 backdrop-blur-[2px] px-4 pb-4 pt-24 sm:pt-24 lg:pt-14 text-center"
-                >
+                      <div className="mt-3 sm:mt-4 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={handleStart}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 sm:px-6 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(100,85,232,0.42)] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                        >
+                          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                          <span>Play Game</span>
+                        </button>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-[#E7E9F1] hidden sm:flex flex-row items-center justify-center gap-3 text-xs text-[#64748B]">
+                        <span>Desktop: Space / ↑ / W to jump</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Mobile: Tap screen or Jump button</span>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )}
+
+                {/* PAUSED Overlay */}
+                {gameState === 'PAUSED' && (
                   <motion.div
-                    initial={{opacity: 0, y: 12, scale: 0.96}}
-                    animate={{opacity: 1, y: 0, scale: 1}}
-                    exit={{opacity: 0, scale: 0.96}}
-                    transition={{duration: 0.22, ease: EASE_EDITORIAL}}
-                    className="max-w-md w-full rounded-2xl border border-[#E7E9F1] bg-white px-4 py-3.5 sm:px-7 sm:py-6 shadow-card-editorial"
+                    key="paused-overlay"
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.18}}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#15172C]/28 backdrop-blur-[2px] p-4 text-center"
                   >
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6336C]">
-                      Game Over
-                    </p>
-                    <h4 className="mt-0.5 sm:mt-1 font-display text-lg sm:text-2xl font-semibold text-[#15172C]">
-                      {isNewBest ? 'New Best Run!' : 'Nice Run!'}
-                    </h4>
-                    <p className="mt-0.5 sm:mt-1 hidden sm:block text-sm text-[#64748B]">
-                      {encouragement}
-                    </p>
-
-                    <div className="mt-2.5 sm:mt-4 flex items-center justify-center gap-6 border-y border-[#E7E9F1] py-2 sm:py-3">
-                      <div>
-                        <span className="block text-[11px] font-medium text-[#64748B]">
-                          Final Score
-                        </span>
-                        <span className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[#15172C]">
-                          {String(finalScore).padStart(4, '0')}
-                        </span>
+                    <motion.div
+                      initial={{opacity: 0, scale: 0.96}}
+                      animate={{opacity: 1, scale: 1}}
+                      exit={{opacity: 0, scale: 0.96}}
+                      transition={{duration: 0.18, ease: EASE_EDITORIAL}}
+                      className="rounded-2xl border border-[#E7E9F1] bg-white px-6 py-5 shadow-card-editorial max-w-sm w-full"
+                    >
+                      <h4 className="font-display text-xl font-semibold text-[#15172C]">
+                        Game Paused
+                      </h4>
+                      <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
+                        Take a breather whenever you need.
+                      </p>
+                      <div className="mt-4 flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => gameHandleRef.current?.togglePause()}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                          <span>Resume</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRestart}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#15172C] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <RotateCcw className="h-4 w-4 text-[#3478F6]" aria-hidden="true" />
+                          <span>Restart</span>
+                        </button>
                       </div>
-                      <span aria-hidden="true" className="h-7 sm:h-8 w-px bg-[#E7E9F1]" />
-                      <div>
-                        <span className="block text-[11px] font-medium text-[#64748B]">
-                          Best Score
-                        </span>
-                        <span className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[#6455E8]">
-                          {String(bestScore).padStart(4, '0')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 sm:mt-4 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={handleRestart}
-                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 sm:px-6 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(100,85,232,0.42)] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                      >
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                        <span>Play Again</span>
-                      </button>
-                    </div>
+                    </motion.div>
                   </motion.div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                )}
+
+                {/* GAME OVER Overlay */}
+                {gameState === 'GAME_OVER' && (
+                  <motion.div
+                    key="gameover-overlay"
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.2}}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#15172C]/34 backdrop-blur-[2px] p-4 text-center"
+                  >
+                    <motion.div
+                      initial={{opacity: 0, y: 12, scale: 0.96}}
+                      animate={{opacity: 1, y: 0, scale: 1}}
+                      exit={{opacity: 0, scale: 0.96}}
+                      transition={{duration: 0.22, ease: EASE_EDITORIAL}}
+                      className="max-w-md w-full rounded-2xl border border-[#E7E9F1] bg-white px-4 py-3.5 sm:px-7 sm:py-6 shadow-card-editorial"
+                    >
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6336C]">
+                        Game Over
+                      </p>
+                      <h4 className="mt-0.5 sm:mt-1 font-display text-lg sm:text-2xl font-semibold text-[#15172C]">
+                        {isNewBest ? 'New Best Run!' : 'Nice Run!'}
+                      </h4>
+                      <p className="mt-0.5 sm:mt-1 hidden sm:block text-sm text-[#64748B]">
+                        {encouragement}
+                      </p>
+
+                      <div className="mt-2.5 sm:mt-4 flex items-center justify-center gap-6 border-y border-[#E7E9F1] py-2 sm:py-3">
+                        <div>
+                          <span className="block text-[11px] font-medium text-[#64748B]">
+                            Final Score
+                          </span>
+                          <span className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[#15172C]">
+                            {String(finalScore).padStart(4, '0')}
+                          </span>
+                        </div>
+                        <span aria-hidden="true" className="h-7 sm:h-8 w-px bg-[#E7E9F1]" />
+                        <div>
+                          <span className="block text-[11px] font-medium text-[#64748B]">
+                            Best Score
+                          </span>
+                          <span className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[#6455E8]">
+                            {String(bestScore).padStart(4, '0')}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 sm:mt-4 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={handleRestart}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 sm:px-6 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(100,85,232,0.42)] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                        >
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                          <span>Play Again</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Responsive Action / Instruction Footer Bar */}
@@ -583,6 +581,7 @@ export function StickmanRunSection() {
               ) : (
                 <button
                   type="button"
+                  data-no-rubberband="true"
                   onPointerDown={(e) => {
                     e.preventDefault();
                     if (gameState === 'PAUSED') {

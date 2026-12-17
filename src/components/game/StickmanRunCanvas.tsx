@@ -126,10 +126,10 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       const sim = simRef.current;
       sim.bestScore = readStoredBest(bestScoreStorageKey, initialBestScore);
       sim.clouds = [
-        {x: 120, y: 88, scale: 0.9, speedFactor: 0.1, opacity: 0.9},
-        {x: 370, y: 112, scale: 0.72, speedFactor: 0.14, opacity: 0.8},
-        {x: 640, y: 82, scale: 1.05, speedFactor: 0.09, opacity: 0.92},
-        {x: 890, y: 118, scale: 0.8, speedFactor: 0.12, opacity: 0.84},
+        {x: 120, y: 58, scale: 0.9, speedFactor: 0.1, opacity: 0.9},
+        {x: 370, y: 86, scale: 0.72, speedFactor: 0.14, opacity: 0.8},
+        {x: 640, y: 52, scale: 1.05, speedFactor: 0.09, opacity: 0.92},
+        {x: 890, y: 94, scale: 0.8, speedFactor: 0.12, opacity: 0.84},
       ];
       const moteColors = [PALETTE.softLavender, PALETTE.vividBlue, PALETTE.indigo];
       sim.motes = Array.from({length: 14}, (_, i) => ({
@@ -307,11 +307,11 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
         const isCompact = width < 640;
         const scale = width >= 900 ? 1 : Math.max(0.66, Math.min(1, width / 760));
         const height = isCompact
-          ? Math.round(326 + (width - 320) * 0.14)
-          : Math.round(390 + Math.min(52, (width - 640) * 0.075));
-        const clampedHeight = Math.max(322, Math.min(442, height));
+          ? Math.round(256 + (width - 320) * 0.14)
+          : Math.round(310 + Math.min(54, (width - 640) * 0.12));
+        const clampedHeight = Math.max(248, Math.min(368, height));
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const groundY = clampedHeight - Math.round(50 * scale);
+        const groundY = clampedHeight - Math.round(48 * scale);
 
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(clampedHeight * dpr);
@@ -716,7 +716,7 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
           onPointerUp={handleCanvasPointerUp}
           onPointerCancel={handleCanvasPointerUp}
           onLostPointerCapture={handleCanvasPointerUp}
-          className={`block w-full outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] ${
+          className={`block w-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] ${
             gameState === 'RUNNING' ? 'touch-pan-y cursor-pointer' : 'touch-pan-y'
           }`}
         />
