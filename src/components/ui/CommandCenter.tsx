@@ -449,8 +449,8 @@ export function CommandCenter({
           return;
         }
 
-        // Do not stack on top of an already-open Resume viewer modal
-        if (!open && document.querySelector('[data-resume-modal="true"]')) {
+        // Do not stack on top of an already-open modal dialog (e.g., Resume viewer or Project Playground)
+        if (!open && document.querySelector('[aria-modal="true"], [role="dialog"]')) {
           return;
         }
 

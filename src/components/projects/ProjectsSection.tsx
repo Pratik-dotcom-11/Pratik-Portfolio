@@ -1,25 +1,21 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {AnimatePresence, motion} from 'motion/react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  FolderGit2,
-  Layers,
-  Star,
-  X,
-} from 'lucide-react';
+import {motion} from 'motion/react';
+import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {FEATURED_PROJECTS} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
 import {useAvatarGuide} from '../avatar/SectionContextManager';
+import {
+  ProjectTiltCard,
+  type EnrichedProject,
+  type ProjectAccent,
+} from './ProjectTiltCard';
+import {ProjectPlaygroundModal} from './ProjectPlaygroundModal';
 import type {
   GitHubRepoSummary,
   ProjectFilterCategory,
-  ProjectItem,
 } from '../../types/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,14 +23,6 @@ ScrollTrigger.config({ignoreMobileResize: true});
 
 interface ProjectsSectionProps {
   repos: GitHubRepoSummary[];
-}
-
-interface EnrichedProject extends ProjectItem {
-  repoUrl: string | null;
-  liveUrl: string | null;
-  stars: number | null;
-  language: string | null;
-  pushedAt: string | null;
 }
 
 type CategoryFilterValue = 'all' | ProjectFilterCategory;
@@ -46,13 +34,12 @@ const CATEGORY_TABS: {value: CategoryFilterValue; label: string}[] = [
   {value: 'Productivity', label: 'Productivity'},
 ];
 
-// Distinct warm & botanical accents per project (zero blue)
-const PROJECT_ACCENTS = [
-  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]'},
-  {stage: 'bg-[#FDF0F5]', indexColor: 'text-[#D6336C]', taglineColor: 'text-[#B45309]'},
-  {stage: 'bg-[#ECFDF5]', indexColor: 'text-[#047857]', taglineColor: 'text-[#6455E8]'},
-  {stage: 'bg-[#FFF7ED]', indexColor: 'text-[#B45309]', taglineColor: 'text-[#047857]'},
-  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]'},
+const PROJECT_ACCENTS: ProjectAccent[] = [
+  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]', borderGlow: '#6455E8'},
+  {stage: 'bg-[#FDF0F5]', indexColor: 'text-[#D6336C]', taglineColor: 'text-[#B45309]', borderGlow: '#D6336C'},
+  {stage: 'bg-[#ECFDF5]', indexColor: 'text-[#047857]', taglineColor: 'text-[#6455E8]', borderGlow: '#059669'},
+  {stage: 'bg-[#FFF7ED]', indexColor: 'text-[#B45309]', taglineColor: 'text-[#047857]', borderGlow: '#D97706'},
+  {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]', borderGlow: '#6455E8'},
 ];
 
 export function ProjectsSection({repos}: ProjectsSectionProps) {
@@ -65,9 +52,6 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const nextBtnRef = useRef<HTMLButtonElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const activeIndexRef = useRef<number>(0);
-
-  const closeModalButtonRef = useRef<HTMLButtonElement | null>(null);
-  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
@@ -94,31 +78,12 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   }, []);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  useEffect(() => {
     if (selectedProject) {
       triggerReaction({
-        label: `Project · ${selectedProject.name}`,
-        message: `Take a look at ${selectedProject.name}—you can inspect its stack, highlights, and live links here.`,
+        label: `Project Playground · ${selectedProject.name}`,
+        message: `Exploring ${selectedProject.name} in the Project Playground—toggle live preview, mobile/desktop frames, stack details, and repo links.`,
         animationState: 'explaining',
       });
-      lastFocusedRef.current = document.activeElement as HTMLElement | null;
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      const raf = requestAnimationFrame(() => {
-        closeModalButtonRef.current?.focus();
-      });
-      return () => {
-        cancelAnimationFrame(raf);
-        document.body.style.overflow = prevOverflow;
-        lastFocusedRef.current?.focus();
-      };
     }
   }, [selectedProject, triggerReaction]);
 
@@ -323,24 +288,29 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pt-16">
         {/* Section Header */}
-        <div>
-          <motion.p
-            initial={{opacity: 0, y: 12}}
-            whileInView={{opacity: 1, y: 0}}
-            viewport={VIEWPORT_ONCE}
-            transition={{duration: 0.62, ease: EASE_EDITORIAL}}
-            className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-1.5"
-          >
-            Featured Projects
-          </motion.p>
-          <MaskHeading delay={0.08}>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
-              Selected Works{' '}
-              <em className="font-serif italic font-medium gradient-text-editorial pr-1">
-                Showcase.
-              </em>
-            </h2>
-          </MaskHeading>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div>
+            <motion.p
+              initial={{opacity: 0, y: 12}}
+              whileInView={{opacity: 1, y: 0}}
+              viewport={VIEWPORT_ONCE}
+              transition={{duration: 0.62, ease: EASE_EDITORIAL}}
+              className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B45309] mb-1.5"
+            >
+              Project Playground · Featured Projects
+            </motion.p>
+            <MaskHeading delay={0.08}>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#171626] leading-[1.08]">
+                Selected Works{' '}
+                <em className="font-serif italic font-medium gradient-text-editorial pr-1">
+                  Showcase.
+                </em>
+              </h2>
+            </MaskHeading>
+          </div>
+          <p className="hidden md:block max-w-md text-xs sm:text-sm text-[#5F5D73] leading-relaxed">
+            Select any browser mockup to inspect interactive previews, viewport frames, tech stacks, and verified repository links.
+          </p>
         </div>
 
         {/* Category Filtering Tabs with Spring Active Indicator */}
@@ -446,266 +416,34 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               ref={trackRef}
               className="flex items-stretch gap-4 sm:gap-6 lg:gap-8 lg:pr-12 w-max will-change-transform transform-gpu"
             >
-              {projects.map((project, idx) => {
-                const imgFailed = failedImages[project.id];
-                const accent = PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length];
-                const shouldAnimateDesktopCard = isDesktop && !reducedMotion && idx < 2;
-
-                return (
-                  <motion.article
-                    key={project.id}
-                    initial={shouldAnimateDesktopCard ? {opacity: 0, y: 26, scale: 0.97} : false}
-                    whileInView={shouldAnimateDesktopCard ? {opacity: 1, y: 0, scale: 1} : undefined}
-                    viewport={shouldAnimateDesktopCard ? VIEWPORT_ONCE : undefined}
-                    transition={
-                      shouldAnimateDesktopCard
-                        ? {duration: 0.72, delay: idx * 0.1, ease: EASE_EDITORIAL}
-                        : undefined
-                    }
-                    className={`${
-                      useNativeCarousel ? 'snap-start ' : ''
-                    }w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))] lg:w-[760px] xl:w-[860px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/50 transition-[border-color,transform] duration-200 shadow-card-editorial transform-gpu [contain:layout_paint]`}
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-12 flex-1">
-                      {/* Studio-framed Preview Stage */}
-                      <div className={`md:col-span-7 p-3 sm:p-4 lg:p-5 flex items-center justify-center shadow-stage-inset ${accent.stage}`}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedProject(project)}
-                          aria-label={`Inspect ${project.name} details`}
-                          className="relative aspect-[2/1] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#171626] ring-1 ring-[#171626]/10 shadow-[0_14px_30px_-10px_rgba(23,22,38,0.28)] cursor-pointer text-left active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-                        >
-                          {!imgFailed ? (
-                            <img
-                              src={project.image}
-                              alt={project.imageAlt}
-                              loading="eager"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setFailedImages((prev) => ({...prev, [project.id]: true}))
-                              }
-                              className="h-full w-full object-cover object-center transition-transform duration-500 ease-out lg:group-hover:scale-[1.03]"
-                            />
-                          ) : (
-                            <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EEFF] via-white to-[#FDF0F5] p-6 text-center">
-                              <Layers className="h-8 w-8 text-[#6455E8] mb-2" aria-hidden="true" />
-                              <span className="font-display text-lg font-semibold text-[#171626]">
-                                {project.name}
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Subtle inner border highlight */}
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl shadow-[inset_0_0_0_1px_rgba(23,22,38,0.08)]"
-                          />
-
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3 sm:right-3 inline-flex items-center gap-1 rounded-xl border border-[#E8E5EE] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#171626] shadow-sm opacity-95 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200"
-                          >
-                            <span>Inspect</span>
-                            <ArrowUpRight className="h-3 w-3 text-[#D6336C]" />
-                          </span>
-                        </button>
-                      </div>
-
-                      <div className="md:col-span-5 flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-white">
-                        <div>
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className={`font-semibold truncate ${accent.indexColor}`}>
-                              {project.indexLabel} · {project.category}
-                            </span>
-                            {project.stars !== null && (
-                              <span className="inline-flex items-center gap-1 tabular-nums text-[#5F5D73] font-medium shrink-0">
-                                <Star className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-                                {project.stars}
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="mt-1.5 sm:mt-3 font-display text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[-0.02em] text-[#171626] lg:group-hover:text-[#6455E8] transition-colors">
-                            {project.name}
-                          </h3>
-
-                          <p className={`mt-1 sm:mt-2 text-xs font-medium ${accent.taglineColor} leading-relaxed line-clamp-1 sm:line-clamp-none`}>
-                            {project.tagline}
-                          </p>
-
-                          <p className="mt-2 sm:mt-3.5 text-xs sm:text-sm text-[#5F5D73] leading-[1.6] line-clamp-2 sm:line-clamp-3 md:line-clamp-none">
-                            {project.description}
-                          </p>
-
-                          <p className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#E8E5EE] text-[11px] sm:text-xs font-medium text-[#5F5D73] leading-relaxed truncate sm:whitespace-normal">
-                            {project.stack.join(' · ')}
-                          </p>
-                        </div>
-
-                        <div className="mt-2.5 sm:mt-5 pt-2.5 sm:pt-4 border-t border-[#E8E5EE] flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2 min-w-0">
-                            {project.liveUrl ? (
-                              <a
-                                href={project.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.97] px-3.5 sm:px-4 py-2 min-h-[44px] text-xs font-semibold text-white transition-all whitespace-nowrap shrink-0 shadow-sm"
-                              >
-                                <span>Live Demo</span>
-                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                              </a>
-                            ) : (
-                              <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 min-h-[44px] text-xs text-[#5F5D73] whitespace-nowrap">
-                                Demo Soon
-                              </span>
-                            )}
-
-                            {project.repoUrl ? (
-                              <a
-                                href={project.repoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-3.5 sm:px-4 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0"
-                              >
-                                <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
-                                <span>GitHub</span>
-                              </a>
-                            ) : (
-                              <span className="inline-flex items-center rounded-xl border border-[#E8E5EE] px-3 py-2 min-h-[44px] text-xs text-[#5F5D73] whitespace-nowrap">
-                                Repo Syncing
-                              </span>
-                            )}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProject(project)}
-                            className="md:ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-2 min-h-[44px] text-xs font-semibold text-[#6455E8] hover:text-[#D6336C] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            <span>Details</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
+              {projects.map((project, idx) => (
+                <ProjectTiltCard
+                  key={project.id}
+                  project={project}
+                  accent={PROJECT_ACCENTS[idx % PROJECT_ACCENTS.length]}
+                  index={idx}
+                  useNativeCarousel={useNativeCarousel}
+                  isDesktop={isDesktop}
+                  reducedMotion={reducedMotion}
+                  imageFailed={Boolean(failedImages[project.id])}
+                  onImageError={(id) =>
+                    setFailedImages((prev) => ({...prev, [id]: true}))
+                  }
+                  onSelect={(proj) => setSelectedProject(proj)}
+                />
+              ))}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Project Details Lightbox Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
-            transition={{duration: 0.16}}
-            onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#171626]/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="project-modal-title"
-              initial={{opacity: 0, scale: 0.96, y: 12}}
-              animate={{opacity: 1, scale: 1, y: 0}}
-              exit={{opacity: 0, scale: 0.96, y: 12}}
-              transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E8E5EE] bg-white shadow-[0_34px_90px_-18px_rgba(23,22,38,0.36)] my-auto"
-            >
-              <button
-                ref={closeModalButtonRef}
-                type="button"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 border border-[#E8E5EE] text-[#171626] hover:border-[#D6336C] transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="bg-gradient-to-br from-[#F1EEFF] via-[#FDF0F5] to-[#FFF7ED] p-3 sm:p-4">
-                <div className="relative aspect-[2/1] w-full rounded-xl bg-[#171626] overflow-hidden shrink-0 ring-1 ring-[#171626]/10 shadow-[0_14px_34px_-10px_rgba(23,22,38,0.28)]">
-                  <img
-                    src={selectedProject.image}
-                    alt={selectedProject.imageAlt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-              </div>
-
-              <div className="p-5 sm:p-8">
-                <p className="text-xs font-semibold text-[#6455E8]">
-                  {selectedProject.indexLabel} · {selectedProject.category}
-                </p>
-                <h3
-                  id="project-modal-title"
-                  className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#171626]"
-                >
-                  {selectedProject.name}
-                </h3>
-                <p className="mt-2 text-sm font-medium text-[#D6336C]">
-                  {selectedProject.tagline}
-                </p>
-                <p className="mt-4 text-sm sm:text-base text-[#5F5D73] leading-[1.7]">
-                  {selectedProject.description}
-                </p>
-
-                <div className="mt-6 pt-5 border-t border-[#E8E5EE]">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#5F5D73] mb-3">
-                    Key Focus Areas
-                  </h4>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#171626]/90">
-                    {selectedProject.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#D6336C] shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 pt-5 border-t border-[#E8E5EE] flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-xs font-medium text-[#5F5D73]">
-                    {selectedProject.stack.join(' · ')}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    {selectedProject.liveUrl && (
-                      <a
-                        href={selectedProject.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-all shadow-[0_10px_22px_-6px_rgba(214,51,108,0.3)]"
-                      >
-                        <span>Open Live Demo</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-                    {selectedProject.repoUrl && (
-                      <a
-                        href={selectedProject.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#171626] transition-all shadow-xs"
-                      >
-                        <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
-                        <span>View Source on GitHub</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Interactive Project Playground Preview Panel (portaled to document.body) */}
+      <ProjectPlaygroundModal
+        projects={allProjects}
+        selectedProject={selectedProject}
+        onSelectProject={(proj) => setSelectedProject(proj)}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }
