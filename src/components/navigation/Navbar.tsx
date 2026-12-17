@@ -13,7 +13,12 @@ const NAV_LINKS = [
   {id: 'stickman-run', label: 'Play'},
 ];
 
-const ALL_SECTION_IDS = [...NAV_LINKS.map((l) => l.id), 'beyond-the-code', 'contact'];
+const ALL_SECTION_IDS = [
+  ...NAV_LINKS.map((l) => l.id),
+  'developer-profile',
+  'beyond-the-code',
+  'contact',
+];
 
 interface NavbarProps {
   ready?: boolean;
@@ -259,6 +264,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
                   {id: 'skills', label: 'Skills'},
                   {id: 'projects', label: 'Projects'},
                   {id: 'experience', label: 'Experience'},
+                  {id: 'developer-profile', label: 'Developer Profile'},
                   {id: 'beyond-the-code', label: 'Interests'},
                   {id: 'stickman-run', label: 'Stickman Run'},
                   {id: 'contact', label: 'Contact'},

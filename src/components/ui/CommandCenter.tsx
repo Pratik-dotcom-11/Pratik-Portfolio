@@ -306,6 +306,17 @@ export function CommandCenter({
         execute: () => scrollToSection('experience'),
       },
       {
+        id: 'developer-profile',
+        title: 'My Developer Profile',
+        subtitle: 'Interactive digital resume, education timeline & CV skills',
+        category: 'Navigate',
+        keywords: ['developer profile', 'digital resume', 'cv', 'education', 'wbchse', 'jis'],
+        icon: <FileText className="h-4 w-4" aria-hidden="true" />,
+        badgeText: '#developer-profile',
+        isScrollNavigation: true,
+        execute: () => scrollToSection('developer-profile'),
+      },
+      {
         id: 'hobbies',
         title: 'Explore Hobbies',
         subtitle: 'Photography, chess, anime & gaming beyond the code',
