@@ -9,7 +9,6 @@ import {gameSounds} from './components/game/soundEffects';
 import {SkillsSection} from './components/skills/SkillsSection';
 import {ProjectsSection} from './components/projects/ProjectsSection';
 import {ExperienceSection} from './components/experience/ExperienceSection';
-import {DeveloperProfileSection} from './components/resume/DeveloperProfileSection';
 import {ContactSection} from './components/contact/ContactSection';
 import {CommandCenter} from './components/ui/CommandCenter';
 import {downloadResumePdf, ResumeModal} from './components/ui/ResumeModal';
@@ -78,10 +77,6 @@ export default function App() {
               <SkillsSection />
               <ProjectsSection repos={githubData?.repos || []} />
               <ExperienceSection />
-              <DeveloperProfileSection
-                repos={githubData?.repos || []}
-                onOpenResume={() => setResumeOpen(true)}
-              />
               <BeyondCodeSection />
               <StickmanRunSection
                 soundEnabled={gameSoundEnabled}
