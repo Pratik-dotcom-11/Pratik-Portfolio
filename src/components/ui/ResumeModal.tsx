@@ -1,5 +1,5 @@
-import {useEffect, useRef, useState} from 'react';
-import {AnimatePresence, motion} from 'motion/react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   Check,
   Download,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import {EASE_SMOOTH} from '../../lib/motion';
+import {lockBodyScroll} from '../../lib/scrollLock';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -45,7 +47,11 @@ interface ResumeModalProps {
   onClose: () => void;
 }
 
-export function ResumeModal({open, onClose}: ResumeModalProps) {
+export const ResumeModal = memo(function ResumeModal({
+  open,
+  onClose,
+}: ResumeModalProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const pagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -57,18 +63,26 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
   const [zoom, setZoom] = useState<number>(1);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [openSettled, setOpenSettled] = useState(false);
 
   // Manage body scroll lock, focus restoration, and Escape key
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setOpenSettled(false);
+      return;
+    }
 
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll();
 
     const raf = requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
+      closeButtonRef.current?.focus({preventScroll: true});
     });
+
+    const settleTimer = window.setTimeout(
+      () => setOpenSettled(true),
+      prefersReducedMotion ? 0 : 190
+    );
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -77,11 +91,15 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      lastFocusedRef.current?.focus();
+      unlockScroll();
+      const prev = lastFocusedRef.current;
+      if (prev && document.contains(prev)) {
+        prev.focus({preventScroll: true});
+      }
     };
-  }, [open, onClose]);
+  }, [open, onClose, prefersReducedMotion]);
 
   // Load PDF document once when modal opens
   useEffect(() => {
@@ -122,9 +140,9 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
     };
   }, [open]);
 
-  // Render crisp high-DPI PDF pages whenever document loads or zoom changes
+  // Render crisp high-DPI PDF pages once popup entrance animation has settled
   useEffect(() => {
-    if (!open || loading || renderFailed) return;
+    if (!open || !openSettled || loading || renderFailed) return;
     const doc = pdfDocRef.current;
     const container = pagesContainerRef.current;
     if (!doc || !container) return;
@@ -192,9 +210,9 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
         }
       }
     };
-  }, [open, loading, renderFailed, zoom]);
+  }, [open, openSettled, loading, renderFailed, zoom]);
 
-  const handleDownload = async () => {
+  const handleDownload = useCallback(async () => {
     if (downloading) return;
     setDownloading(true);
     try {
@@ -204,11 +222,11 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
     } finally {
       setDownloading(false);
     }
-  };
+  }, [downloading]);
 
-  const adjustZoom = (delta: number) => {
+  const adjustZoom = useCallback((delta: number) => {
     setZoom((prev) => Math.max(0.75, Math.min(1.6, Math.round((prev + delta) * 100) / 100)));
-  };
+  }, []);
 
   return (
     <AnimatePresence>
@@ -216,22 +234,49 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
         <motion.div
           initial={{opacity: 0}}
           animate={{opacity: 1}}
-          exit={{opacity: 0}}
-          transition={{duration: 0.16}}
+          exit={{
+            opacity: 0,
+            pointerEvents: 'none',
+            transition: {duration: prefersReducedMotion ? 0.08 : 0.18, ease: EASE_SMOOTH},
+          }}
+          transition={{duration: prefersReducedMotion ? 0.08 : 0.2, ease: EASE_SMOOTH}}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171626]/65 backdrop-blur-xs p-2.5 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171626]/65 backdrop-blur-xs p-2.5 sm:p-5 will-change-[opacity] transform-gpu"
         >
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="resume-dialog-title"
             data-resume-modal="true"
-            initial={{opacity: 0, scale: 0.96, y: 12}}
-            animate={{opacity: 1, scale: 1, y: 0}}
-            exit={{opacity: 0, scale: 0.96, y: 12}}
-            transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
+            initial={
+              prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.96, y: 14}
+            }
+            animate={
+              prefersReducedMotion ? {opacity: 1} : {opacity: 1, scale: 1, y: 0}
+            }
+            exit={
+              prefersReducedMotion
+                ? {opacity: 0}
+                : {
+                    opacity: 0,
+                    scale: 0.97,
+                    y: 8,
+                    transition: {duration: 0.18, ease: EASE_SMOOTH},
+                  }
+            }
+            transition={
+              prefersReducedMotion
+                ? {duration: 0.1}
+                : {
+                    type: 'spring',
+                    stiffness: 360,
+                    damping: 32,
+                    mass: 0.78,
+                    opacity: {duration: 0.18, ease: EASE_SMOOTH},
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
-            className="relative flex w-full max-w-4xl h-[90dvh] flex-col overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white shadow-[0_36px_90px_-18px_rgba(23,22,38,0.42)]"
+            className="relative flex w-full max-w-4xl h-[90dvh] flex-col overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white shadow-[0_36px_90px_-18px_rgba(23,22,38,0.42)] transform-gpu will-change-[transform,opacity]"
           >
             {/* Header Bar */}
             <div className="flex items-center justify-between gap-3 border-b border-[#E8E5EE] bg-white px-4 py-3 sm:px-6 sm:py-4 shrink-0">
@@ -285,7 +330,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(214,51,108,0.34)]"
+                  className="hidden sm:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-[transform,filter] cursor-pointer shadow-[0_10px_22px_-6px_rgba(214,51,108,0.34)]"
                 >
                   {downloaded ? (
                     <>
@@ -305,7 +350,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume preview"
-                  className="inline-flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] hover:text-[#171626] hover:border-[#6455E8]/45 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-11 w-11 lg:h-10 lg:w-10 items-center justify-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] text-[#5F5D73] hover:text-[#171626] hover:border-[#6455E8]/45 active:scale-95 transition-[transform,border-color,color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -343,7 +388,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 href={RESUME_PDF_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 min-h-[44px] text-xs font-medium text-[#171626] transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 min-h-[44px] text-xs font-medium text-[#171626] transition-[transform,border-color,background-color]"
               >
                 <span>Open Full PDF</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
@@ -354,7 +399,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="inline-flex sm:hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-all cursor-pointer shadow-[0_8px_18px_-4px_rgba(214,51,108,0.34)]"
+                  className="inline-flex sm:hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-[transform,filter] cursor-pointer shadow-[0_8px_18px_-4px_rgba(214,51,108,0.34)]"
                 >
                   {downloaded ? (
                     <>
@@ -372,7 +417,7 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="hidden sm:inline-flex items-center rounded-xl border border-[#E8E5EE] bg-white hover:bg-[#F8F7FA] active:scale-[0.98] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-all cursor-pointer"
+                  className="hidden sm:inline-flex items-center rounded-xl border border-[#E8E5EE] bg-white hover:bg-[#F8F7FA] active:scale-[0.98] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#5F5D73] hover:text-[#171626] transition-[transform,background-color,color] cursor-pointer"
                 >
                   Close Preview
                 </button>
@@ -383,4 +428,4 @@ export function ResumeModal({open, onClose}: ResumeModalProps) {
       )}
     </AnimatePresence>
   );
-}
+});

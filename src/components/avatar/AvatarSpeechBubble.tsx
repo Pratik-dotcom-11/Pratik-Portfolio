@@ -2,7 +2,7 @@ import {memo, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {ArrowRight} from 'lucide-react';
 import {AvatarInteractionControls} from './AvatarInteractionControls';
-import {EASE_EDITORIAL} from '../../lib/motion';
+import {EASE_EDITORIAL, EASE_SMOOTH} from '../../lib/motion';
 
 interface AvatarSpeechBubbleProps {
   messageKey: string;
@@ -62,22 +62,32 @@ export const AvatarSpeechBubble = memo(function AvatarSpeechBubble({
       initial={
         prefersReducedMotion
           ? {opacity: 0}
-          : {opacity: 0, x: 18, y: 12, scale: 0.86, rotate: 1.4}
+          : {opacity: 0, x: 14, y: 10, scale: 0.92}
       }
-      animate={{opacity: 1, x: 0, y: 0, scale: 1, rotate: 0}}
+      animate={{opacity: 1, x: 0, y: 0, scale: 1}}
       exit={
         prefersReducedMotion
           ? {opacity: 0}
-          : {opacity: 0, x: 14, y: 10, scale: 0.88, rotate: 1}
+          : {
+              opacity: 0,
+              x: 10,
+              y: 8,
+              scale: 0.94,
+              transition: {duration: 0.16, ease: EASE_SMOOTH},
+            }
       }
-      transition={{
-        type: 'spring',
-        stiffness: 340,
-        damping: 26,
-        mass: 0.85,
-        opacity: {duration: 0.22, ease: EASE_EDITORIAL},
-      }}
-      className="pointer-events-auto relative origin-bottom-right sm:origin-right w-[min(328px,calc(100vw-1.5rem))] sm:w-[300px] lg:w-[324px] rounded-2xl border border-[#E7E9F1] bg-[#F7F8FC] shadow-[0_20px_46px_-12px_rgba(21,23,44,0.2),0_4px_16px_-4px_rgba(100,85,232,0.16)] overflow-visible will-change-transform"
+      transition={
+        prefersReducedMotion
+          ? {duration: 0.1}
+          : {
+              type: 'spring',
+              stiffness: 380,
+              damping: 30,
+              mass: 0.78,
+              opacity: {duration: 0.2, ease: EASE_SMOOTH},
+            }
+      }
+      className="pointer-events-auto relative origin-bottom-right sm:origin-right w-[min(328px,calc(100vw-1.5rem))] sm:w-[300px] lg:w-[324px] rounded-2xl border border-[#E7E9F1] bg-[#F7F8FC] shadow-[0_20px_46px_-12px_rgba(21,23,44,0.2),0_4px_16px_-4px_rgba(100,85,232,0.16)] overflow-visible transform-gpu will-change-[transform,opacity]"
     >
       {/* Self-drawing Electric Indigo top accent hairline originating from Pratik's side */}
       <motion.div
@@ -164,14 +174,10 @@ export const AvatarSpeechBubble = memo(function AvatarSpeechBubble({
             ) : (
               <motion.p
                 key={messageKey}
-                initial={
-                  prefersReducedMotion
-                    ? {opacity: 1}
-                    : {opacity: 0, y: 6, clipPath: 'inset(0% 0% 18% 0%)'}
-                }
-                animate={{opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)'}}
+                initial={prefersReducedMotion ? {opacity: 1} : {opacity: 0, y: 5}}
+                animate={{opacity: 1, y: 0}}
                 exit={{opacity: 0, y: -4}}
-                transition={{duration: 0.3, ease: EASE_EDITORIAL}}
+                transition={{duration: prefersReducedMotion ? 0.08 : 0.24, ease: EASE_SMOOTH}}
                 className="text-[13px] sm:text-[13.5px] leading-[1.58] text-[#15172C]"
               >
                 {speech}
@@ -198,7 +204,7 @@ export const AvatarSpeechBubble = memo(function AvatarSpeechBubble({
             <button
               type="button"
               onClick={onActionClick}
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] active:scale-95 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-lg px-2 py-2 -ml-2 min-h-[40px]"
+              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] active:scale-95 transition-[transform,color] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] rounded-lg px-2 py-2 -ml-2 min-h-[40px]"
             >
               <span>{actionLabel}</span>
               <ArrowRight

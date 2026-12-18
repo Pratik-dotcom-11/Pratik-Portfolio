@@ -15,7 +15,8 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import {EASE_EDITORIAL} from '../../lib/motion';
+import {EASE_EDITORIAL, EASE_SMOOTH} from '../../lib/motion';
+import {lockBodyScroll} from '../../lib/scrollLock';
 import type {EnrichedProject} from './ProjectTiltCard';
 
 // Verified live deployments whose HTTP headers allow safe cross-origin iframe embedding
@@ -76,8 +77,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
     if (!selectedProject) return;
 
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll();
 
     const rafId = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus({preventScroll: true});
@@ -110,7 +110,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      unlockScroll();
       const prev = lastFocusedRef.current;
       if (prev && document.contains(prev)) {
         prev.focus({preventScroll: true});
@@ -145,10 +145,10 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
           key="project-playground-backdrop"
           initial={{opacity: 0}}
           animate={{opacity: 1}}
-          exit={{opacity: 0, pointerEvents: 'none'}}
-          transition={{duration: prefersReducedMotion ? 0.08 : 0.18}}
+          exit={{opacity: 0, pointerEvents: 'none', transition: {duration: prefersReducedMotion ? 0.08 : 0.18, ease: EASE_SMOOTH}}}
+          transition={{duration: prefersReducedMotion ? 0.08 : 0.2, ease: EASE_SMOOTH}}
           onClick={onClose}
-          className="fixed inset-0 z-[65] flex items-start sm:items-center justify-center bg-[#15172C]/58 backdrop-blur-[6px] p-2.5 sm:p-5 overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[65] flex items-start sm:items-center justify-center bg-[#15172C]/58 backdrop-blur-[6px] p-2.5 sm:p-5 overflow-y-auto overscroll-contain will-change-[opacity] transform-gpu"
         >
           <motion.div
             role="dialog"
@@ -156,20 +156,34 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
             aria-labelledby="project-playground-title"
             data-project-playground-modal="true"
             initial={
-              prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.94, y: 16}
+              prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.96, y: 14}
             }
             animate={
               prefersReducedMotion ? {opacity: 1} : {opacity: 1, scale: 1, y: 0}
             }
             exit={
-              prefersReducedMotion ? {opacity: 0} : {opacity: 0, scale: 0.95, y: 12}
+              prefersReducedMotion
+                ? {opacity: 0}
+                : {
+                    opacity: 0,
+                    scale: 0.97,
+                    y: 8,
+                    transition: {duration: 0.18, ease: EASE_SMOOTH},
+                  }
             }
-            transition={{
-              duration: prefersReducedMotion ? 0.1 : 0.24,
-              ease: EASE_EDITORIAL,
-            }}
+            transition={
+              prefersReducedMotion
+                ? {duration: 0.1}
+                : {
+                    type: 'spring',
+                    stiffness: 360,
+                    damping: 32,
+                    mass: 0.78,
+                    opacity: {duration: 0.2, ease: EASE_SMOOTH},
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
-            className="relative flex w-full max-w-6xl max-h-[92dvh] flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E7E9F1] bg-white shadow-[0_38px_95px_-20px_rgba(21,23,44,0.44)] my-auto"
+            className="relative flex w-full max-w-6xl max-h-[92dvh] flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E7E9F1] bg-white shadow-[0_38px_95px_-20px_rgba(21,23,44,0.44)] my-auto transform-gpu will-change-[transform,opacity]"
           >
             {/* Top Header & Project Switcher Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E7E9F1] bg-[#F7F8FC]/90 px-3.5 py-2.5 sm:px-5 sm:py-3 shrink-0">
@@ -215,7 +229,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                       type="button"
                       onClick={() => handleStepProject(-1)}
                       aria-label="Previous project in playground"
-                      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 active:scale-95 transition-[transform,border-color,color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -223,7 +237,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                       type="button"
                       onClick={() => handleStepProject(1)}
                       aria-label="Next project in playground"
-                      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#6455E8]/45 active:scale-95 transition-[transform,border-color,color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -235,7 +249,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close project playground"
-                  className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#D6336C]/50 hover:text-[#D6336C] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[#E7E9F1] bg-white text-[#15172C] hover:border-[#D6336C]/50 hover:text-[#D6336C] active:scale-95 transition-[transform,border-color,color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -267,7 +281,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
 
             {/* Main Interactive Playground Body */}
             <div className="flex-1 overflow-y-auto overscroll-contain">
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={selectedProject.id}
                   initial={
@@ -382,7 +396,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                       {/* Browser Content Stage */}
                       <div className="relative flex items-center justify-center bg-[#EEF0F8] p-2 sm:p-4 min-h-0 sm:min-h-[340px]">
                         <div
-                          className={`relative overflow-hidden rounded-xl border border-[#E7E9F1] bg-white shadow-sm transition-all duration-300 ${
+                          className={`relative overflow-hidden rounded-xl border border-[#E7E9F1] bg-white shadow-sm transition-[width,max-height] duration-300 ease-out ${
                             viewportMode === 'mobile'
                               ? 'w-[280px] sm:w-[320px] aspect-[9/14] max-h-[420px]'
                               : 'w-full aspect-[16/9]'
@@ -441,14 +455,15 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                                   key={selectedProject.image}
                                   src={selectedProject.image}
                                   alt={selectedProject.imageAlt}
+                                  decoding="async"
                                   referrerPolicy="no-referrer"
                                   initial={
-                                    prefersReducedMotion ? false : {opacity: 0, scale: 1.03}
+                                    prefersReducedMotion ? false : {opacity: 0, scale: 1.02}
                                   }
                                   animate={
                                     prefersReducedMotion ? undefined : {opacity: 1, scale: 1}
                                   }
-                                  transition={{duration: 0.32, ease: EASE_EDITORIAL}}
+                                  transition={{duration: 0.24, ease: EASE_SMOOTH}}
                                   onError={() => setImageError(true)}
                                   className={`h-full w-full ${
                                     viewportMode === 'mobile'
@@ -588,7 +603,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                           href={selectedProject.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-all shadow-[0_10px_22px_-6px_rgba(100,85,232,0.36)]"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-[transform,filter] shadow-[0_10px_22px_-6px_rgba(100,85,232,0.36)]"
                         >
                           <span>Open Live Demo</span>
                           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -599,7 +614,7 @@ export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
                           href={selectedProject.repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#15172C] transition-all shadow-xs"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2.5 min-h-[44px] text-xs font-medium text-[#15172C] transition-[transform,border-color,background-color] shadow-xs"
                         >
                           <FolderGit2 className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                           <span>View Source on GitHub</span>

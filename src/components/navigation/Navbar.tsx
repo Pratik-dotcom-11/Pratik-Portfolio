@@ -267,19 +267,31 @@ export const Navbar = memo(function Navbar({ready = true, onOpenCommandCenter}: 
             <motion.div
               initial={{opacity: 0}}
               animate={{opacity: 1}}
-              exit={{opacity: 0, pointerEvents: 'none'}}
-              transition={{duration: 0.16}}
+              exit={{opacity: 0, pointerEvents: 'none', transition: {duration: 0.16, ease: [0.22, 1, 0.36, 1]}}}
+              transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
               onClick={handleCloseMobile}
-              className="fixed inset-0 z-40 bg-[#171626]/40 backdrop-blur-xs lg:hidden"
+              className="fixed inset-0 z-40 bg-[#171626]/40 backdrop-blur-xs lg:hidden will-change-[opacity] transform-gpu"
               aria-hidden="true"
             />
             <motion.div
               id="mobile-navigation-drawer"
-              initial={{opacity: 0, y: -10}}
-              animate={{opacity: 1, y: 0}}
-              exit={{opacity: 0, y: -10, pointerEvents: 'none'}}
-              transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-              className="fixed top-[4.5rem] left-0 right-0 z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)]"
+              initial={{opacity: 0, y: -12, scale: 0.97}}
+              animate={{opacity: 1, y: 0, scale: 1}}
+              exit={{
+                opacity: 0,
+                y: -10,
+                scale: 0.97,
+                pointerEvents: 'none',
+                transition: {duration: 0.16, ease: [0.22, 1, 0.36, 1]},
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 400,
+                damping: 32,
+                mass: 0.75,
+                opacity: {duration: 0.18, ease: [0.22, 1, 0.36, 1]},
+              }}
+              className="fixed top-[4.5rem] left-0 right-0 z-50 lg:hidden mx-4 sm:mx-6 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E5EE] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-16px_rgba(23,22,38,0.22)] origin-top transform-gpu will-change-[transform,opacity]"
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
                 {onOpenCommandCenter && (
@@ -305,7 +317,7 @@ export const Navbar = memo(function Navbar({ready = true, onOpenCommandCenter}: 
                         e.preventDefault();
                         handleNavClick(item.id);
                       }}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[48px] text-[15px] font-medium transition-[transform,colors,background-color] active:scale-[0.985] ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[48px] text-[15px] font-medium transition-[transform,color,background-color] active:scale-[0.985] ${
                         isActive
                           ? 'bg-gradient-to-r from-[#F1EEFF] to-[#FDF0F5] text-[#6455E8] border border-[#B6A7FF]/45'
                           : 'text-[#5F5D73] active:bg-[#F1EEFF]/70 active:text-[#171626]'

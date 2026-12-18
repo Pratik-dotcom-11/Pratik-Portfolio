@@ -30,7 +30,8 @@ import {
   X,
 } from 'lucide-react';
 import {PERSONAL_INFO} from '../../data/portfolioData';
-import {EASE_EDITORIAL} from '../../lib/motion';
+import {EASE_EDITORIAL, EASE_SMOOTH} from '../../lib/motion';
+import {lockBodyScroll} from '../../lib/scrollLock';
 
 export interface CommandCenterProps {
   open: boolean;
@@ -479,22 +480,35 @@ export const CommandCenter = memo(function CommandCenter({
     return () => window.removeEventListener('keydown', onGlobalKeyDown);
   }, [closePalette, onOpenChange, open, ready]);
 
-  // Body scroll lock, input focus, and safe focus restoration
+  // Body scroll lock, input focus (deferred past entrance spring on coarse/mobile touchscreens so virtual keyboard doesn't stutter animation), and safe focus restoration
   useEffect(() => {
     if (!open) return;
 
     skipFocusRestoreRef.current = false;
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll();
 
-    const rafId = window.requestAnimationFrame(() => {
-      inputRef.current?.focus({preventScroll: true});
-    });
+    const isCoarsePointer =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
+    let rafId = 0;
+    let mobileTimer = 0;
+    if (isCoarsePointer) {
+      mobileTimer = window.setTimeout(() => {
+        inputRef.current?.focus({preventScroll: true});
+      }, 220);
+    } else {
+      rafId = window.requestAnimationFrame(() => {
+        inputRef.current?.focus({preventScroll: true});
+      });
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      document.body.style.overflow = prevOverflow;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (mobileTimer) window.clearTimeout(mobileTimer);
+      unlockScroll();
       setQuery('');
       setActiveIndex(0);
       setInputFocused(false);
@@ -584,10 +598,14 @@ export const CommandCenter = memo(function CommandCenter({
           key="pratik-command-center-backdrop"
           initial={{opacity: 0}}
           animate={{opacity: 1}}
-          exit={{opacity: 0, pointerEvents: 'none'}}
-          transition={{duration: prefersReducedMotion ? 0.08 : 0.18}}
+          exit={{
+            opacity: 0,
+            pointerEvents: 'none',
+            transition: {duration: prefersReducedMotion ? 0.08 : 0.16, ease: EASE_SMOOTH},
+          }}
+          transition={{duration: prefersReducedMotion ? 0.08 : 0.2, ease: EASE_SMOOTH}}
           onClick={() => closePalette(false)}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-[#15172C]/40 backdrop-blur-[6px] px-3 pt-[6vh] pb-4 sm:px-6 sm:pt-[11vh] overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-[#15172C]/40 backdrop-blur-[5px] px-3 pt-[6vh] pb-4 sm:px-6 sm:pt-[11vh] overflow-y-auto overscroll-contain will-change-[opacity] transform-gpu"
         >
           <motion.div
             ref={dialogRef}
@@ -598,7 +616,7 @@ export const CommandCenter = memo(function CommandCenter({
             initial={
               prefersReducedMotion
                 ? {opacity: 0}
-                : {opacity: 0, scale: 0.96, y: -12}
+                : {opacity: 0, scale: 0.965, y: -10}
             }
             animate={
               prefersReducedMotion
@@ -608,15 +626,27 @@ export const CommandCenter = memo(function CommandCenter({
             exit={
               prefersReducedMotion
                 ? {opacity: 0}
-                : {opacity: 0, scale: 0.96, y: -10}
+                : {
+                    opacity: 0,
+                    scale: 0.97,
+                    y: -8,
+                    transition: {duration: 0.16, ease: EASE_SMOOTH},
+                  }
             }
-            transition={{
-              duration: prefersReducedMotion ? 0.1 : 0.22,
-              ease: EASE_EDITORIAL,
-            }}
+            transition={
+              prefersReducedMotion
+                ? {duration: 0.1}
+                : {
+                    type: 'spring',
+                    stiffness: 380,
+                    damping: 32,
+                    mass: 0.76,
+                    opacity: {duration: 0.18, ease: EASE_SMOOTH},
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleDialogKeyDown}
-            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-white/85 bg-[#F7F8FC]/95 backdrop-blur-2xl ring-1 ring-[#E7E9F1] shadow-[0_32px_90px_-18px_rgba(21,23,44,0.34),0_0_0_1px_rgba(100,85,232,0.09)]"
+            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-white/85 bg-[#F7F8FC]/[0.97] ring-1 ring-[#E7E9F1] shadow-[0_32px_90px_-18px_rgba(21,23,44,0.34),0_0_0_1px_rgba(100,85,232,0.09)] transform-gpu will-change-[transform,opacity]"
           >
             {/* Top Electric Indigo -> Vivid Blue accent hairline */}
             <div
@@ -647,7 +677,7 @@ export const CommandCenter = memo(function CommandCenter({
                   data-command-control="true"
                   onClick={() => closePalette(false)}
                   aria-label="Close command center"
-                  className="inline-flex h-8 min-w-[32px] items-center justify-center gap-1 rounded-lg border border-[#E7E9F1] bg-white px-2 text-[11px] font-medium text-[#64748B] hover:border-[#6455E8]/40 hover:text-[#15172C] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-8 min-w-[32px] items-center justify-center gap-1 rounded-lg border border-[#E7E9F1] bg-white px-2 text-[11px] font-medium text-[#64748B] hover:border-[#6455E8]/40 hover:text-[#15172C] active:scale-95 transition-[transform,border-color,color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <span className="hidden sm:inline">Esc</span>
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -658,7 +688,7 @@ export const CommandCenter = memo(function CommandCenter({
             {/* Visible Animated Search Input */}
             <div className="relative border-b border-[#E7E9F1] bg-white/90 px-4 py-3 sm:px-5">
               <div
-                className={`relative flex items-center gap-3 rounded-xl border bg-white px-3.5 py-2.5 transition-all duration-200 ${
+                className={`relative flex items-center gap-3 rounded-xl border bg-white px-3.5 py-2.5 transition-[border-color,box-shadow] duration-200 ${
                   inputFocused
                     ? 'border-[#6455E8]/60 shadow-[0_0_0_3px_rgba(100,85,232,0.11),0_6px_20px_-8px_rgba(52,120,246,0.22)]'
                     : 'border-[#E7E9F1] shadow-2xs'
@@ -780,7 +810,7 @@ export const CommandCenter = memo(function CommandCenter({
 
                       <div className="relative z-10 flex items-center gap-3 min-w-0">
                         <span
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-150 ${
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[border-color,background-color,color] duration-150 ${
                             isActive
                               ? 'border-[#6455E8]/35 bg-gradient-to-br from-[#6455E8]/12 to-[#3478F6]/14 text-[#6455E8]'
                               : 'border-[#E7E9F1] bg-white/90 text-[#64748B] group-hover:border-[#B6A7FF]/50 group-hover:text-[#6455E8]'
@@ -815,7 +845,7 @@ export const CommandCenter = memo(function CommandCenter({
                           {item.badgeText ? ` · ${item.badgeText}` : ''}
                         </span>
                         <span
-                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-all duration-150 ${
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-[transform,opacity,border-color,background-color,color] duration-150 ${
                             isActive
                               ? 'border-[#6455E8]/35 bg-[#F1EEFF] text-[#6455E8] opacity-100 translate-x-0'
                               : 'border-transparent bg-transparent text-[#64748B] opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0'
