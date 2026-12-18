@@ -52,6 +52,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const nextBtnRef = useRef<HTMLButtonElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const activeIndexRef = useRef<number>(0);
+  const lastSyncedKeyRef = useRef<string>('');
+  const lastSyncedScaleRef = useRef<number>(-1);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilterValue>('all');
   const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
@@ -127,10 +129,20 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     const clampedIdx = Math.max(0, Math.min(total - 1, idx));
     activeIndexRef.current = clampedIdx;
 
-    if (counterRef.current) {
-      counterRef.current.textContent = `${String(clampedIdx + 1).padStart(2, '0')} / ${String(
-        total
-      ).padStart(2, '0')}`;
+    const syncKey = `${clampedIdx}:${total}`;
+    if (lastSyncedKeyRef.current !== syncKey) {
+      lastSyncedKeyRef.current = syncKey;
+      if (counterRef.current) {
+        counterRef.current.textContent = `${String(clampedIdx + 1).padStart(2, '0')} / ${String(
+          total
+        ).padStart(2, '0')}`;
+      }
+      if (prevBtnRef.current) {
+        prevBtnRef.current.disabled = clampedIdx <= 0;
+      }
+      if (nextBtnRef.current) {
+        nextBtnRef.current.disabled = clampedIdx >= total - 1;
+      }
     }
 
     if (progressBarRef.current) {
@@ -140,14 +152,10 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
           : total > 0
             ? (clampedIdx + 1) / total
             : 1;
-      progressBarRef.current.style.transform = `scale3d(${scale}, 1, 1)`;
-    }
-
-    if (prevBtnRef.current) {
-      prevBtnRef.current.disabled = clampedIdx <= 0;
-    }
-    if (nextBtnRef.current) {
-      nextBtnRef.current.disabled = clampedIdx >= total - 1;
+      if (Math.abs(scale - lastSyncedScaleRef.current) > 0.002) {
+        lastSyncedScaleRef.current = scale;
+        progressBarRef.current.style.transform = `scale3d(${scale}, 1, 1)`;
+      }
     }
   };
 

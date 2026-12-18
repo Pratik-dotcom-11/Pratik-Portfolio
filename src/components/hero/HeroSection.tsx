@@ -1,4 +1,4 @@
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {motion, useMotionValue, useReducedMotion, useSpring} from 'motion/react';
 import {ArrowDown, ArrowRight, Download, Mail} from 'lucide-react';
 import {HeroPortrait} from './HeroPortrait';
@@ -26,13 +26,31 @@ const HERO_IDENTITY_ITEMS = [
 
 export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerPosRef = useRef<{x: number; y: number}>({x: 0, y: 0});
 
   // GPU-composited pointer spotlight coordinates (cached rect to avoid per-frame reflows)
   const rawX = useMotionValue(-400);
   const rawY = useMotionValue(-400);
   const smoothX = useSpring(rawX, {stiffness: 180, damping: 28});
   const smoothY = useSpring(rawY, {stiffness: 180, damping: 28});
+
+  useEffect(() => {
+    const invalidateRect = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('scroll', invalidateRect, {passive: true});
+    window.addEventListener('resize', invalidateRect, {passive: true});
+    return () => {
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
@@ -41,9 +59,18 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    const rect = rectRef.current || e.currentTarget.getBoundingClientRect();
-    rawX.set(e.clientX - rect.left - 240);
-    rawY.set(e.clientY - rect.top - 240);
+    pointerPosRef.current = {x: e.clientX, y: e.clientY};
+    if (rafRef.current !== null) return;
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = rectRef.current || el.getBoundingClientRect();
+      rectRef.current = rect;
+      rawX.set(pointerPosRef.current.x - rect.left - 240);
+      rawY.set(pointerPosRef.current.y - rect.top - 240);
+    });
   };
 
   const scrollToSection = (id: string) => {
@@ -55,6 +82,7 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}

@@ -10,10 +10,15 @@ import {
 
 interface DefaultInterestSceneProps {
   onSelectHobby: (id: HobbyId) => void;
+  paused?: boolean;
 }
 
-export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps) {
+export function DefaultInterestScene({
+  onSelectHobby,
+  paused = false,
+}: DefaultInterestSceneProps) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
 
   return (
     <div className="relative flex-1 h-full w-full min-h-[380px] sm:min-h-[440px] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#F8F7FA] via-[#F1EEFF]/80 to-[#FDF0F5]/80 p-6 sm:p-10 text-center">
@@ -31,7 +36,7 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
           stroke="#B6A7FF"
           strokeWidth="1"
           strokeDasharray="4 6"
-          animate={reduced ? undefined : {rotate: 360}}
+          animate={pauseAnim ? undefined : {rotate: 360}}
           transition={{duration: 36, repeat: Infinity, ease: 'linear'}}
           style={{transformOrigin: '200px 200px'}}
         />
@@ -43,7 +48,7 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
           strokeOpacity="0.22"
           strokeWidth="1"
           strokeDasharray="8 8"
-          animate={reduced ? undefined : {rotate: -360}}
+          animate={pauseAnim ? undefined : {rotate: -360}}
           transition={{duration: 48, repeat: Infinity, ease: 'linear'}}
           style={{transformOrigin: '200px 200px'}}
         />
@@ -71,7 +76,8 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
               ry="5.5"
               fill="#6455E8"
               opacity="0.16"
-              animate={reduced ? undefined : {rx: [28, 24, 28], opacity: [0.16, 0.11, 0.16]}}
+              style={{transformOrigin: '90px 156px'}}
+              animate={pauseAnim ? undefined : {scaleX: [1, 0.86, 1], opacity: [0.16, 0.11, 0.16]}}
               transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
             />
 
@@ -79,7 +85,7 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
 
             <g transform="translate(90, 108)">
               <motion.g
-                animate={reduced ? undefined : {y: [0, -3, 0]}}
+                animate={pauseAnim ? undefined : {y: [0, -3, 0]}}
                 transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
               >
                 {/* Healthy Legs */}
@@ -102,14 +108,14 @@ export function DefaultInterestScene({onSelectHobby}: DefaultInterestSceneProps)
                   y={-32}
                   angle={[0, -14, 6, -14, 0]}
                   transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
-                  reduced={Boolean(reduced)}
+                  reduced={pauseAnim}
                 >
                   <PratikLimb d="M 0 0 L 17 -10 L 25 -26" stroke="#1E1D33" width={6.2} halo={false} />
                   <circle cx="25" cy="-27" r="3.6" fill="#FFFDF9" stroke="#171626" strokeWidth="1.6" />
                 </PratikJoint>
 
                 {/* Head */}
-                <PratikHead x={0} y={-58} mood="happy" facing="right" reduced={Boolean(reduced)} />
+                <PratikHead x={0} y={-58} mood="happy" facing="right" reduced={pauseAnim} />
               </motion.g>
             </g>
           </svg>

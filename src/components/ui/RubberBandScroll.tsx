@@ -48,11 +48,11 @@ function normalizeWheelDeltaY(e: WheelEvent): number {
 function canScrollableAncestorConsume(target: EventTarget | null, deltaY: number): boolean {
   let node = target instanceof HTMLElement ? target : null;
   while (node && node !== document.body && node !== document.documentElement) {
-    const style = window.getComputedStyle(node);
-    const overflowY = style.overflowY;
-    if (overflowY === 'auto' || overflowY === 'scroll') {
-      const scrollableSpan = node.scrollHeight - node.clientHeight;
-      if (scrollableSpan > 2) {
+    // Fast skip non-scrolling elements before paying getComputedStyle()
+    if (node.scrollHeight > node.clientHeight + 2) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        const scrollableSpan = node.scrollHeight - node.clientHeight;
         if (deltaY < 0 && node.scrollTop > 1) return true;
         if (deltaY > 0 && node.scrollTop < scrollableSpan - 1) return true;
       }
@@ -113,6 +113,26 @@ export function RubberBandScroll({children, enabled = true}: RubberBandScrollPro
     let rafId = 0;
     let wheelReleaseTimer: number | null = null;
     let lastTimestamp = 0;
+    let cachedMaxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    const refreshMaxScroll = () => {
+      cachedMaxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            refreshMaxScroll();
+          })
+        : null;
+    resizeObserver?.observe(document.documentElement);
+    resizeObserver?.observe(container);
 
     // Touch gesture tracking
     let touchActive = false;
@@ -205,33 +225,38 @@ export function RubberBandScroll({children, enabled = true}: RubberBandScrollPro
       }
     };
 
-    const getScrollBounds = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      return {scrollTop, maxScroll};
-    };
-
-    // Desktop mouse wheel & precision trackpad handler (passive -> zero main-thread scroll blocking)
+    // Desktop mouse wheel & precision trackpad handler (O(1) fast-path during normal scroll)
     const onWheel = (e: WheelEvent) => {
       if (reducedMotion || hasNativeSafariWheelRubberBand || touchActive) return;
-      if (e.ctrlKey || isBlockingOverlayActive()) {
+      if (e.ctrlKey) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 0.2) {
+        return;
+      }
+
+      const scrollTop = window.scrollY;
+      // Fast O(1) exit when scrolling anywhere inside the middle of the page
+      if (phase === 'idle' && scrollTop > 2.5 && scrollTop < cachedMaxScroll - 2.5) {
+        return;
+      }
+
+      if (isBlockingOverlayActive()) {
         if (phase !== 'idle') clearTransformImmediately();
         return;
       }
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 0.2) {
+
+      // Refresh exact bottom bound only when near a boundary or already pulling
+      refreshMaxScroll();
+      const maxScroll = cachedMaxScroll;
+      const atTop = scrollTop <= 1.5;
+      const atBottom = scrollTop >= maxScroll - 1.5;
+      const isShortPage = maxScroll <= 2;
+
+      if (phase === 'idle' && !atTop && !atBottom && !isShortPage) {
         return;
       }
 
       const dy = normalizeWheelDeltaY(e);
       if (canScrollableAncestorConsume(e.target, dy)) return;
-
-      const {scrollTop, maxScroll} = getScrollBounds();
-      const atTop = scrollTop <= 1.5;
-      const atBottom = scrollTop >= maxScroll - 1.5;
-      const isShortPage = maxScroll <= 2;
 
       const currentPull =
         phase === 'springing'
@@ -329,13 +354,24 @@ export function RubberBandScroll({children, enabled = true}: RubberBandScrollPro
 
       if (touchAxis !== 'y' || Math.abs(stepDy) < 0.2) return;
 
-      // Notice: swipe finger down (stepDy > 0) scrolls viewport UP (-deltaY)
-      if (canScrollableAncestorConsume(e.target, -stepDy)) return;
+      const scrollTop = window.scrollY;
+      // Fast O(1) exit during mid-page vertical touch scrolling
+      if (phase === 'idle' && scrollTop > 2.5 && scrollTop < cachedMaxScroll - 2.5) {
+        return;
+      }
 
-      const {scrollTop, maxScroll} = getScrollBounds();
+      refreshMaxScroll();
+      const maxScroll = cachedMaxScroll;
       const atTop = scrollTop <= 1.5;
       const atBottom = scrollTop >= maxScroll - 1.5;
       const isShortPage = maxScroll <= 2;
+
+      if (phase === 'idle' && !atTop && !atBottom && !isShortPage) {
+        return;
+      }
+
+      // Notice: swipe finger down (stepDy > 0) scrolls viewport UP (-deltaY)
+      if (canScrollableAncestorConsume(e.target, -stepDy)) return;
 
       const currentPull =
         phase === 'springing'
@@ -392,8 +428,8 @@ export function RubberBandScroll({children, enabled = true}: RubberBandScrollPro
         clearTransformImmediately();
         return;
       }
-      const {scrollTop, maxScroll} = getScrollBounds();
-      if ((rawPull > 0 && scrollTop > 4) || (rawPull < 0 && scrollTop < maxScroll - 4)) {
+      const scrollTop = window.scrollY;
+      if ((rawPull > 0 && scrollTop > 4) || (rawPull < 0 && scrollTop < cachedMaxScroll - 4)) {
         if (phase === 'pulling') {
           startSpringReturn();
         }
@@ -419,16 +455,19 @@ export function RubberBandScroll({children, enabled = true}: RubberBandScrollPro
     window.addEventListener('touchend', onTouchEnd, {passive: true});
     window.addEventListener('touchcancel', onTouchEnd, {passive: true});
     window.addEventListener('scroll', onWindowScroll, {passive: true});
+    window.addEventListener('resize', refreshMaxScroll, {passive: true});
     document.addEventListener('visibilitychange', onVisibilityChange);
     motionQuery.addEventListener('change', onMotionPreferenceChange);
 
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('scroll', onWindowScroll);
+      window.removeEventListener('resize', refreshMaxScroll);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       motionQuery.removeEventListener('change', onMotionPreferenceChange);
       clearTransformImmediately();

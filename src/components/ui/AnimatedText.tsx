@@ -26,7 +26,7 @@ export function MaskReveal({
         initial={{y: '105%', opacity: 0}}
         animate={active ? {y: '0%', opacity: 1} : {y: '105%', opacity: 0}}
         transition={{duration: 0.56, delay, ease: [0.16, 1, 0.3, 1]}}
-        className="inline-block will-change-transform"
+        className="inline-block"
       >
         {children}
       </motion.span>
@@ -68,7 +68,7 @@ export function CharReveal({
             delay: delay + idx * 0.022,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="inline-block will-change-transform"
+          className="inline-block"
         >
           {char === ' ' ? '\u00A0' : char}
         </motion.span>
@@ -124,7 +124,7 @@ export function WordReveal({
               delay: delay + idx * stagger,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="inline-block will-change-transform"
+            className="inline-block"
           >
             {word}
           </motion.span>
@@ -151,6 +151,7 @@ export function RotatingSubtitle({
   useEffect(() => {
     if (prefersReducedMotion || phrases.length <= 1) return;
     const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       setIndex((prev) => (prev + 1) % phrases.length);
     }, intervalMs);
     return () => window.clearInterval(timer);
@@ -169,7 +170,7 @@ export function RotatingSubtitle({
           animate={{opacity: 1, y: 0}}
           exit={{opacity: 0, y: -10}}
           transition={{duration: 0.3, ease: [0.16, 1, 0.3, 1]}}
-          className="inline-block will-change-transform"
+          className="inline-block"
         >
           {phrases[index]}
         </motion.span>

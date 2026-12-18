@@ -48,7 +48,6 @@ export function MaskHeading({
         initial={{y: '100%', opacity: 0}}
         animate={shouldReveal ? {y: '0%', opacity: 1} : {y: '100%', opacity: 0}}
         transition={{duration: 0.72, delay, ease: EASE_EDITORIAL}}
-        className="will-change-transform"
       >
         {children}
       </motion.div>
@@ -94,7 +93,7 @@ export function ClipReveal({
               : {clipPath: 'inset(10% 0% 0% 0% round 22px)', opacity: 0, scale: 0.97},
           })}
       transition={{duration: 0.78, delay, ease: EASE_EDITORIAL}}
-      className={`will-change-transform ${className}`}
+      className={className}
     >
       {children}
     </motion.div>
@@ -158,7 +157,7 @@ export function MagneticWrap({
       style={{x, y}}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className={`will-change-transform ${className}`}
+      className={className}
     >
       {children}
     </motion.div>

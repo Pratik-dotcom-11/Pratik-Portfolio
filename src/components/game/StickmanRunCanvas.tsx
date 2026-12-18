@@ -86,6 +86,9 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       groundY: 304,
       isCompact: false,
     });
+    const isInViewRef = useRef(false);
+    const drawFrameRef = useRef<(() => void) | null>(null);
+    const ensureLoopRef = useRef<(() => void) | null>(null);
 
     // Mutable simulation state (strictly outside React state for locked 60fps rAF)
     const simRef = useRef({
@@ -218,6 +221,7 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       resetWorldForRun();
       gameStateRef.current = 'RUNNING';
       onStateChangeRef.current('RUNNING');
+      ensureLoopRef.current?.();
       canvasRef.current?.focus({preventScroll: true});
     }, [resetWorldForRun]);
 
@@ -231,12 +235,14 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       gameStateRef.current = 'RESTARTING';
       onStateChangeRef.current('RESTARTING');
       resetWorldForRun();
+      drawFrameRef.current?.();
 
       // Brief crisp 140ms transition from RESTARTING -> RUNNING
       simRef.current.restartTimerId = window.setTimeout(() => {
         simRef.current.restartTimerId = null;
         gameStateRef.current = 'RUNNING';
         onStateChangeRef.current('RUNNING');
+        ensureLoopRef.current?.();
         canvasRef.current?.focus({preventScroll: true});
       }, 140);
     }, [resetWorldForRun]);
@@ -266,11 +272,13 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
         gameSounds.playClick();
         gameStateRef.current = 'PAUSED';
         onStateChangeRef.current('PAUSED');
+        drawFrameRef.current?.();
       } else if (curr === 'PAUSED') {
         gameSounds.unlock();
         gameSounds.playClick();
         gameStateRef.current = 'RUNNING';
         onStateChangeRef.current('RUNNING');
+        ensureLoopRef.current?.();
         canvasRef.current?.focus({preventScroll: true});
       }
     }, []);
@@ -279,6 +287,7 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       if (gameStateRef.current === 'RUNNING') {
         gameStateRef.current = 'PAUSED';
         onStateChangeRef.current('PAUSED');
+        drawFrameRef.current?.();
       }
     }, []);
 
@@ -310,7 +319,7 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
           ? Math.round(256 + (width - 320) * 0.14)
           : Math.round(310 + Math.min(54, (width - 640) * 0.12));
         const clampedHeight = Math.max(248, Math.min(368, height));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const groundY = clampedHeight - Math.round(48 * scale);
 
         canvas.width = Math.round(width * dpr);
@@ -341,6 +350,7 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
             obs.y = groundY - obs.height - obs.elevation;
           }
         }
+        drawFrameRef.current?.();
       };
 
       syncDimensions();
@@ -349,13 +359,65 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       return () => ro.disconnect();
     }, []);
 
-    // Single guarded requestAnimationFrame loop (zero duplicate loops, cleans up on unmount)
+    // Single guarded requestAnimationFrame loop (pauses cleanly when offscreen, hidden, or paused)
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
+      const ctx = canvas.getContext('2d', {alpha: false});
 
       let rafId = 0;
       let lastTime = performance.now();
+
+      const drawCurrentScene = () => {
+        if (!ctx) return;
+        const {width, height, dpr, scale, groundY, isCompact} = metricsRef.current;
+        const sim = simRef.current;
+        const state = gameStateRef.current;
+        const reduced = reducedMotionRef.current;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        drawGameWorld({
+          ctx,
+          width,
+          height,
+          groundY,
+          scale,
+          worldScroll: sim.worldScroll,
+          timeSec: sim.timeSec,
+          score: Math.floor(sim.score),
+          clouds: sim.clouds,
+          motes: sim.motes,
+          obstacles: sim.obstacles,
+          particles: sim.particles,
+          milestones: sim.milestones,
+          reducedMotion: reduced,
+          isCompact,
+        });
+
+        drawPratikStickman({
+          ctx,
+          player: sim.player,
+          groundY,
+          scale,
+          gameState: state,
+          reducedMotion: reduced,
+        });
+
+        ctx.restore();
+      };
+      drawFrameRef.current = drawCurrentScene;
+
+      const shouldRunLoop = () => {
+        if (document.hidden || !isInViewRef.current) return false;
+        const state = gameStateRef.current;
+        if (state === 'PAUSED') return false;
+        if (state === 'GAME_OVER' && simRef.current.particles.length === 0 && simRef.current.player.hurtTimer <= 0) {
+          return false;
+        }
+        return true;
+      };
 
       const spawnObstacle = (width: number, groundY: number, scale: number, score: number) => {
         const sim = simRef.current;
@@ -409,12 +471,12 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       };
 
       const step = (now: number) => {
+        rafId = 0;
         const rawDt = (now - lastTime) / 1000;
         const dt = Math.min(0.05, Math.max(0.001, rawDt));
         lastTime = now;
 
-        const ctx = canvas.getContext('2d');
-        const {width, height, dpr, scale, groundY, isCompact} = metricsRef.current;
+        const {width, scale, groundY} = metricsRef.current;
         const sim = simRef.current;
         const state = gameStateRef.current;
         const p = sim.player;
@@ -617,46 +679,29 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
         }
 
         // Render scene on high-DPI scaled Canvas context
-        if (ctx) {
-          ctx.save();
-          ctx.scale(dpr, dpr);
+        drawCurrentScene();
 
-          drawGameWorld({
-            ctx,
-            width,
-            height,
-            groundY,
-            scale,
-            worldScroll: sim.worldScroll,
-            timeSec: sim.timeSec,
-            score: Math.floor(sim.score),
-            clouds: sim.clouds,
-            motes: sim.motes,
-            obstacles: sim.obstacles,
-            particles: sim.particles,
-            milestones: sim.milestones,
-            reducedMotion: reduced,
-            isCompact,
-          });
-
-          drawPratikStickman({
-            ctx,
-            player: p,
-            groundY,
-            scale,
-            gameState: state,
-            reducedMotion: reduced,
-          });
-
-          ctx.restore();
+        if (shouldRunLoop()) {
+          rafId = window.requestAnimationFrame(step);
         }
-
-        rafId = window.requestAnimationFrame(step);
       };
 
-      rafId = window.requestAnimationFrame(step);
+      const ensureLoop = () => {
+        if (!rafId && shouldRunLoop()) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(step);
+        }
+      };
+      ensureLoopRef.current = ensureLoop;
+
+      // Render crisp standby frame immediately; rAF wakes automatically when in view
+      drawCurrentScene();
+      ensureLoop();
+
       return () => {
-        window.cancelAnimationFrame(rafId);
+        if (rafId) window.cancelAnimationFrame(rafId);
+        drawFrameRef.current = null;
+        ensureLoopRef.current = null;
         if (simRef.current.restartTimerId !== null) {
           window.clearTimeout(simRef.current.restartTimerId);
           simRef.current.restartTimerId = null;
@@ -664,19 +709,24 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
       };
     }, [bestScoreStorageKey, performJump, spawnDust]);
 
-    // Auto-pause cleanly when browser tab becomes hidden or section scrolls out of view
+    // Auto-pause cleanly when browser tab becomes hidden or section scrolls out of view, and manage offscreen rAF
     useEffect(() => {
       const onVisibilityChange = () => {
-        if (document.hidden && gameStateRef.current === 'RUNNING') {
-          pauseIfRunning();
+        if (document.hidden) {
+          if (gameStateRef.current === 'RUNNING') {
+            pauseIfRunning();
+          }
+        } else {
+          ensureLoopRef.current?.();
         }
       };
       document.addEventListener('visibilitychange', onVisibilityChange);
 
       const wrapper = wrapperRef.current;
-      let observer: IntersectionObserver | null = null;
+      let pauseObserver: IntersectionObserver | null = null;
+      let renderObserver: IntersectionObserver | null = null;
       if (wrapper && typeof IntersectionObserver !== 'undefined') {
-        observer = new IntersectionObserver(
+        pauseObserver = new IntersectionObserver(
           (entries) => {
             const entry = entries[0];
             if (entry && !entry.isIntersecting && gameStateRef.current === 'RUNNING') {
@@ -685,12 +735,27 @@ export const StickmanRunCanvas = forwardRef<StickmanRunHandle, StickmanRunCanvas
           },
           {threshold: 0.05}
         );
-        observer.observe(wrapper);
+        pauseObserver.observe(wrapper);
+
+        renderObserver = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            const visible = Boolean(entry?.isIntersecting);
+            isInViewRef.current = visible;
+            if (visible) {
+              drawFrameRef.current?.();
+              ensureLoopRef.current?.();
+            }
+          },
+          {rootMargin: '250px 0px'}
+        );
+        renderObserver.observe(wrapper);
       }
 
       return () => {
         document.removeEventListener('visibilitychange', onVisibilityChange);
-        observer?.disconnect();
+        pauseObserver?.disconnect();
+        renderObserver?.disconnect();
       };
     }, [pauseIfRunning]);
 

@@ -35,6 +35,57 @@ interface DrawWorldOptions {
   isCompact: boolean;
 }
 
+interface CachedWorldGradients {
+  key: string;
+  skyGrad: CanvasGradient;
+  sunGrad: CanvasGradient;
+  groundGrad: CanvasGradient;
+  lineGrad: CanvasGradient;
+}
+
+const gradientCache = new WeakMap<CanvasRenderingContext2D, CachedWorldGradients>();
+
+function getCachedGradients(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  groundY: number,
+  isDuskPhase: boolean
+): CachedWorldGradients {
+  const key = `${width}|${height}|${groundY}|${isDuskPhase ? 1 : 0}`;
+  const existing = gradientCache.get(ctx);
+  if (existing && existing.key === key) {
+    return existing;
+  }
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, PALETTE.pureWhite);
+  skyGrad.addColorStop(0.55, PALETTE.pearlWhite);
+  skyGrad.addColorStop(1, isDuskPhase ? '#EDE9FE' : '#F1EEFF');
+
+  const sunX = width * 0.78;
+  const sunY = groundY * 0.26;
+  const sunRadius = Math.min(width, height) * 0.42;
+  const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, sunRadius);
+  sunGrad.addColorStop(0, 'rgba(182, 167, 255, 0.34)');
+  sunGrad.addColorStop(0.45, 'rgba(52, 120, 246, 0.08)');
+  sunGrad.addColorStop(1, 'rgba(247, 248, 252, 0)');
+
+  const groundGrad = ctx.createLinearGradient(0, groundY, 0, height);
+  groundGrad.addColorStop(0, PALETTE.pureWhite);
+  groundGrad.addColorStop(0.28, PALETTE.pearlWhite);
+  groundGrad.addColorStop(1, '#EEF0F8');
+
+  const lineGrad = ctx.createLinearGradient(0, 0, width, 0);
+  lineGrad.addColorStop(0, PALETTE.indigo);
+  lineGrad.addColorStop(0.5, PALETTE.vividBlue);
+  lineGrad.addColorStop(1, PALETTE.indigo);
+
+  const created = {key, skyGrad, sunGrad, groundGrad, lineGrad};
+  gradientCache.set(ctx, created);
+  return created;
+}
+
 export function drawGameWorld({
   ctx,
   width,
@@ -54,21 +105,19 @@ export function drawGameWorld({
 }: DrawWorldOptions) {
   // Subtle atmospheric tone progression as score climbs (pearl-white -> soft lavender dusk shimmer -> clean crisp sky)
   const cycle = Math.min(1, (score % 800) / 800);
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, PALETTE.pureWhite);
-  skyGrad.addColorStop(0.55, PALETTE.pearlWhite);
-  skyGrad.addColorStop(1, cycle > 0.5 ? '#EDE9FE' : '#F1EEFF');
+  const {skyGrad, sunGrad, groundGrad, lineGrad} = getCachedGradients(
+    ctx,
+    width,
+    height,
+    groundY,
+    cycle > 0.5
+  );
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Soft atmospheric solar / indigo horizon halo in upper right
   const sunX = width * 0.78;
   const sunY = groundY * 0.26;
-  const sunRadius = Math.min(width, height) * 0.42;
-  const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, sunRadius);
-  sunGrad.addColorStop(0, 'rgba(182, 167, 255, 0.34)');
-  sunGrad.addColorStop(0.45, 'rgba(52, 120, 246, 0.08)');
-  sunGrad.addColorStop(1, 'rgba(247, 248, 252, 0)');
   ctx.fillStyle = sunGrad;
   ctx.fillRect(0, 0, width, groundY);
 
@@ -132,7 +181,7 @@ export function drawGameWorld({
   }
 
   // 6. Ground Track & Horizon (1.0x)
-  drawGroundTrack(ctx, width, height, groundY, worldScroll, scale);
+  drawGroundTrack(ctx, width, height, groundY, worldScroll, scale, groundGrad, lineGrad);
 
   // 7. Milestone Distance Markers passing in midground
   for (const marker of milestones) {
@@ -292,13 +341,11 @@ function drawGroundTrack(
   height: number,
   groundY: number,
   worldScroll: number,
-  scale: number
+  scale: number,
+  groundGrad: CanvasGradient,
+  lineGrad: CanvasGradient
 ) {
   // Ground fill
-  const groundGrad = ctx.createLinearGradient(0, groundY, 0, height);
-  groundGrad.addColorStop(0, PALETTE.pureWhite);
-  groundGrad.addColorStop(0.28, PALETTE.pearlWhite);
-  groundGrad.addColorStop(1, '#EEF0F8');
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, groundY, width, height - groundY);
 
@@ -308,10 +355,6 @@ function drawGroundTrack(
 
   ctx.save();
   // Horizon accent rail (vivid blue -> indigo)
-  const lineGrad = ctx.createLinearGradient(0, 0, width, 0);
-  lineGrad.addColorStop(0, PALETTE.indigo);
-  lineGrad.addColorStop(0.5, PALETTE.vividBlue);
-  lineGrad.addColorStop(1, PALETTE.indigo);
   ctx.strokeStyle = lineGrad;
   ctx.lineWidth = Math.max(2, 2.4 * scale);
   ctx.beginPath();

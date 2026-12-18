@@ -39,21 +39,40 @@ export function CustomCursor() {
   useEffect(() => {
     if (!enabled) return;
 
-    const handleMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') {
-        visibleRef.current = false;
-        setVisible(false);
+    let rafId: number | null = null;
+    let latestX = -100;
+    let latestY = -100;
+    let latestTarget: Element | null = null;
+    let latestIsMouse = false;
+
+    const flushMove = () => {
+      rafId = null;
+      if (!latestIsMouse) {
+        if (visibleRef.current) {
+          visibleRef.current = false;
+          setVisible(false);
+        }
         return;
       }
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
+
+      rawX.set(latestX);
+      rawY.set(latestY);
       if (!visibleRef.current) {
         visibleRef.current = true;
         setVisible(true);
       }
-      const target = e.target as Element | null;
-      const isInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+      const isInteractive = Boolean(latestTarget?.closest(INTERACTIVE_SELECTOR));
       setInteractive((prev) => (prev === isInteractive ? prev : isInteractive));
+    };
+
+    const handleMove = (e: PointerEvent) => {
+      latestIsMouse = e.pointerType === 'mouse';
+      latestX = e.clientX;
+      latestY = e.clientY;
+      latestTarget = e.target as Element | null;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(flushMove);
+      }
     };
 
     const handleDown = (e: PointerEvent) => {
@@ -69,6 +88,10 @@ export function CustomCursor() {
     const handleUp = () => setPressed(false);
 
     const handleLeave = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       visibleRef.current = false;
       setVisible(false);
       setPressed(false);
@@ -80,6 +103,9 @@ export function CustomCursor() {
     document.addEventListener('mouseleave', handleLeave);
 
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerdown', handleDown);
       window.removeEventListener('pointerup', handleUp);

@@ -40,6 +40,20 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
 
   useEffect(() => {
     let rafId = 0;
+    let maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollUi);
+      }
+    };
 
     const updateScrollUi = () => {
       rafId = 0;
@@ -49,10 +63,6 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
         return prev === next ? prev : next;
       });
       if (progressBarRef.current) {
-        const maxScroll = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
         const progress = Math.min(1, Math.max(0, y / maxScroll));
         progressBarRef.current.style.transform = `scale3d(${progress}, 1, 1)`;
       }
@@ -64,10 +74,19 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
       }
     };
 
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(updateMaxScroll)
+        : null;
+    ro?.observe(document.documentElement);
+
     updateScrollUi();
     window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('resize', updateMaxScroll, {passive: true});
     return () => {
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateMaxScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);

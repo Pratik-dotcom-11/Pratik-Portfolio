@@ -1,5 +1,5 @@
-import {useState} from 'react';
-import {AnimatePresence, motion} from 'motion/react';
+import {useRef, useState} from 'react';
+import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowRight, RotateCcw} from 'lucide-react';
 import {HOBBY_SCENES, type HobbyId} from '../../data/hobbiesData';
 import {HobbyIcon} from './HobbyIcon';
@@ -39,6 +39,8 @@ function renderActiveScene(hobbyId: HobbyId) {
 }
 
 export function BeyondCodeSection() {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageInView = useInView(stageRef, {once: false, margin: '200px 0px'});
   const [selectedId, setSelectedId] = useState<HobbyId | null>(null);
   const [replaySeed, setReplaySeed] = useState(0);
   const {triggerReaction} = useAvatarGuide();
@@ -179,7 +181,12 @@ export function BeyondCodeSection() {
             viewport={VIEWPORT_ONCE}
             className="lg:col-span-7 flex"
           >
-            <div className="flex w-full flex-col overflow-hidden rounded-3xl border border-[#E8E5EE] bg-white shadow-card-editorial">
+            <div
+              ref={stageRef}
+              className={`flex w-full flex-col overflow-hidden rounded-3xl border border-[#E8E5EE] bg-white shadow-card-editorial ${
+                stageInView ? '' : 'anim-paused'
+              }`}
+            >
               <div
                 className={`relative flex-1 flex flex-col min-h-[320px] sm:min-h-[400px] overflow-hidden ${
                   selectedHobby ? 'bg-[#171626]' : 'bg-[#F8F7FA]'
@@ -206,7 +213,10 @@ export function BeyondCodeSection() {
                       transition={{duration: 0.25}}
                       className="flex-1 flex flex-col w-full"
                     >
-                      <DefaultInterestScene onSelectHobby={handleSelectHobby} />
+                      <DefaultInterestScene
+                        onSelectHobby={handleSelectHobby}
+                        paused={!stageInView}
+                      />
                     </motion.div>
                   )}
                 </AnimatePresence>

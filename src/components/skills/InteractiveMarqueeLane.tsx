@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 import type {SkillItem} from '../../types/portfolio';
 import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
@@ -37,8 +37,10 @@ export function InteractiveMarqueeLane({
 
   const [isDraggingUI, setIsDraggingUI] = useState(false);
 
-  const repeatCount = Math.max(2, Math.ceil(8 / items.length));
-  const repeatedHalf = Array.from({length: repeatCount}, () => items).flat();
+  const repeatedHalf = useMemo(() => {
+    const repeatCount = Math.max(2, Math.ceil(8 / items.length));
+    return Array.from({length: repeatCount}, () => items).flat();
+  }, [items]);
 
   // Mutable animation & gesture refs for locked 60fps compositor updates without React re-renders
   const offsetRef = useRef(0);
@@ -81,7 +83,9 @@ export function InteractiveMarqueeLane({
     return () => ro.disconnect();
   }, [groupId, items.length, direction]);
 
-  // Core GPU rAF loop: auto-scrolls continuously, yields smoothly to touch/drag, coasts on release, and resumes automatically
+  const resumeLoopRef = useRef<(() => void) | null>(null);
+
+  // Core GPU rAF loop: runs ONLY when visible & active, yielding cleanly to hover/touch/visibility
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -89,47 +93,70 @@ export function InteractiveMarqueeLane({
     let rafId = 0;
     let lastTimestamp = performance.now();
 
+    const shouldRun = () => {
+      if (prefersReducedMotion || !isVisible || document.hidden || halfWidthRef.current <= 0) {
+        return false;
+      }
+      if (isTouchingRef.current || isHoveredRef.current) {
+        return false;
+      }
+      return true;
+    };
+
     const step = (now: number) => {
+      rafId = 0;
+      if (!shouldRun()) return;
+
       const rawDt = (now - lastTimestamp) / 1000;
       const dt = Math.min(0.05, Math.max(0.001, rawDt));
       lastTimestamp = now;
 
       const halfWidth = halfWidthRef.current;
-      const baseAutoSpeed =
-        prefersReducedMotion || halfWidth <= 0
-          ? 0
-          : (halfWidth / durationSec) * (direction === 'right' ? 1 : -1);
+      const baseAutoSpeed = (halfWidth / durationSec) * (direction === 'right' ? 1 : -1);
 
-      if (!document.hidden && isVisible && halfWidth > 0) {
-        const pausedByInteraction = isTouchingRef.current || isHoveredRef.current;
-
-        if (!pausedByInteraction) {
-          // Decay any finger-flick momentum smoothly while easing velocity back to autoSpeed
-          if (Math.abs(flickVelocityRef.current) > 2) {
-            flickVelocityRef.current *= Math.pow(0.04, dt);
-            currentVelocityRef.current = baseAutoSpeed + flickVelocityRef.current;
-          } else {
-            flickVelocityRef.current = 0;
-            const easeRate = Math.min(1, dt * 6.5);
-            currentVelocityRef.current +=
-              (baseAutoSpeed - currentVelocityRef.current) * easeRate;
-          }
-
-          if (Math.abs(currentVelocityRef.current) > 0.1) {
-            offsetRef.current = wrapOffset(
-              offsetRef.current + currentVelocityRef.current * dt,
-              halfWidth
-            );
-            track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
-          }
-        }
+      // Decay any finger-flick momentum smoothly while easing velocity back to autoSpeed
+      if (Math.abs(flickVelocityRef.current) > 2) {
+        flickVelocityRef.current *= Math.pow(0.04, dt);
+        currentVelocityRef.current = baseAutoSpeed + flickVelocityRef.current;
+      } else {
+        flickVelocityRef.current = 0;
+        const easeRate = Math.min(1, dt * 6.5);
+        currentVelocityRef.current +=
+          (baseAutoSpeed - currentVelocityRef.current) * easeRate;
       }
 
-      rafId = window.requestAnimationFrame(step);
+      if (Math.abs(currentVelocityRef.current) > 0.1) {
+        offsetRef.current = wrapOffset(
+          offsetRef.current + currentVelocityRef.current * dt,
+          halfWidth
+        );
+        track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+      }
+
+      if (shouldRun()) {
+        rafId = window.requestAnimationFrame(step);
+      }
     };
 
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+    const ensureRunning = () => {
+      if (!rafId && shouldRun()) {
+        lastTimestamp = performance.now();
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+    resumeLoopRef.current = ensureRunning;
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) ensureRunning();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    ensureRunning();
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      resumeLoopRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [direction, durationSec, isVisible, prefersReducedMotion]);
 
   const endTouchOrDrag = (applyFlick: boolean) => {
@@ -156,6 +183,7 @@ export function InteractiveMarqueeLane({
       flickVelocityRef.current = 0;
       currentVelocityRef.current = 0;
     }
+    resumeLoopRef.current?.();
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -189,6 +217,7 @@ export function InteractiveMarqueeLane({
         gestureLockedAxisRef.current = 'y';
         isTouchingRef.current = false;
         activePointerIdRef.current = null;
+        resumeLoopRef.current?.();
         return;
       }
 
@@ -269,6 +298,8 @@ export function InteractiveMarqueeLane({
           isHoveredRef.current = false;
           if (activePointerIdRef.current === e.pointerId && !isDraggingHorizRef.current) {
             endTouchOrDrag(false);
+          } else {
+            resumeLoopRef.current?.();
           }
         }
       }}

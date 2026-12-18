@@ -1,4 +1,4 @@
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {
   motion,
   useInView,
@@ -19,6 +19,9 @@ interface HeroPortraitProps {
 
 export function HeroPortrait({ready = true}: HeroPortraitProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerPosRef = useRef<{x: number; y: number}>({x: 0, y: 0});
   const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(stageRef, {once: false, margin: '150px 0px'});
 
@@ -40,25 +43,55 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
   const hoverSheenOpacity = useTransform(hoverSpring, [0, 1], [0, 0.85]);
   const sheenTranslateX = useTransform(rawGlowX, [-80, 80], ['-18%', '18%']);
 
+  useEffect(() => {
+    const invalidateRect = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('scroll', invalidateRect, {passive: true});
+    window.addEventListener('resize', invalidateRect, {passive: true});
+    return () => {
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
   const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
     rawHover.set(1);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rawHover.set(1);
-    rawRotateY.set(px * 6);
-    rawRotateX.set(-py * 6);
-    rawGlowX.set(px * 72);
-    rawGlowY.set(py * 72);
+    pointerPosRef.current = {x: e.clientX, y: e.clientY};
+    if (rafRef.current !== null) return;
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = rectRef.current || el.getBoundingClientRect();
+      rectRef.current = rect;
+      const px = (pointerPosRef.current.x - rect.left) / rect.width - 0.5;
+      const py = (pointerPosRef.current.y - rect.top) / rect.height - 0.5;
+      rawHover.set(1);
+      rawRotateY.set(px * 6);
+      rawRotateX.set(-py * 6);
+      rawGlowX.set(px * 72);
+      rawGlowY.set(py * 72);
+    });
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    rectRef.current = null;
     rawHover.set(0);
     rawRotateX.set(0);
     rawRotateY.set(0);
@@ -196,7 +229,6 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
                   transformStyle: 'preserve-3d',
                 }
           }
-          className="will-change-transform"
         >
           {/* Gentle continuous float (pure CSS GPU transform) */}
           <div className="hero-portrait-float relative group">
@@ -297,7 +329,7 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
                         opacity: hoverSheenOpacity,
                         x: sheenTranslateX,
                       }}
-                      className="pointer-events-none hidden lg:block absolute -inset-8 will-change-transform"
+                      className="pointer-events-none hidden lg:block absolute -inset-8"
                     >
                       <div
                         className="h-full w-full"

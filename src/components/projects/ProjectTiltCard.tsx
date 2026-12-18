@@ -65,6 +65,9 @@ export function ProjectTiltCard({
   onSelect,
 }: ProjectTiltCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerPosRef = useRef<{x: number; y: number}>({x: 0, y: 0});
   const [finePointer, setFinePointer] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -82,9 +85,21 @@ export function ProjectTiltCard({
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const sync = () => setFinePointer(mq.matches);
+    const invalidateRect = () => {
+      rectRef.current = null;
+    };
     sync();
     mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('scroll', invalidateRect, {passive: true});
+    window.addEventListener('resize', invalidateRect, {passive: true});
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
   }, []);
 
   const canTilt = isDesktop && finePointer && !reducedMotion;
@@ -93,21 +108,40 @@ export function ProjectTiltCard({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (!canTilt || e.pointerType !== 'mouse' || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    // Gentle 3.5deg max tilt so typography stays razor sharp
-    rawRotateX.set((0.5 - py) * 5.5);
-    rawRotateY.set((px - 0.5) * 6.5);
-    glareX.set(px * 100);
-    glareY.set(py * 100);
+    pointerPosRef.current = {x: e.clientX, y: e.clientY};
+    if (rafRef.current !== null) return;
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = cardRef.current;
+      if (!el) return;
+      const rect = rectRef.current || el.getBoundingClientRect();
+      rectRef.current = rect;
+      const px = Math.max(0, Math.min(1, (pointerPosRef.current.x - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (pointerPosRef.current.y - rect.top) / rect.height));
+      // Gentle 3.5deg max tilt so typography stays razor sharp
+      rawRotateX.set((0.5 - py) * 5.5);
+      rawRotateY.set((px - 0.5) * 6.5);
+      glareX.set(px * 100);
+      glareY.set(py * 100);
+    });
   };
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType === 'mouse') setHovered(true);
+    if (e.pointerType === 'mouse') {
+      if (cardRef.current) {
+        rectRef.current = cardRef.current.getBoundingClientRect();
+      }
+      setHovered(true);
+    }
   };
 
   const handlePointerLeave = () => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    rectRef.current = null;
     setHovered(false);
     rawRotateX.set(0);
     rawRotateY.set(0);
@@ -138,7 +172,7 @@ export function ProjectTiltCard({
       }
       className={`${
         useNativeCarousel ? 'snap-start ' : ''
-      }relative w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))] lg:w-[780px] xl:w-[880px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/55 transition-colors duration-200 shadow-card-editorial will-change-transform`}
+      }relative w-[calc(100cqw-1.25rem)] sm:w-[min(560px,calc(100cqw-2rem))] lg:w-[780px] xl:w-[880px] shrink-0 group flex flex-col rounded-2xl sm:rounded-3xl border border-[#E8E5EE] bg-white overflow-hidden lg:hover:border-[#6455E8]/55 transition-colors duration-200 shadow-card-editorial`}
     >
       {/* Subtle interactive cursor sheen on fine-pointer desktop */}
       {canTilt && (

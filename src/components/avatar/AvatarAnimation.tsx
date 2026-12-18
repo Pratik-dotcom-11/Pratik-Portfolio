@@ -124,14 +124,22 @@ export function AvatarAnimation({
   const [displaySrc, setDisplaySrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
   const [baseSrc, setBaseSrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
   const [finePointer, setFinePointer] = useState(false);
+  const [docHidden, setDocHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const sync = () => setFinePointer(mq.matches);
+    const syncVisibility = () => setDocHidden(document.hidden);
     sync();
     mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      mq.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
   }, []);
 
   // Preload and decode all 6 pose assets eagerly so switches never flash blank
@@ -200,7 +208,7 @@ export function AvatarAnimation({
   const anyLoaded = UNIQUE_AVATAR_PRELOAD_URLS.some((u) => loadedUrls[u]);
   const allFailed = UNIQUE_AVATAR_PRELOAD_URLS.every((u) => failedUrls[u]);
   const choreography = STATE_MOTION[animationState];
-  const shouldAnimate = !prefersReducedMotion && !paused;
+  const shouldAnimate = !prefersReducedMotion && !paused && !docHidden;
 
   return (
     <div className="relative flex flex-col items-center justify-center select-none pb-2.5 sm:pb-3">
@@ -344,11 +352,11 @@ export function AvatarAnimation({
               {[0, 1, 2].map((bar) => (
                 <motion.span
                   key={bar}
-                  className="w-[2.5px] rounded-full bg-[#6455E8]"
+                  className="h-[10px] w-[2.5px] origin-bottom rounded-full bg-[#6455E8]"
                   animate={
-                    prefersReducedMotion
-                      ? {height: 7}
-                      : {height: [4, 10, 5, 9, 4]}
+                    prefersReducedMotion || !shouldAnimate
+                      ? {scaleY: 0.7}
+                      : {scaleY: [0.4, 1, 0.5, 0.9, 0.4]}
                   }
                   transition={{
                     duration: 0.75 + bar * 0.14,
@@ -365,7 +373,11 @@ export function AvatarAnimation({
       {/* Dynamic Counter-Breathing Ground Shadow (anchors physical levitation depth) */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 h-2 w-11 sm:w-14 lg:w-[70px] rounded-full bg-[#15172C] blur-[4px] will-change-transform"
+        className="pointer-events-none absolute bottom-0 h-3.5 w-12 sm:w-16 lg:w-[78px] rounded-full"
+        style={{
+          backgroundImage:
+            'radial-gradient(closest-side, rgba(21,23,44,0.85) 0%, rgba(21,23,44,0.36) 56%, transparent 100%)',
+        }}
         animate={
           shouldAnimate
             ? {

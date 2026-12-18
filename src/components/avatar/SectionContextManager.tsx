@@ -72,14 +72,29 @@ export function SectionContextManager({children}: SectionContextManagerProps) {
   );
 
   useEffect(() => {
+    let docHeight = document.documentElement.scrollHeight;
+    let viewportMid = window.innerHeight * 0.42;
+
+    const syncViewportMetrics = () => {
+      docHeight = document.documentElement.scrollHeight;
+      viewportMid = window.innerHeight * 0.42;
+    };
+
+    const sectionElements = PORTFOLIO_SECTION_ORDER.map((id) => ({
+      id,
+      el: document.getElementById(id),
+    })).filter((item): item is {id: PortfolioSectionId; el: HTMLElement} => Boolean(item.el));
+
     const computeActiveSection = (): PortfolioSectionId => {
-      const viewportMid = window.innerHeight * 0.42;
+      // Near bottom of page always resolves to contact
+      if (window.scrollY + window.innerHeight >= docHeight - 80) {
+        return 'contact';
+      }
+
       let bestId: PortfolioSectionId = activeSectionRef.current;
       let bestDistance = Number.POSITIVE_INFINITY;
 
-      for (const id of PORTFOLIO_SECTION_ORDER) {
-        const el = document.getElementById(id);
-        if (!el) continue;
+      for (const {id, el} of sectionElements) {
         const rect = el.getBoundingClientRect();
 
         // Directly contains the viewport focal line
@@ -93,12 +108,6 @@ export function SectionContextManager({children}: SectionContextManagerProps) {
           bestDistance = distance;
           bestId = id;
         }
-      }
-
-      // Near bottom of page always resolves to contact
-      const docHeight = document.documentElement.scrollHeight;
-      if (window.scrollY + window.innerHeight >= docHeight - 80) {
-        return 'contact';
       }
 
       return bestId;
@@ -140,32 +149,48 @@ export function SectionContextManager({children}: SectionContextManagerProps) {
       }
     );
 
-    const observedElements: HTMLElement[] = [];
-    for (const id of PORTFOLIO_SECTION_ORDER) {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-        observedElements.push(el);
-      }
+    for (const {el} of sectionElements) {
+      observer.observe(el);
     }
 
-    let rafId = 0;
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(syncViewportMetrics)
+        : null;
+    ro?.observe(document.documentElement);
+
+    let scrollCheckTimer: number | null = null;
+    let lastCheckTime = 0;
     const handleScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
+      const now = performance.now();
+      if (now - lastCheckTime >= 90) {
+        lastCheckTime = now;
         scheduleSectionUpdate();
-      });
+        return;
+      }
+      if (scrollCheckTimer === null) {
+        scrollCheckTimer = window.setTimeout(() => {
+          scrollCheckTimer = null;
+          lastCheckTime = performance.now();
+          scheduleSectionUpdate();
+        }, 90);
+      }
+    };
+
+    const handleResize = () => {
+      syncViewportMetrics();
+      handleScroll();
     };
 
     window.addEventListener('scroll', handleScroll, {passive: true});
-    window.addEventListener('resize', handleScroll, {passive: true});
+    window.addEventListener('resize', handleResize, {passive: true});
 
     return () => {
       observer.disconnect();
+      ro?.disconnect();
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      if (scrollCheckTimer !== null) window.clearTimeout(scrollCheckTimer);
       if (settleTimerRef.current !== null) {
         window.clearTimeout(settleTimerRef.current);
       }
