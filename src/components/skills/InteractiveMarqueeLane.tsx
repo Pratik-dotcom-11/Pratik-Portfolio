@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {memo, useEffect, useMemo, useRef, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
 import type {SkillItem} from '../../types/portfolio';
 import {getSkillBrandAccent, SkillBrandLogo} from './SkillBrandLogo';
@@ -23,7 +23,7 @@ function wrapOffset(value: number, span: number): number {
   return wrapped;
 }
 
-export function InteractiveMarqueeLane({
+export const InteractiveMarqueeLane = memo(function InteractiveMarqueeLane({
   groupId,
   items,
   direction,
@@ -372,4 +372,4 @@ export function InteractiveMarqueeLane({
       </div>
     </div>
   );
-}
+});

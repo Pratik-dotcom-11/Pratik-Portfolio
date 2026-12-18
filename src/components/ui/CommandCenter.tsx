@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -173,7 +174,13 @@ function scoreCommand(query: string, item: CommandItem): ScoredCommand | null {
   };
 }
 
-function HighlightedTitle({text, indices}: {text: string; indices: number[]}) {
+const HighlightedTitle = memo(function HighlightedTitle({
+  text,
+  indices,
+}: {
+  text: string;
+  indices: number[];
+}) {
   if (!indices.length) return <>{text}</>;
   const hitSet = new Set(indices);
   return (
@@ -192,7 +199,7 @@ function HighlightedTitle({text, indices}: {text: string; indices: number[]}) {
       )}
     </>
   );
-}
+});
 
 function openExternalSafely(url: string) {
   const link = document.createElement('a');
@@ -213,7 +220,7 @@ function scrollToSection(id: string) {
   });
 }
 
-export function CommandCenter({
+export const CommandCenter = memo(function CommandCenter({
   open,
   onOpenChange,
   ready = true,
@@ -227,17 +234,13 @@ export function CommandCenter({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [inputFocused, setInputFocused] = useState(false);
-  const [isMac, setIsMac] = useState(false);
+  const [isMac] = useState<boolean>(getIsMacOS);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const skipFocusRestoreRef = useRef(false);
-
-  useEffect(() => {
-    setIsMac(getIsMacOS());
-  }, []);
 
   const closePalette = useCallback(
     (skipRestore = false) => {
@@ -391,6 +394,7 @@ export function CommandCenter({
   );
 
   const filteredResults = useMemo<ScoredCommand[]>(() => {
+    if (!open) return [];
     const scored = commands
       .map((cmd) => scoreCommand(query, cmd))
       .filter((entry): entry is ScoredCommand => entry !== null);
@@ -399,7 +403,7 @@ export function CommandCenter({
       scored.sort((a, b) => b.score - a.score);
     }
     return scored;
-  }, [commands, query]);
+  }, [commands, open, query]);
 
   // Keep activeIndex valid when search results shrink
   useEffect(() => {
@@ -516,56 +520,59 @@ export function CommandCenter({
   );
 
   // Scoped keyboard navigation inside Command Center dialog (arrows, Enter, Tab trap)
-  const handleDialogKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (filteredResults.length === 0) return;
-      setActiveIndex((prev) => (prev + 1) % filteredResults.length);
-      return;
-    }
-
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (filteredResults.length === 0) return;
-      setActiveIndex((prev) => (prev - 1 + filteredResults.length) % filteredResults.length);
-      return;
-    }
-
-    if (e.key === 'Enter') {
-      // Allow Enter on Clear/Close buttons to perform their native button action unless focus is in input/listbox
-      const target = e.target as HTMLElement | null;
-      if (target && target.tagName === 'BUTTON' && target.dataset.commandControl === 'true') {
+  const handleDialogKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filteredResults.length === 0) return;
+        setActiveIndex((prev) => (prev + 1) % filteredResults.length);
         return;
       }
-      if (filteredResults.length === 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const selected = filteredResults[activeIndex] ?? filteredResults[0];
-      if (selected) {
-        executeCommand(selected.item);
-      }
-      return;
-    }
 
-    if (e.key === 'Tab' && dialogRef.current) {
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      ).filter((el) => el.offsetParent !== null);
-
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.key === 'ArrowUp') {
         e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+        if (filteredResults.length === 0) return;
+        setActiveIndex((prev) => (prev - 1 + filteredResults.length) % filteredResults.length);
+        return;
       }
-    }
-  };
+
+      if (e.key === 'Enter') {
+        // Allow Enter on Clear/Close buttons to perform their native button action unless focus is in input/listbox
+        const target = e.target as HTMLElement | null;
+        if (target && target.tagName === 'BUTTON' && target.dataset.commandControl === 'true') {
+          return;
+        }
+        if (filteredResults.length === 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const selected = filteredResults[activeIndex] ?? filteredResults[0];
+        if (selected) {
+          executeCommand(selected.item);
+        }
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    },
+    [activeIndex, executeCommand, filteredResults]
+  );
 
   const activeCommandId = filteredResults[activeIndex]?.item.id;
   const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
@@ -856,4 +863,4 @@ export function CommandCenter({
       )}
     </AnimatePresence>
   );
-}
+});

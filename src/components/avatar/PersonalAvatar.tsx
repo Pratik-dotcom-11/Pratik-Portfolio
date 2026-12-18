@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {MessageSquare} from 'lucide-react';
 import {
@@ -33,7 +33,7 @@ interface PersonalAvatarProps {
   onRestore: () => void;
 }
 
-export function PersonalAvatar({
+export const PersonalAvatar = memo(function PersonalAvatar({
   visible,
   isDismissed,
   isBubbleOpen,
@@ -162,4 +162,4 @@ export function PersonalAvatar({
       </AnimatePresence>
     </aside>
   );
-}
+});

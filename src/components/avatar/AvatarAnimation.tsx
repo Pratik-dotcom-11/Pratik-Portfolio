@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {memo, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   AVATAR_POSE_ASSETS,
@@ -110,7 +110,7 @@ const STATE_MOTION: Record<
   },
 };
 
-export function AvatarAnimation({
+export const AvatarAnimation = memo(function AvatarAnimation({
   animationState,
   isSpeaking,
   isBubbleOpen,
@@ -123,7 +123,11 @@ export function AvatarAnimation({
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [displaySrc, setDisplaySrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
   const [baseSrc, setBaseSrc] = useState<string>(() => AVATAR_POSE_ASSETS[animationState]);
-  const [finePointer, setFinePointer] = useState(false);
+  const [finePointer, setFinePointer] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      : false
+  );
   const [docHidden, setDocHidden] = useState(() =>
     typeof document !== 'undefined' ? document.hidden : false
   );
@@ -133,7 +137,6 @@ export function AvatarAnimation({
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const sync = () => setFinePointer(mq.matches);
     const syncVisibility = () => setDocHidden(document.hidden);
-    sync();
     mq.addEventListener('change', sync);
     document.addEventListener('visibilitychange', syncVisibility);
     return () => {
@@ -398,4 +401,4 @@ export function AvatarAnimation({
       />
     </div>
   );
-}
+});

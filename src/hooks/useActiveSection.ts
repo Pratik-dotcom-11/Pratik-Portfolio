@@ -12,10 +12,14 @@ export function useActiveSection(sectionIds: string[]): string {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        let latestIntersectingId: string | null = null;
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+            latestIntersectingId = entry.target.id;
           }
+        }
+        if (latestIntersectingId !== null) {
+          setActiveId((prev) => (prev === latestIntersectingId ? prev : latestIntersectingId));
         }
       },
       {

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {ChevronDown, Loader2, RotateCcw, Volume2, VolumeX, X} from 'lucide-react';
 
 interface AvatarInteractionControlsProps {
@@ -11,7 +12,7 @@ interface AvatarInteractionControlsProps {
   onDismiss: () => void;
 }
 
-export function AvatarInteractionControls({
+export const AvatarInteractionControls = memo(function AvatarInteractionControls({
   voiceSupported,
   voiceEnabled,
   isLoadingVoice,
@@ -87,4 +88,4 @@ export function AvatarInteractionControls({
       </button>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {motion} from 'motion/react';
@@ -6,7 +6,7 @@ import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {FEATURED_PROJECTS} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE} from '../../lib/motion';
-import {useAvatarGuide} from '../avatar/SectionContextManager';
+import {useAvatarGuideActions} from '../avatar/SectionContextManager';
 import {
   ProjectTiltCard,
   type EnrichedProject,
@@ -42,7 +42,9 @@ const PROJECT_ACCENTS: ProjectAccent[] = [
   {stage: 'bg-[#F1EEFF]', indexColor: 'text-[#6455E8]', taglineColor: 'text-[#D6336C]', borderGlow: '#6455E8'},
 ];
 
-export function ProjectsSection({repos}: ProjectsSectionProps) {
+export const ProjectsSection = memo(function ProjectsSection({
+  repos,
+}: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +64,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-  const {triggerReaction} = useAvatarGuide();
+  const {triggerReaction} = useAvatarGuideActions();
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -125,7 +127,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
 
   const useNativeCarousel = reducedMotion;
 
-  const syncDomProgress = (idx: number, total: number, progressRatio?: number) => {
+  const syncDomProgress = useCallback((idx: number, total: number, progressRatio?: number) => {
     const clampedIdx = Math.max(0, Math.min(total - 1, idx));
     activeIndexRef.current = clampedIdx;
 
@@ -157,9 +159,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
         progressBarRef.current.style.transform = `scale3d(${scale}, 1, 1)`;
       }
     }
-  };
+  }, []);
 
-  const handleCategoryChange = (category: CategoryFilterValue) => {
+  const handleCategoryChange = useCallback((category: CategoryFilterValue) => {
     setSelectedCategory(category);
     activeIndexRef.current = 0;
     if (trackRef.current) {
@@ -168,7 +170,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
     if (trackWrapperRef.current) {
       trackWrapperRef.current.scrollLeft = 0;
     }
-  };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -246,30 +248,33 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       cancelAnimationFrame(raf);
       mm.revert();
     };
-  }, [projects.length, selectedCategory, useNativeCarousel]);
+  }, [projects.length, selectedCategory, syncDomProgress, useNativeCarousel]);
 
-  const jumpToProject = (index: number) => {
-    const clamped = Math.max(0, Math.min(projects.length - 1, index));
+  const jumpToProject = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(projects.length - 1, index));
 
-    if (!useNativeCarousel && scrollTriggerRef.current) {
-      const st = scrollTriggerRef.current;
-      const ratio = projects.length > 1 ? clamped / (projects.length - 1) : 0;
-      const targetY = st.start + (st.end - st.start) * ratio;
-      window.scrollTo({top: targetY, behavior: 'smooth'});
-      return;
-    }
-
-    if (trackWrapperRef.current && trackRef.current) {
-      const card = trackRef.current.children[clamped] as HTMLElement | undefined;
-      if (card) {
-        const targetLeft = Math.max(0, card.offsetLeft - trackRef.current.offsetLeft);
-        trackWrapperRef.current.scrollTo({left: targetLeft, behavior: 'smooth'});
+      if (!useNativeCarousel && scrollTriggerRef.current) {
+        const st = scrollTriggerRef.current;
+        const ratio = projects.length > 1 ? clamped / (projects.length - 1) : 0;
+        const targetY = st.start + (st.end - st.start) * ratio;
+        window.scrollTo({top: targetY, behavior: 'smooth'});
+        return;
       }
-      syncDomProgress(clamped, projects.length);
-    }
-  };
 
-  const handleNativeHorizontalScroll = () => {
+      if (trackWrapperRef.current && trackRef.current) {
+        const card = trackRef.current.children[clamped] as HTMLElement | undefined;
+        if (card) {
+          const targetLeft = Math.max(0, card.offsetLeft - trackRef.current.offsetLeft);
+          trackWrapperRef.current.scrollTo({left: targetLeft, behavior: 'smooth'});
+        }
+        syncDomProgress(clamped, projects.length);
+      }
+    },
+    [projects.length, syncDomProgress, useNativeCarousel]
+  );
+
+  const handleNativeHorizontalScroll = useCallback(() => {
     if (!useNativeCarousel) return;
     const wrapper = trackWrapperRef.current;
     const track = trackRef.current;
@@ -282,7 +287,27 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       Math.min(projects.length - 1, Math.round(ratio * Math.max(1, projects.length - 1)))
     );
     syncDomProgress(idx, projects.length, projects.length <= 1 ? 1 : Math.max(0.08, ratio));
-  };
+  }, [projects.length, syncDomProgress, useNativeCarousel]);
+
+  const handleImageError = useCallback((id: string) => {
+    setFailedImages((prev) => (prev[id] ? prev : {...prev, [id]: true}));
+  }, []);
+
+  const handleSelectProject = useCallback((proj: EnrichedProject) => {
+    setSelectedProject(proj);
+  }, []);
+
+  const handleClosePlayground = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
+
+  const handlePrevProject = useCallback(() => {
+    jumpToProject(activeIndexRef.current - 1);
+  }, [jumpToProject]);
+
+  const handleNextProject = useCallback(() => {
+    jumpToProject(activeIndexRef.current + 1);
+  }, [jumpToProject]);
 
   return (
     <section
@@ -341,7 +366,7 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(tab.value)}
-                className={`relative inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative inline-flex items-center justify-between sm:justify-start gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium active:scale-[0.98] transition-[transform,color,border-color] duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'text-white'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
@@ -387,18 +412,18 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
               <button
                 ref={prevBtnRef}
                 type="button"
-                onClick={() => jumpToProject(activeIndexRef.current - 1)}
+                onClick={handlePrevProject}
                 aria-label="Previous project"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-all"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-[transform,border-color,opacity]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 ref={nextBtnRef}
                 type="button"
-                onClick={() => jumpToProject(activeIndexRef.current + 1)}
+                onClick={handleNextProject}
                 aria-label="Next project"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-all"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] hover:border-[#6455E8]/45 disabled:opacity-35 active:scale-95 cursor-pointer shadow-xs transition-[transform,border-color,opacity]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -434,10 +459,8 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
                   isDesktop={isDesktop}
                   reducedMotion={reducedMotion}
                   imageFailed={Boolean(failedImages[project.id])}
-                  onImageError={(id) =>
-                    setFailedImages((prev) => ({...prev, [id]: true}))
-                  }
-                  onSelect={(proj) => setSelectedProject(proj)}
+                  onImageError={handleImageError}
+                  onSelect={handleSelectProject}
                 />
               ))}
             </div>
@@ -449,9 +472,9 @@ export function ProjectsSection({repos}: ProjectsSectionProps) {
       <ProjectPlaygroundModal
         projects={allProjects}
         selectedProject={selectedProject}
-        onSelectProject={(proj) => setSelectedProject(proj)}
-        onClose={() => setSelectedProject(null)}
+        onSelectProject={handleSelectProject}
+        onClose={handleClosePlayground}
       />
     </section>
   );
-}
+});

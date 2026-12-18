@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {memo, useCallback, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowRight, RotateCcw} from 'lucide-react';
 import {HOBBY_SCENES, type HobbyId} from '../../data/hobbiesData';
@@ -12,59 +12,68 @@ import {MusicScene} from './scenes/MusicScene';
 import {PoetryScene} from './scenes/PoetryScene';
 import {MaskHeading} from '../ui/MotionPrimitives';
 import {
-  EASE_EDITORIAL,
   fadeUp,
   scaleReveal,
   slideLeft,
   staggerChildren,
   VIEWPORT_ONCE,
 } from '../../lib/motion';
-import {useAvatarGuide} from '../avatar/SectionContextManager';
+import {useAvatarGuideActions} from '../avatar/SectionContextManager';
 
-function renderActiveScene(hobbyId: HobbyId) {
+function renderActiveScene(hobbyId: HobbyId, paused: boolean) {
   switch (hobbyId) {
     case 'football':
-      return <FootballScene />;
+      return <FootballScene paused={paused} />;
     case 'cricket':
-      return <CricketScene />;
+      return <CricketScene paused={paused} />;
     case 'travelling':
-      return <TravellingScene />;
+      return <TravellingScene paused={paused} />;
     case 'technology-ai':
-      return <TechAiScene />;
+      return <TechAiScene paused={paused} />;
     case 'music':
-      return <MusicScene />;
+      return <MusicScene paused={paused} />;
     case 'poetry':
-      return <PoetryScene />;
+      return <PoetryScene paused={paused} />;
   }
 }
 
-export function BeyondCodeSection() {
+export const BeyondCodeSection = memo(function BeyondCodeSection() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stageInView = useInView(stageRef, {once: false, margin: '200px 0px'});
   const [selectedId, setSelectedId] = useState<HobbyId | null>(null);
   const [replaySeed, setReplaySeed] = useState(0);
-  const {triggerReaction} = useAvatarGuide();
+  const {triggerReaction} = useAvatarGuideActions();
 
-  const selectedHobby = selectedId
-    ? HOBBY_SCENES.find((item) => item.id === selectedId) || null
-    : null;
+  const selectedHobby = useMemo(
+    () => (selectedId ? HOBBY_SCENES.find((item) => item.id === selectedId) || null : null),
+    [selectedId]
+  );
 
-  const handleSelectHobby = (id: HobbyId) => {
-    const picked = HOBBY_SCENES.find((item) => item.id === id);
-    if (selectedId === id) {
-      setReplaySeed((prev) => prev + 1);
-    } else {
-      setSelectedId(id);
-      setReplaySeed(0);
+  const handleSelectHobby = useCallback(
+    (id: HobbyId) => {
+      const picked = HOBBY_SCENES.find((item) => item.id === id);
+      if (selectedId === id) {
+        setReplaySeed((prev) => prev + 1);
+      } else {
+        setSelectedId(id);
+        setReplaySeed(0);
+      }
+      if (picked) {
+        triggerReaction({
+          label: `Interest · ${picked.title}`,
+          message: `${picked.title} is one of my favorite ways to unwind outside coding—hit Replay anytime to watch it again.`,
+          animationState: 'celebrating',
+        });
+      }
+    },
+    [selectedId, triggerReaction]
+  );
+
+  const handleReplaySelected = useCallback(() => {
+    if (selectedHobby) {
+      handleSelectHobby(selectedHobby.id);
     }
-    if (picked) {
-      triggerReaction({
-        label: `Interest · ${picked.title}`,
-        message: `${picked.title} is one of my favorite ways to unwind outside coding—hit Replay anytime to watch it again.`,
-        animationState: 'celebrating',
-      });
-    }
-  };
+  }, [handleSelectHobby, selectedHobby]);
 
   return (
     <section
@@ -127,7 +136,7 @@ export function BeyondCodeSection() {
                   variants={slideLeft}
                   whileTap={{scale: 0.985}}
                   onClick={() => handleSelectHobby(hobby.id)}
-                  className={`group flex w-full items-center justify-between gap-4 rounded-2xl border px-4 sm:px-5 py-3.5 min-h-[64px] text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] ${
+                  className={`group flex w-full items-center justify-between gap-4 rounded-2xl border px-4 sm:px-5 py-3.5 min-h-[64px] text-left transition-[transform,border-color,background-color,box-shadow] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] ${
                     isActive
                       ? 'border-[#6455E8] bg-[#F1EEFF]/80 shadow-[0_14px_30px_-12px_rgba(100,85,232,0.3)]'
                       : 'border-[#E8E5EE] bg-white lg:hover:border-[#6455E8]/45 lg:hover:-translate-y-0.5 shadow-card-editorial'
@@ -135,7 +144,7 @@ export function BeyondCodeSection() {
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-[transform,border-color,background-color] duration-200 ${
                         isActive
                           ? 'border-[#6455E8]/35 bg-white shadow-xs scale-105'
                           : 'border-[#E8E5EE] bg-[#F8F7FA] lg:group-hover:border-[#6455E8]/30 lg:group-hover:bg-[#F1EEFF]/50 lg:group-hover:scale-105'
@@ -160,7 +169,7 @@ export function BeyondCodeSection() {
 
                   <span
                     aria-hidden="true"
-                    className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+                    className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-[transform,background-color,color] duration-200 ${
                       isActive
                         ? 'bg-[#6455E8] text-white translate-x-0.5'
                         : 'text-[#5F5D73] lg:group-hover:text-[#6455E8] lg:group-hover:translate-x-1'
@@ -202,7 +211,7 @@ export function BeyondCodeSection() {
                       transition={{duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
                       className="flex-1 flex flex-col w-full"
                     >
-                      {renderActiveScene(selectedHobby.id)}
+                      {renderActiveScene(selectedHobby.id, !stageInView)}
                     </motion.div>
                   ) : (
                     <motion.div
@@ -247,9 +256,9 @@ export function BeyondCodeSection() {
 
                   <button
                     type="button"
-                    onClick={() => handleSelectHobby(selectedHobby.id)}
+                    onClick={handleReplaySelected}
                     aria-label={`Replay ${selectedHobby.title} animation`}
-                    className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                    className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.97] px-4 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-[transform,border-color,background-color] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-[#6455E8]" aria-hidden="true" />
                     <span>Replay</span>
@@ -262,4 +271,4 @@ export function BeyondCodeSection() {
       </div>
     </section>
   );
-}
+});

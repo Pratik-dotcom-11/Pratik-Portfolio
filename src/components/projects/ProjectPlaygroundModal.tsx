@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
@@ -36,7 +36,7 @@ function getDisplayUrl(url: string | null, fallbackId: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
-export function ProjectPlaygroundModal({
+export const ProjectPlaygroundModal = memo(function ProjectPlaygroundModal({
   projects,
   selectedProject,
   onSelectProject,
@@ -118,19 +118,25 @@ export function ProjectPlaygroundModal({
     };
   }, [currentIndex, onClose, onSelectProject, projects, selectedProject]);
 
-  const handleStepProject = (delta: number) => {
-    if (projects.length <= 1 || currentIndex === -1) return;
-    const nextIdx = (currentIndex + delta + projects.length) % projects.length;
-    onSelectProject(projects[nextIdx]);
-  };
+  const handleStepProject = useCallback(
+    (delta: number) => {
+      if (projects.length <= 1 || currentIndex === -1) return;
+      const nextIdx = (currentIndex + delta + projects.length) % projects.length;
+      onSelectProject(projects[nextIdx]);
+    },
+    [currentIndex, onSelectProject, projects]
+  );
 
-  const handleSwitchPreviewMode = (mode: PreviewMode) => {
-    setPreviewMode(mode);
-    if (mode === 'live' && canEmbedLive) {
-      setIframeLoading(true);
-      setIframeError(false);
-    }
-  };
+  const handleSwitchPreviewMode = useCallback(
+    (mode: PreviewMode) => {
+      setPreviewMode(mode);
+      if (mode === 'live' && canEmbedLive) {
+        setIframeLoading(true);
+        setIframeError(false);
+      }
+    },
+    [canEmbedLive]
+  );
 
   const content = (
     <AnimatePresence>
@@ -612,4 +618,4 @@ export function ProjectPlaygroundModal({
 
   if (typeof document === 'undefined') return null;
   return createPortal(content, document.body);
-}
+});

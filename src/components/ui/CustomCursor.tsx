@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useEffect, useRef, useState} from 'react';
 import {motion, useMotionValue, useReducedMotion, useSpring} from 'motion/react';
 
 const INTERACTIVE_SELECTOR =
@@ -9,7 +9,7 @@ const INTERACTIVE_SELECTOR =
  * Never replaces the native system cursor and automatically disables on touch devices
  * and when prefers-reduced-motion is enabled.
  */
-export function CustomCursor() {
+export const CustomCursor = memo(function CustomCursor() {
   const prefersReducedMotion = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -137,4 +137,4 @@ export function CustomCursor() {
       />
     </motion.div>
   );
-}
+});

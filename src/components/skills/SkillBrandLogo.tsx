@@ -1,4 +1,4 @@
-import {useId} from 'react';
+import {memo, useId} from 'react';
 import {
   siC,
   siCss,
@@ -152,7 +152,10 @@ export function getSkillBrandAccent(name: string): {
   }
 }
 
-export function SkillBrandLogo({name, className = 'h-9 w-9'}: SkillBrandLogoProps) {
+export const SkillBrandLogo = memo(function SkillBrandLogo({
+  name,
+  className = 'h-9 w-9',
+}: SkillBrandLogoProps) {
   const uid = useId().replace(/:/g, '');
 
   switch (name) {
@@ -413,4 +416,4 @@ export function SkillBrandLogo({name, className = 'h-9 w-9'}: SkillBrandLogoProp
         </svg>
       );
   }
-}
+});

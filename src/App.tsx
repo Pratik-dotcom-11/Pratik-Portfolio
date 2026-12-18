@@ -21,6 +21,9 @@ import {SectionContextManager} from './components/avatar/SectionContextManager';
 import {AvatarController} from './components/avatar/AvatarController';
 import {useGitHubData} from './hooks/useGitHubData';
 import {PERSONAL_INFO} from './data/portfolioData';
+import type {GitHubRepoSummary} from './types/portfolio';
+
+const EMPTY_REPOS: GitHubRepoSummary[] = [];
 
 export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -46,14 +49,36 @@ export default function App() {
     setPlayRequestNonce((prev) => prev + 1);
   }, []);
 
+  const handleHeroReady = useCallback(() => {
+    setHeroReady(true);
+  }, []);
+
+  const handleOpenCommand = useCallback(() => {
+    setCommandOpen(true);
+  }, []);
+
+  const handleOpenResume = useCallback(() => {
+    setResumeOpen(true);
+  }, []);
+
+  const handleCloseResume = useCallback(() => {
+    setResumeOpen(false);
+  }, []);
+
+  const handleDownloadResume = useCallback(() => {
+    void downloadResumePdf();
+  }, []);
+
+  const repos = githubData?.repos ?? EMPTY_REPOS;
+
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <SectionContextManager>
           <div className="relative min-h-screen bg-[#F8F7FA] text-[#171626] overflow-x-clip">
           <PortfolioIntro
-            onExitStart={() => setHeroReady(true)}
-            onComplete={() => setHeroReady(true)}
+            onExitStart={handleHeroReady}
+            onComplete={handleHeroReady}
           />
           <CustomCursor />
           <AmbientBackground />
@@ -67,15 +92,15 @@ export default function App() {
 
           <Navbar
             ready={heroReady}
-            onOpenCommandCenter={() => setCommandOpen(true)}
+            onOpenCommandCenter={handleOpenCommand}
           />
 
           <RubberBandScroll enabled={heroReady}>
             <main id="main-content">
-              <HeroSection ready={heroReady} onOpenResume={() => setResumeOpen(true)} />
+              <HeroSection ready={heroReady} onOpenResume={handleOpenResume} />
               <AboutSection />
               <SkillsSection />
-              <ProjectsSection repos={githubData?.repos || []} />
+              <ProjectsSection repos={repos} />
               <ExperienceSection />
               <BeyondCodeSection />
               <StickmanRunSection
@@ -143,7 +168,7 @@ export default function App() {
                   </a>
                   <button
                     type="button"
-                    onClick={() => setResumeOpen(true)}
+                    onClick={handleOpenResume}
                     className="inline-flex items-center min-h-[44px] px-1.5 hover:text-[#059669] transition-colors cursor-pointer"
                   >
                     Resume
@@ -153,17 +178,15 @@ export default function App() {
             </footer>
           </RubberBandScroll>
 
-            <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+            <ResumeModal open={resumeOpen} onClose={handleCloseResume} />
             <CommandCenter
               open={commandOpen}
               onOpenChange={setCommandOpen}
               ready={heroReady}
               soundEnabled={gameSoundEnabled}
               onToggleSound={handleToggleGameSound}
-              onOpenResume={() => setResumeOpen(true)}
-              onDownloadResume={() => {
-                void downloadResumePdf();
-              }}
+              onOpenResume={handleOpenResume}
+              onDownloadResume={handleDownloadResume}
               onPlayGame={handlePlayStickmanGame}
             />
             <AvatarController ready={heroReady} />

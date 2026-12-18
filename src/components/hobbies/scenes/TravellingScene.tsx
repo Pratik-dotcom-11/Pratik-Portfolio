@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {memo, useCallback, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {MapPin} from 'lucide-react';
 import {
@@ -48,8 +48,13 @@ const KOLKATA_SPOTS: KolkataSpot[] = [
   },
 ];
 
-export function TravellingScene() {
+export const TravellingScene = memo(function TravellingScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [spotIdx, setSpotIdx] = useState(1);
   const [prevX, setPrevX] = useState(KOLKATA_SPOTS[1].x);
   const [isWalking, setIsWalking] = useState(false);
@@ -58,12 +63,15 @@ export function TravellingScene() {
   const facing: 'left' | 'right' = current.x >= prevX ? 'right' : 'left';
   const dir = facing === 'right' ? 1 : -1;
 
-  const selectSpot = (nextIdx: number) => {
-    if (nextIdx === spotIdx) return;
-    setPrevX(current.x);
-    setSpotIdx(nextIdx);
-    setIsWalking(true);
-  };
+  const selectSpot = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx === spotIdx) return;
+      setPrevX(current.x);
+      setSpotIdx(nextIdx);
+      setIsWalking(true);
+    },
+    [current.x, spotIdx]
+  );
 
   useEffect(() => {
     if (!isWalking) return;
@@ -108,8 +116,12 @@ export function TravellingScene() {
               cy={cy}
               r="1.5"
               fill="#BAE6FD"
-              animate={reduced ? {opacity: 0.6} : {opacity: [0.2, 0.85, 0.2]}}
-              transition={{duration: 2.6 + idx * 0.4, repeat: Infinity, ease: 'easeInOut'}}
+              animate={pauseAnim ? {opacity: 0.6} : {opacity: [0.2, 0.85, 0.2]}}
+              transition={
+                pauseAnim
+                  ? {duration: 0.2}
+                  : {duration: 2.6 + idx * 0.4, repeat: Infinity, ease: 'easeInOut'}
+              }
             />
           ))}
 
@@ -164,8 +176,10 @@ export function TravellingScene() {
 
           {/* Heritage Kolkata Tram */}
           <motion.g
-            animate={reduced ? {x: 320} : {x: [-140, 860]}}
-            transition={{duration: 14, repeat: Infinity, ease: 'linear'}}
+            animate={pauseAnim ? {x: 320} : {x: [-140, 860]}}
+            transition={
+              pauseAnim ? {duration: 0.2} : {duration: 14, repeat: Infinity, ease: 'linear'}
+            }
             opacity="0.88"
           >
             <path d="M 48 258 L 58 225 L 46 196 L 62 196" fill="none" stroke="#CBD5E1" strokeWidth="1.8" />
@@ -180,8 +194,10 @@ export function TravellingScene() {
 
           {/* Yellow Ambassador Taxi */}
           <motion.g
-            animate={reduced ? {x: 560} : {x: [860, -140]}}
-            transition={{duration: 10.5, repeat: Infinity, ease: 'linear'}}
+            animate={pauseAnim ? {x: 560} : {x: [860, -140]}}
+            transition={
+              pauseAnim ? {duration: 0.2} : {duration: 10.5, repeat: Infinity, ease: 'linear'}
+            }
           >
             <path
               d="M 10 386 L 22 370 L 64 370 L 78 386 L 94 389 L 94 403 L 4 403 L 4 390 Z"
@@ -215,7 +231,7 @@ export function TravellingScene() {
                   }
                 }}
               >
-                {active && !reduced && (
+                {active && !pauseAnim && (
                   <motion.circle
                     cx={spot.x}
                     cy="334"
@@ -265,7 +281,7 @@ export function TravellingScene() {
               y={0}
               angle={isWalking ? [-16, 18, -16, 14, -4] : -6}
               transition={{duration: 0.9, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikLimb d="M 0 0 L -4 25 L -6 48" stroke="#F8FAFC" width={6.8} />
               <path d="M -9 49 L 2 49" stroke={current.color} strokeWidth="6.4" strokeLinecap="round" />
@@ -277,7 +293,7 @@ export function TravellingScene() {
               y={0}
               angle={isWalking ? [18, -16, 18, -14, 6] : 6}
               transition={{duration: 0.9, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikLimb d="M 0 0 L 4 25 L 6 48" stroke="#F8FAFC" width={6.8} />
               <path d="M 2 49 L 13 49" stroke={current.color} strokeWidth="6.4" strokeLinecap="round" />
@@ -292,7 +308,7 @@ export function TravellingScene() {
               y={-32}
               angle={isWalking ? [14, -14, 14, 0] : 4}
               transition={{duration: 0.9, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikLimb
                 d={`M 0 0 L ${-dir * 8} 16 L ${-dir * 6} 28`}
@@ -307,7 +323,7 @@ export function TravellingScene() {
               y={-32}
               angle={isWalking ? [-12, 12, -8, 0] : -4}
               transition={{duration: 0.9, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikLimb
                 d={`M 0 0 L ${dir * 10} 14 L ${dir * 16} 10`}
@@ -333,7 +349,7 @@ export function TravellingScene() {
               mood="happy"
               facing={facing}
               accentColor={current.color}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             />
           </motion.g>
         </svg>
@@ -366,7 +382,7 @@ export function TravellingScene() {
               key={spot.id}
               type="button"
               onClick={() => selectSpot(idx)}
-              className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                 idx === spotIdx
                   ? 'bg-sky-400 text-[#091529] font-semibold shadow-sm'
                   : 'bg-white/10 text-sky-100 border border-white/15 hover:border-sky-300/50'
@@ -379,4 +395,4 @@ export function TravellingScene() {
       </div>
     </div>
   );
-}
+});

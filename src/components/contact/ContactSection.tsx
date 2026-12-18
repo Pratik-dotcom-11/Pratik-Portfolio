@@ -1,4 +1,4 @@
-import {useRef, useState, type ReactNode} from 'react';
+import {memo, useCallback, useRef, useState, type ReactNode} from 'react';
 import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowUpRight, Check, Copy, MapPin} from 'lucide-react';
 import {siGithub, siGmail, siInstagram} from 'simple-icons';
@@ -22,15 +22,15 @@ const DECORATIVE_ACCENTS = [
   {top: '86%', right: '24%', size: 7, color: '#D6336C'},
 ];
 
-function GmailAppIcon() {
+const GmailAppIcon = memo(function GmailAppIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
       <path d={siGmail.path} fill="#EA4335" />
     </svg>
   );
-}
+});
 
-function LinkedInAppIcon() {
+const LinkedInAppIcon = memo(function LinkedInAppIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
       <path
@@ -39,17 +39,17 @@ function LinkedInAppIcon() {
       />
     </svg>
   );
-}
+});
 
-function GitHubAppIcon() {
+const GitHubAppIcon = memo(function GitHubAppIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
       <path d={siGithub.path} fill="#171626" />
     </svg>
   );
-}
+});
 
-function InstagramAppIcon() {
+const InstagramAppIcon = memo(function InstagramAppIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
       <defs>
@@ -62,7 +62,7 @@ function InstagramAppIcon() {
       <path d={siInstagram.path} fill="url(#ig-contact-grad)" />
     </svg>
   );
-}
+});
 
 interface FloatingAppIconBadgeProps {
   children: ReactNode;
@@ -72,7 +72,7 @@ interface FloatingAppIconBadgeProps {
   hoverShadowClassName: string;
 }
 
-function FloatingAppIconBadge({
+const FloatingAppIconBadge = memo(function FloatingAppIconBadge({
   children,
   floatDelay,
   tileClassName,
@@ -92,7 +92,7 @@ function FloatingAppIconBadge({
       />
       {/* Elevated interactive icon tile */}
       <div
-        className={`relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border transition-all duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 ${tileClassName} ${hoverShadowClassName}`}
+        className={`relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border transition-[transform,box-shadow] duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 ${tileClassName} ${hoverShadowClassName}`}
       >
         <span className="transition-transform duration-300 ease-out group-hover:scale-105">
           {children}
@@ -100,14 +100,14 @@ function FloatingAppIconBadge({
       </div>
     </div>
   );
-}
+});
 
-export function ContactSection() {
+export const ContactSection = memo(function ContactSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, {once: false, margin: '150px 0px'});
   const [copied, setCopied] = useState(false);
 
-  const handleCopyEmail = async () => {
+  const handleCopyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(PERSONAL_INFO.links.email);
       setCopied(true);
@@ -115,7 +115,7 @@ export function ContactSection() {
     } catch {
       // Clipboard fallback ignored if blocked
     }
-  };
+  }, []);
 
   return (
     <section
@@ -217,7 +217,7 @@ export function ContactSection() {
               {/* Gmail / Email Card */}
               <motion.div
                 variants={cardReveal}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#EA4335]/45 lg:hover:-translate-y-0.5 transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#EA4335]/45 lg:hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
@@ -232,7 +232,7 @@ export function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] active:scale-95 px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5EE] bg-[#F8F7FA] hover:border-[#EA4335]/45 hover:bg-[#FEF2F2] active:scale-95 px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] transition-[transform,border-color,background-color] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {copied ? (
@@ -290,7 +290,7 @@ export function ContactSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 variants={cardReveal}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#6455E8]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#6455E8]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-[transform,border-color,box-shadow] duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
@@ -325,7 +325,7 @@ export function ContactSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 variants={cardReveal}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#171626]/40 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#171626]/40 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-[transform,border-color,box-shadow] duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
@@ -360,7 +360,7 @@ export function ContactSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 variants={cardReveal}
-                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#E1306C]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 shadow-card-editorial"
+                className="contact-card group flex flex-col justify-between rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-6 lg:hover:border-[#E1306C]/50 lg:hover:-translate-y-0.5 active:scale-[0.985] transition-[transform,border-color,box-shadow] duration-200 shadow-card-editorial"
               >
                 <div className="flex items-start justify-between gap-3">
                   <FloatingAppIconBadge
@@ -394,4 +394,4 @@ export function ContactSection() {
       </div>
     </section>
   );
-}
+});

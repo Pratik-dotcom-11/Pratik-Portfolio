@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   PratikHead,
@@ -52,8 +52,13 @@ const MOTES = [
   {x: 340, y: 80, r: 2.2, delay: 1.2},
 ];
 
-export function PoetryScene() {
+export const PoetryScene = memo(function PoetryScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [stanzaIdx, setStanzaIdx] = useState(0);
   const [isWriting, setIsWriting] = useState(false);
   const [inkSeq, setInkSeq] = useState(1);
@@ -61,13 +66,13 @@ export function PoetryScene() {
 
   const activeStanza = STANZAS[stanzaIdx];
 
-  const selectStanza = (idx: number) => {
+  const selectStanza = useCallback((idx: number) => {
     setStanzaIdx(idx);
     setInkSeq((s) => s + 1);
     setIsWriting(true);
     if (timerRef.current) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setIsWriting(false), 1250);
-  };
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(() => selectStanza(0), 350);
@@ -75,7 +80,7 @@ export function PoetryScene() {
       window.clearTimeout(t);
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [selectStanza]);
 
   return (
     <div className="flex-1 flex h-full w-full min-h-[340px] sm:min-h-[420px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#170E22] via-[#261534] to-[#1D1226]">
@@ -110,8 +115,12 @@ export function PoetryScene() {
                 cy={m.y}
                 r={m.r}
                 fill={idx % 2 === 0 ? '#FDE68A' : '#F9A8D4'}
-                animate={reduced ? {opacity: 0.55} : {y: [0, -18, 0], opacity: [0.2, 0.85, 0.2]}}
-                transition={{duration: 4 + idx * 0.45, repeat: Infinity, delay: m.delay}}
+                animate={pauseAnim ? {opacity: 0.55} : {y: [0, -18, 0], opacity: [0.2, 0.85, 0.2]}}
+                transition={
+                  pauseAnim
+                    ? {duration: 0.2}
+                    : {duration: 4 + idx * 0.45, repeat: Infinity, delay: m.delay}
+                }
               />
             ))}
 
@@ -126,8 +135,14 @@ export function PoetryScene() {
               <motion.path
                 d="M 298 176 Q 303 184 298 189 Q 293 184 298 176 Z"
                 fill="#FBBF24"
-                animate={reduced ? undefined : {scaleY: [1, 1.18, 0.94, 1], opacity: [0.88, 1, 0.85]}}
-                transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
+                animate={
+                  pauseAnim
+                    ? {scaleY: 1, opacity: 0.9}
+                    : {scaleY: [1, 1.18, 0.94, 1], opacity: [0.88, 1, 0.85]}
+                }
+                transition={
+                  pauseAnim ? {duration: 0.2} : {duration: 1.5, repeat: Infinity, ease: 'easeInOut'}
+                }
                 style={{transformOrigin: '50% 100%'}}
               />
               <circle cx="298" cy="182" r="24" fill="#FBBF24" opacity="0.18" />
@@ -169,7 +184,7 @@ export function PoetryScene() {
               <path d="M 38 66 L 58 66" stroke="#D6336C" strokeWidth="6.4" strokeLinecap="round" />
 
               {/* Leaning Torso + Locked Writing Arms + Head */}
-              <PratikJoint x={0} y={0} angle={14} reduced={Boolean(reduced)}>
+              <PratikJoint x={0} y={0} angle={14} reduced={pauseAnim}>
                 <PratikTorso accentColor="#D6336C" theme="dark" />
 
                 {/* Left Arm resting on notebook margin */}
@@ -186,7 +201,7 @@ export function PoetryScene() {
                     repeat: isWriting ? 0 : Infinity,
                     ease: 'easeInOut',
                   }}
-                  reduced={Boolean(reduced)}
+                  reduced={pauseAnim}
                 >
                   <PratikLimb d="M 0 0 L 38 14 L 82 20" stroke="#F8FAFC" width={6.2} />
                   <circle cx="84" cy="20" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
@@ -200,7 +215,7 @@ export function PoetryScene() {
                   mood={isWriting ? 'focused' : 'thoughtful'}
                   facing="right"
                   accentColor="#D6336C"
-                  reduced={Boolean(reduced)}
+                  reduced={pauseAnim}
                 />
               </PratikJoint>
             </g>
@@ -244,7 +259,7 @@ export function PoetryScene() {
               key={stanza.id}
               type="button"
               onClick={() => selectStanza(idx)}
-              className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                 idx === stanzaIdx
                   ? 'bg-gradient-to-r from-[#D6336C] to-[#9333EA] text-white font-semibold shadow-sm'
                   : 'bg-white/10 text-pink-100/90 border border-white/15 hover:border-pink-300/45'
@@ -257,4 +272,4 @@ export function PoetryScene() {
       </div>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import {useEffect, useRef, type ReactNode} from 'react';
+import {memo, useEffect, useRef, type ReactNode} from 'react';
 import {animate, motion, useMotionValue, type ValueAnimationTransition} from 'motion/react';
 
 export type PratikMood = 'happy' | 'focused' | 'vibing' | 'excited' | 'thoughtful';
@@ -18,7 +18,7 @@ interface PratikJointProps {
  * completely eliminating CSS `transform-box: fill-box` / `viewBox` drift so
  * hands, arms, bats, and legs stay locked to shoulders and hips at every frame.
  */
-export function PratikJoint({
+export const PratikJoint = memo(function PratikJoint({
   x,
   y,
   angle,
@@ -68,7 +68,7 @@ export function PratikJoint({
       </g>
     </g>
   );
-}
+});
 
 interface PratikHeadProps {
   x?: number;
@@ -85,7 +85,7 @@ interface PratikHeadProps {
  * Consistent expressive head for Pratik across every interactive showcase:
  * tousled hair silhouette, blinking/mood-aware eyes, optional earphones or cricket helmet.
  */
-export function PratikHead({
+export const PratikHead = memo(function PratikHead({
   x = 0,
   y = 0,
   mood = 'happy',
@@ -237,7 +237,7 @@ export function PratikHead({
       )}
     </g>
   );
-}
+});
 
 interface PratikTorsoProps {
   accentColor?: string;
@@ -248,7 +248,7 @@ interface PratikTorsoProps {
  * Healthy, athletic rounded-capsule torso with neck and chest accent stripe.
  * Drawn anchored with hips at (0, 0) and shoulders at y = -38, head center at y = -58.
  */
-export function PratikTorso({
+export const PratikTorso = memo(function PratikTorso({
   accentColor = '#6455E8',
   theme = 'dark',
 }: PratikTorsoProps) {
@@ -285,7 +285,7 @@ export function PratikTorso({
       />
     </g>
   );
-}
+});
 
 interface PratikLimbProps {
   d: string;
@@ -297,7 +297,7 @@ interface PratikLimbProps {
 /**
  * Healthy, well-proportioned stickman limb with rounded ends and subtle outline.
  */
-export function PratikLimb({
+export const PratikLimb = memo(function PratikLimb({
   d,
   stroke = '#F8FAFC',
   width = 7,
@@ -311,7 +311,7 @@ export function PratikLimb({
       <path d={d} stroke={stroke} strokeWidth={width} />
     </g>
   );
-}
+});
 
 interface PratikNameTagProps {
   x: number;
@@ -323,7 +323,7 @@ interface PratikNameTagProps {
 /**
  * Clean architectural callout identifying Pratik in each showcase.
  */
-export function PratikNameTag({
+export const PratikNameTag = memo(function PratikNameTag({
   x,
   y,
   accent = '#B6A7FF',
@@ -361,4 +361,4 @@ export function PratikNameTag({
       </text>
     </g>
   );
-}
+});

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {motion, useReducedMotion} from 'motion/react';
 import {HOBBY_SCENES, type HobbyId} from '../../../data/hobbiesData';
 import {
@@ -13,7 +14,7 @@ interface DefaultInterestSceneProps {
   paused?: boolean;
 }
 
-export function DefaultInterestScene({
+export const DefaultInterestScene = memo(function DefaultInterestScene({
   onSelectHobby,
   paused = false,
 }: DefaultInterestSceneProps) {
@@ -137,7 +138,7 @@ export function DefaultInterestScene({
               key={hobby.id}
               type="button"
               onClick={() => onSelectHobby(hobby.id)}
-              className="rounded-xl border border-[#E8E5EE] bg-white px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] hover:border-[#6455E8] hover:text-[#6455E8] active:scale-[0.97] transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+              className="rounded-xl border border-[#E8E5EE] bg-white px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#171626] hover:border-[#6455E8] hover:text-[#6455E8] active:scale-[0.97] transition-[transform,border-color,color] cursor-pointer shadow-xs whitespace-nowrap shrink-0"
             >
               {hobby.title}
             </button>
@@ -146,4 +147,4 @@ export function DefaultInterestScene({
       </motion.div>
     </div>
   );
-}
+});

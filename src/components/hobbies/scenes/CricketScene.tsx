@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   PratikHead,
@@ -54,8 +54,13 @@ const CRICKET_SHOTS: Record<CricketShot, ShotTrajectory> = {
   },
 };
 
-export function CricketScene() {
+export const CricketScene = memo(function CricketScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [shot, setShot] = useState<CricketShot>('lofted-six');
   const [deliverySeq, setDeliverySeq] = useState(1);
   const [phase, setPhase] = useState<'ready' | 'bowling' | 'struck'>('ready');
@@ -64,29 +69,32 @@ export function CricketScene() {
 
   const activeShot = CRICKET_SHOTS[shot];
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
-  };
+  }, []);
 
-  const bowlDelivery = (chosenShot?: CricketShot) => {
-    const nextShot = chosenShot ?? shot;
-    if (chosenShot) setShot(chosenShot);
-    clearTimers();
-    setPhase('bowling');
-    setDeliverySeq((n) => n + 1);
+  const bowlDelivery = useCallback(
+    (chosenShot?: CricketShot) => {
+      const nextShot = chosenShot ?? shot;
+      if (chosenShot) setShot(chosenShot);
+      clearTimers();
+      setPhase('bowling');
+      setDeliverySeq((n) => n + 1);
 
-    const tStrike = window.setTimeout(() => {
-      setPhase('struck');
-      setRuns((r) => r + (nextShot === 'lofted-six' ? 6 : 4));
-    }, 640);
+      const tStrike = window.setTimeout(() => {
+        setPhase('struck');
+        setRuns((r) => r + (nextShot === 'lofted-six' ? 6 : 4));
+      }, 640);
 
-    const tReady = window.setTimeout(() => {
-      setPhase('ready');
-    }, 2200);
+      const tReady = window.setTimeout(() => {
+        setPhase('ready');
+      }, 2200);
 
-    timersRef.current.push(tStrike, tReady);
-  };
+      timersRef.current.push(tStrike, tReady);
+    },
+    [clearTimers, shot]
+  );
 
   useEffect(() => {
     const init = window.setTimeout(() => {
@@ -195,7 +203,7 @@ export function CricketScene() {
               y={0}
               angle={isSwinging ? 10 : 3}
               transition={{duration: 0.25, ease: 'easeOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikTorso accentColor="#F59E0B" theme="dark" />
 
@@ -205,7 +213,7 @@ export function CricketScene() {
                 y={-32}
                 angle={isSwinging ? activeShot.batSwingKeys : activeShot.batReadyAngle}
                 transition={{duration: 0.34, ease: [0.22, 1, 0.36, 1]}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 {/* Back Arm (shoulder -> elbow -> bat top hand) */}
                 <PratikLimb d="M -3 0 L 12 12 L 22 14" stroke="#E2E8F0" width={6.2} />
@@ -247,7 +255,7 @@ export function CricketScene() {
                 facing="right"
                 helmet
                 accentColor="#F59E0B"
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               />
             </PratikJoint>
           </motion.g>
@@ -310,7 +318,7 @@ export function CricketScene() {
                 key={key}
                 type="button"
                 onClick={() => bowlDelivery(key)}
-                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-amber-400 text-[#1F1603] font-semibold shadow-sm'
                     : 'bg-white/10 text-amber-50 border border-white/15 hover:border-amber-300/50'
@@ -324,4 +332,4 @@ export function CricketScene() {
       </div>
     </div>
   );
-}
+});

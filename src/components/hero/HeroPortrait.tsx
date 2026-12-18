@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {memo, useCallback, useEffect, useRef} from 'react';
 import {
   motion,
   useInView,
@@ -17,7 +17,9 @@ interface HeroPortraitProps {
   ready?: boolean;
 }
 
-export function HeroPortrait({ready = true}: HeroPortraitProps) {
+export const HeroPortrait = memo(function HeroPortrait({
+  ready = true,
+}: HeroPortraitProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -58,46 +60,55 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
     };
   }, []);
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    rectRef.current = e.currentTarget.getBoundingClientRect();
-    rawHover.set(1);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    pointerPosRef.current = {x: e.clientX, y: e.clientY};
-    if (rafRef.current !== null) return;
-
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const el = stageRef.current;
-      if (!el) return;
-      const rect = rectRef.current || el.getBoundingClientRect();
-      rectRef.current = rect;
-      const px = (pointerPosRef.current.x - rect.left) / rect.width - 0.5;
-      const py = (pointerPosRef.current.y - rect.top) / rect.height - 0.5;
+  const handlePointerEnter = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+      rectRef.current = e.currentTarget.getBoundingClientRect();
       rawHover.set(1);
-      rawRotateY.set(px * 6);
-      rawRotateX.set(-py * 6);
-      rawGlowX.set(px * 72);
-      rawGlowY.set(py * 72);
-    });
-  };
+    },
+    [prefersReducedMotion, rawHover]
+  );
 
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    rectRef.current = null;
-    rawHover.set(0);
-    rawRotateX.set(0);
-    rawRotateY.set(0);
-    rawGlowX.set(0);
-    rawGlowY.set(0);
-  };
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+      pointerPosRef.current = {x: e.clientX, y: e.clientY};
+      if (rafRef.current !== null) return;
+
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        const el = stageRef.current;
+        if (!el) return;
+        const rect = rectRef.current || el.getBoundingClientRect();
+        rectRef.current = rect;
+        const px = (pointerPosRef.current.x - rect.left) / rect.width - 0.5;
+        const py = (pointerPosRef.current.y - rect.top) / rect.height - 0.5;
+        rawHover.set(1);
+        rawRotateY.set(px * 6);
+        rawRotateX.set(-py * 6);
+        rawGlowX.set(px * 72);
+        rawGlowY.set(py * 72);
+      });
+    },
+    [prefersReducedMotion, rawGlowX, rawGlowY, rawHover, rawRotateX, rawRotateY]
+  );
+
+  const handlePointerLeave = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'mouse') return;
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      rectRef.current = null;
+      rawHover.set(0);
+      rawRotateX.set(0);
+      rawRotateY.set(0);
+      rawGlowX.set(0);
+      rawGlowY.set(0);
+    },
+    [rawGlowX, rawGlowY, rawHover, rawRotateX, rawRotateY]
+  );
 
   const pauseClass = !isInView || !ready || prefersReducedMotion ? 'anim-paused' : '';
 
@@ -369,4 +380,4 @@ export function HeroPortrait({ready = true}: HeroPortraitProps) {
       </div>
     </div>
   );
-}
+});

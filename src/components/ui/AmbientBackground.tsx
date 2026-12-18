@@ -1,4 +1,6 @@
-export function AmbientBackground() {
+import {memo} from 'react';
+
+export const AmbientBackground = memo(function AmbientBackground() {
   return (
     <div
       aria-hidden="true"
@@ -22,4 +24,4 @@ export function AmbientBackground() {
       <div className="absolute inset-0 bg-editorial-grid opacity-70" />
     </div>
   );
-}
+});

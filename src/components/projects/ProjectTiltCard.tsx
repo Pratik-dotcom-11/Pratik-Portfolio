@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -53,7 +53,12 @@ function formatHostname(url: string | null): string {
   }
 }
 
-export function ProjectTiltCard({
+function getIsFinePointer(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+export const ProjectTiltCard = memo(function ProjectTiltCard({
   project,
   accent,
   index,
@@ -68,7 +73,7 @@ export function ProjectTiltCard({
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number | null>(null);
   const pointerPosRef = useRef<{x: number; y: number}>({x: 0, y: 0});
-  const [finePointer, setFinePointer] = useState(false);
+  const [finePointer, setFinePointer] = useState<boolean>(getIsFinePointer);
   const [hovered, setHovered] = useState(false);
 
   // Subtle GPU-composited 3D tilt (active only on fine mouse pointers when motion is enabled)
@@ -88,7 +93,6 @@ export function ProjectTiltCard({
     const invalidateRect = () => {
       rectRef.current = null;
     };
-    sync();
     mq.addEventListener('change', sync);
     window.addEventListener('scroll', invalidateRect, {passive: true});
     window.addEventListener('resize', invalidateRect, {passive: true});
@@ -106,37 +110,40 @@ export function ProjectTiltCard({
   const shouldAnimateDesktopCard = isDesktop && !reducedMotion && index < 2;
   const hostname = formatHostname(project.liveUrl);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!canTilt || e.pointerType !== 'mouse' || !cardRef.current) return;
-    pointerPosRef.current = {x: e.clientX, y: e.clientY};
-    if (rafRef.current !== null) return;
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!canTilt || e.pointerType !== 'mouse' || !cardRef.current) return;
+      pointerPosRef.current = {x: e.clientX, y: e.clientY};
+      if (rafRef.current !== null) return;
 
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const el = cardRef.current;
-      if (!el) return;
-      const rect = rectRef.current || el.getBoundingClientRect();
-      rectRef.current = rect;
-      const px = Math.max(0, Math.min(1, (pointerPosRef.current.x - rect.left) / rect.width));
-      const py = Math.max(0, Math.min(1, (pointerPosRef.current.y - rect.top) / rect.height));
-      // Gentle 3.5deg max tilt so typography stays razor sharp
-      rawRotateX.set((0.5 - py) * 5.5);
-      rawRotateY.set((px - 0.5) * 6.5);
-      glareX.set(px * 100);
-      glareY.set(py * 100);
-    });
-  };
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        const el = cardRef.current;
+        if (!el) return;
+        const rect = rectRef.current || el.getBoundingClientRect();
+        rectRef.current = rect;
+        const px = Math.max(0, Math.min(1, (pointerPosRef.current.x - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (pointerPosRef.current.y - rect.top) / rect.height));
+        // Gentle 3.5deg max tilt so typography stays razor sharp
+        rawRotateX.set((0.5 - py) * 5.5);
+        rawRotateY.set((px - 0.5) * 6.5);
+        glareX.set(px * 100);
+        glareY.set(py * 100);
+      });
+    },
+    [canTilt, glareX, glareY, rawRotateX, rawRotateY]
+  );
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
+  const handlePointerEnter = useCallback((e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse') {
       if (cardRef.current) {
         rectRef.current = cardRef.current.getBoundingClientRect();
       }
       setHovered(true);
     }
-  };
+  }, []);
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = useCallback(() => {
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -145,7 +152,15 @@ export function ProjectTiltCard({
     setHovered(false);
     rawRotateX.set(0);
     rawRotateY.set(0);
-  };
+  }, [rawRotateX, rawRotateY]);
+
+  const handleOpenPlayground = useCallback(() => {
+    onSelect(project);
+  }, [onSelect, project]);
+
+  const handleImgErr = useCallback(() => {
+    onImageError(project.id);
+  }, [onImageError, project.id]);
 
   return (
     <motion.article
@@ -190,7 +205,7 @@ export function ProjectTiltCard({
         >
           <button
             type="button"
-            onClick={() => onSelect(project)}
+            onClick={handleOpenPlayground}
             aria-label={`Open ${project.name} in Project Playground`}
             className="relative w-full overflow-hidden rounded-xl sm:rounded-2xl border border-[#171626]/12 bg-white shadow-[0_16px_34px_-12px_rgba(23,22,38,0.28)] cursor-pointer text-left active:scale-[0.99] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
           >
@@ -237,7 +252,7 @@ export function ProjectTiltCard({
                   whileInView={reducedMotion ? undefined : {opacity: 1, scale: 1}}
                   viewport={VIEWPORT_ONCE}
                   transition={{duration: 0.65, ease: EASE_EDITORIAL}}
-                  onError={() => onImageError(project.id)}
+                  onError={handleImgErr}
                   className="h-full w-full object-cover object-top transition-transform duration-500 ease-out lg:group-hover:scale-[1.03]"
                 />
               ) : (
@@ -257,7 +272,7 @@ export function ProjectTiltCard({
 
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 inline-flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/95 backdrop-blur-xs px-3 py-1.5 text-[11px] font-semibold text-[#171626] shadow-md opacity-95 lg:opacity-0 lg:translate-y-1 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-200"
+                className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 inline-flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/95 backdrop-blur-xs px-3 py-1.5 text-[11px] font-semibold text-[#171626] shadow-md opacity-95 lg:opacity-0 lg:translate-y-1 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-[opacity,transform] duration-200"
               >
                 <span>Open Playground</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#6455E8]" />
@@ -348,8 +363,8 @@ export function ProjectTiltCard({
 
             <button
               type="button"
-              onClick={() => onSelect(project)}
-              className="md:ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-2 min-h-[44px] text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={handleOpenPlayground}
+              className="md:ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-2 min-h-[44px] text-xs font-semibold text-[#6455E8] hover:text-[#3478F6] active:scale-95 transition-[transform,color] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Explore</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -359,4 +374,4 @@ export function ProjectTiltCard({
       </div>
     </motion.article>
   );
-}
+});

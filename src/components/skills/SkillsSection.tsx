@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {memo, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion, useInView} from 'motion/react';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {SKILL_GROUPS} from '../../data/portfolioData';
@@ -13,48 +13,45 @@ import {
   VIEWPORT_ONCE,
 } from '../../lib/motion';
 
-const GROUP_THEMES: Record<
-  string,
-  {accentText: string; dotBg: string; hoverBorder: string; hoverShadow: string; durationSec: number}
-> = {
-  programming: {
-    accentText: 'text-[#6455E8]',
-    dotBg: 'bg-[#6455E8]',
-    hoverBorder: 'hover:border-[#6455E8]/55',
-    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(100,85,232,0.24)]',
-    durationSec: 28,
-  },
-  frontend: {
-    accentText: 'text-[#D6336C]',
-    dotBg: 'bg-[#D6336C]',
-    hoverBorder: 'hover:border-[#D6336C]/55',
-    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(214,51,108,0.22)]',
-    durationSec: 34,
-  },
-  backend: {
-    accentText: 'text-[#047857]',
-    dotBg: 'bg-[#059669]',
-    hoverBorder: 'hover:border-[#059669]/55',
-    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(5,150,105,0.22)]',
-    durationSec: 26,
-  },
-  tools: {
-    accentText: 'text-[#B45309]',
-    dotBg: 'bg-[#D97706]',
-    hoverBorder: 'hover:border-[#D97706]/55',
-    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(217,119,6,0.22)]',
-    durationSec: 38,
-  },
-  interests: {
-    accentText: 'text-[#6455E8]',
-    dotBg: 'bg-[#D6336C]',
-    hoverBorder: 'hover:border-[#6455E8]/55',
-    hoverShadow: 'hover:shadow-[0_20px_40px_-14px_rgba(100,85,232,0.24)]',
-    durationSec: 32,
-  },
+const CATEGORY_TABS = [{id: 'all', label: 'All Categories'}, ...SKILL_GROUPS];
+const TIER_OPTIONS = ['all', 'Core & Practiced', 'Currently Exploring'] as const;
+
+interface LaneTheme {
+  accentText: string;
+  dotBg: string;
+  hoverBorder: string;
+  durationSec: number;
+  marqueeTheme: {
+    accentText: string;
+    dotBg: string;
+    hoverBorder: string;
+  };
+}
+
+function createLaneTheme(
+  accentText: string,
+  dotBg: string,
+  hoverBorder: string,
+  durationSec: number
+): LaneTheme {
+  return {
+    accentText,
+    dotBg,
+    hoverBorder,
+    durationSec,
+    marqueeTheme: {accentText, dotBg, hoverBorder},
+  };
+}
+
+const GROUP_THEMES: Record<string, LaneTheme> = {
+  programming: createLaneTheme('text-[#6455E8]', 'bg-[#6455E8]', 'hover:border-[#6455E8]/55', 28),
+  frontend: createLaneTheme('text-[#D6336C]', 'bg-[#D6336C]', 'hover:border-[#D6336C]/55', 34),
+  backend: createLaneTheme('text-[#047857]', 'bg-[#059669]', 'hover:border-[#059669]/55', 26),
+  tools: createLaneTheme('text-[#B45309]', 'bg-[#D97706]', 'hover:border-[#D97706]/55', 38),
+  interests: createLaneTheme('text-[#6455E8]', 'bg-[#D6336C]', 'hover:border-[#6455E8]/55', 32),
 };
 
-export function SkillsSection() {
+export const SkillsSection = memo(function SkillsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, {once: true, amount: 0.15});
   const isMarqueeVisible = useInView(sectionRef, {once: false, margin: '200px 0px'});
@@ -63,14 +60,16 @@ export function SkillsSection() {
     'all'
   );
 
-  const visibleGroups = SKILL_GROUPS.filter(
-    (g) => selectedCategory === 'all' || g.id === selectedCategory
-  )
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => tierFilter === 'all' || item.tier === tierFilter),
-    }))
-    .filter((group) => group.items.length > 0);
+  const visibleGroups = useMemo(
+    () =>
+      SKILL_GROUPS.filter((g) => selectedCategory === 'all' || g.id === selectedCategory)
+        .map((group) => ({
+          ...group,
+          items: group.items.filter((item) => tierFilter === 'all' || item.tier === tierFilter),
+        }))
+        .filter((group) => group.items.length > 0),
+    [selectedCategory, tierFilter]
+  );
 
   return (
     <section
@@ -162,14 +161,14 @@ export function SkillsSection() {
             aria-label="Filter by familiarity level"
             className="flex sm:inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-[#E8E5EE] bg-[#F1EEFF]/80 shadow-[0_6px_18px_-6px_rgba(23,22,38,0.1)] w-full sm:w-auto self-start lg:self-auto"
           >
-            {(['all', 'Core & Practiced', 'Currently Exploring'] as const).map((tier) => {
+            {TIER_OPTIONS.map((tier) => {
               const active = tierFilter === tier;
               return (
                 <button
                   key={tier}
                   type="button"
                   onClick={() => setTierFilter(tier)}
-                  className={`relative flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative flex-1 sm:flex-initial text-center px-3 sm:px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-medium active:scale-[0.98] transition-[transform,color] whitespace-nowrap shrink-0 cursor-pointer ${
                     active ? 'text-white' : 'text-[#5F5D73] hover:text-[#171626]'
                   }`}
                 >
@@ -197,7 +196,7 @@ export function SkillsSection() {
           aria-label="Skill categories"
           className="mt-7 sm:mt-8 flex overflow-x-auto sm:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 border-b border-[#E8E5EE] pb-4 sm:pb-5"
         >
-          {[{id: 'all', label: 'All Categories'}, ...SKILL_GROUPS].map((group) => {
+          {CATEGORY_TABS.map((group) => {
             const active = selectedCategory === group.id;
             return (
               <motion.button
@@ -207,7 +206,7 @@ export function SkillsSection() {
                 aria-selected={active}
                 variants={fadeUp}
                 onClick={() => setSelectedCategory(group.id)}
-                className={`relative px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium active:scale-[0.98] transition-[transform,color,border-color] duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'text-white'
                     : 'bg-white text-[#5F5D73] border border-[#E8E5EE] hover:text-[#171626] hover:border-[#6455E8]/45 shadow-xs'
@@ -283,11 +282,7 @@ export function SkillsSection() {
                   direction={direction}
                   durationSec={theme.durationSec}
                   isVisible={isMarqueeVisible}
-                  theme={{
-                    accentText: theme.accentText,
-                    dotBg: theme.dotBg,
-                    hoverBorder: theme.hoverBorder,
-                  }}
+                  theme={theme.marqueeTheme}
                 />
               </motion.div>
             );
@@ -296,4 +291,4 @@ export function SkillsSection() {
       </AnimatePresence>
     </section>
   );
-}
+});

@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   PratikHead,
@@ -58,8 +58,13 @@ const SHOTS: Record<ShotType, ShotSpec> = {
   },
 };
 
-export function FootballScene() {
+export const FootballScene = memo(function FootballScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [shotType, setShotType] = useState<ShotType>('top-corner');
   const [kickSeq, setKickSeq] = useState(1);
   const [phase, setPhase] = useState<'ready' | 'kicking' | 'goal'>('ready');
@@ -68,27 +73,30 @@ export function FootballScene() {
 
   const activeShot = SHOTS[shotType];
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
-  };
+  }, []);
 
-  const triggerKick = (nextShot?: ShotType) => {
-    if (nextShot) setShotType(nextShot);
-    clearTimers();
-    setPhase('kicking');
-    setKickSeq((n) => n + 1);
+  const triggerKick = useCallback(
+    (nextShot?: ShotType) => {
+      if (nextShot) setShotType(nextShot);
+      clearTimers();
+      setPhase('kicking');
+      setKickSeq((n) => n + 1);
 
-    const tGoal = window.setTimeout(() => {
-      setPhase('goal');
-      setGoals((g) => g + 1);
-    }, 820);
-    const tReset = window.setTimeout(() => {
-      setPhase('ready');
-    }, 2400);
+      const tGoal = window.setTimeout(() => {
+        setPhase('goal');
+        setGoals((g) => g + 1);
+      }, 820);
+      const tReset = window.setTimeout(() => {
+        setPhase('ready');
+      }, 2400);
 
-    timersRef.current.push(tGoal, tReset);
-  };
+      timersRef.current.push(tGoal, tReset);
+    },
+    [clearTimers]
+  );
 
   useEffect(() => {
     const initialTimer = window.setTimeout(() => {
@@ -99,8 +107,7 @@ export function FootballScene() {
       window.clearTimeout(initialTimer);
       clearTimers();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [clearTimers, triggerKick]);
 
   const isKicking = phase === 'kicking';
   const isGoal = phase === 'goal';
@@ -208,13 +215,19 @@ export function FootballScene() {
           {/* Keeper Silhouette */}
           <motion.g
             animate={
-              reduced
+              pauseAnim
                 ? {x: 610, y: 280}
                 : isGoal
                   ? {x: shotType === 'top-corner' ? 625 : 590, y: 292, rotate: -22}
                   : {x: [604, 616, 604], y: 282, rotate: 0}
             }
-            transition={isGoal ? {duration: 0.35} : {duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
+            transition={
+              isGoal
+                ? {duration: 0.35}
+                : pauseAnim
+                  ? {duration: 0.2}
+                  : {duration: 2.2, repeat: Infinity, ease: 'easeInOut'}
+            }
             opacity="0.72"
           >
             <circle cx="0" cy="-18" r="7" fill="#38BDF8" />
@@ -253,7 +266,7 @@ export function FootballScene() {
               y={0}
               angle={isKicking ? [6, 32, -46, -24] : isGoal ? 0 : 8}
               transition={{duration: 0.42, ease: [0.22, 1, 0.36, 1]}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikLimb d="M 0 0 L 12 26 L 20 50" stroke="#F8FAFC" width={7.2} />
               <path d="M 16 51 L 30 49" stroke="#34D399" strokeWidth="6.8" strokeLinecap="round" />
@@ -265,7 +278,7 @@ export function FootballScene() {
               y={0}
               angle={isKicking ? [-8, 8, 4] : isGoal ? 0 : 4}
               transition={{duration: 0.38, ease: 'easeOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikTorso accentColor="#34D399" theme="dark" />
 
@@ -275,7 +288,7 @@ export function FootballScene() {
                 y={-32}
                 angle={isGoal ? 128 : isKicking ? [18, -16, 12] : 16}
                 transition={{duration: 0.35}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 <PratikLimb d="M 0 0 L -16 14 L -24 6" stroke="#F8FAFC" width={6.4} />
                 <circle cx="-25" cy="5" r="3.6" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.6" />
@@ -287,7 +300,7 @@ export function FootballScene() {
                 y={-32}
                 angle={isGoal ? -128 : isKicking ? [-14, 24, 10] : -12}
                 transition={{duration: 0.35}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 <PratikLimb d="M 0 0 L 16 14 L 24 6" stroke="#F8FAFC" width={6.4} />
                 <circle cx="25" cy="5" r="3.6" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.6" />
@@ -300,7 +313,7 @@ export function FootballScene() {
                 mood={isGoal ? 'excited' : isKicking ? 'focused' : 'happy'}
                 facing="right"
                 accentColor="#34D399"
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               />
             </PratikJoint>
           </motion.g>
@@ -381,7 +394,7 @@ export function FootballScene() {
                 key={key}
                 type="button"
                 onClick={() => triggerKick(key)}
-                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#34D399] text-[#052315] font-semibold shadow-sm'
                     : 'bg-white/10 text-emerald-50 border border-white/15 hover:border-emerald-300/50'
@@ -395,4 +408,4 @@ export function FootballScene() {
       </div>
     </div>
   );
-}
+});

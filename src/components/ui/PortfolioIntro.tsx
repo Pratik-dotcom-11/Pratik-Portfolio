@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {memo, useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 
 const INTRO_SESSION_KEY = 'pratik_portfolio_intro_seen_v2';
@@ -37,7 +37,7 @@ export function willPlayIntro(forceShow = false): boolean {
   }
 }
 
-export function PortfolioIntro({
+export const PortfolioIntro = memo(function PortfolioIntro({
   forceShow = false,
   onExitStart,
   onComplete,
@@ -323,4 +323,4 @@ export function PortfolioIntro({
       )}
     </AnimatePresence>
   );
-}
+});

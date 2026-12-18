@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {memo, useCallback, useEffect, useRef} from 'react';
 import {motion, useMotionValue, useReducedMotion, useSpring} from 'motion/react';
 import {ArrowDown, ArrowRight, Download, Mail} from 'lucide-react';
 import {HeroPortrait} from './HeroPortrait';
@@ -24,7 +24,10 @@ const HERO_IDENTITY_ITEMS = [
   {label: 'Primary Focus', value: 'Web Products, SaaS Workflows & Applied AI', color: 'text-[#047857]'},
 ];
 
-export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
+export const HeroSection = memo(function HeroSection({
+  ready = true,
+  onOpenResume,
+}: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const rectRef = useRef<DOMRect | null>(null);
@@ -52,33 +55,39 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
     };
   }, []);
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    rectRef.current = e.currentTarget.getBoundingClientRect();
-  };
+  const handlePointerEnter = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+      rectRef.current = e.currentTarget.getBoundingClientRect();
+    },
+    [prefersReducedMotion]
+  );
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    pointerPosRef.current = {x: e.clientX, y: e.clientY};
-    if (rafRef.current !== null) return;
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+      pointerPosRef.current = {x: e.clientX, y: e.clientY};
+      if (rafRef.current !== null) return;
 
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = rectRef.current || el.getBoundingClientRect();
-      rectRef.current = rect;
-      rawX.set(pointerPosRef.current.x - rect.left - 240);
-      rawY.set(pointerPosRef.current.y - rect.top - 240);
-    });
-  };
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        const el = sectionRef.current;
+        if (!el) return;
+        const rect = rectRef.current || el.getBoundingClientRect();
+        rectRef.current = rect;
+        rawX.set(pointerPosRef.current.x - rect.left - 240);
+        rawY.set(pointerPosRef.current.y - rect.top - 240);
+      });
+    },
+    [prefersReducedMotion, rawX, rawY]
+  );
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({behavior: 'smooth', block: 'start'});
     }
-  };
+  }, []);
 
   return (
     <section
@@ -203,7 +212,7 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
                     type="button"
                     whileTap={prefersReducedMotion ? undefined : {scale: 0.96}}
                     onClick={() => scrollToSection('projects')}
-                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 lg:hover:-translate-y-0.5 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[46px] text-xs sm:text-sm font-semibold text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_14px_30px_-6px_rgba(214,51,108,0.34),0_6px_16px_-4px_rgba(100,85,232,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7FA]"
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 lg:hover:-translate-y-0.5 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[46px] text-xs sm:text-sm font-semibold text-white transition-[transform,filter] duration-150 whitespace-nowrap shrink-0 shadow-[0_14px_30px_-6px_rgba(214,51,108,0.34),0_6px_16px_-4px_rgba(100,85,232,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7FA]"
                   >
                     <span>Explore My Work</span>
                     <ArrowRight
@@ -223,7 +232,7 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
                 transition={{duration: 0.62, delay: 0.64, ease: EASE_EDITORIAL}}
                 whileTap={prefersReducedMotion ? undefined : {scale: 0.96}}
                 onClick={onOpenResume}
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:bg-[#F1EEFF]/60 lg:hover:-translate-y-0.5 px-3 sm:px-5 py-3 sm:py-3.5 min-h-[46px] text-xs sm:text-sm font-medium text-[#171626] transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-6px_rgba(23,22,38,0.12)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#E8E5EE] bg-white hover:border-[#6455E8]/50 hover:bg-[#F1EEFF]/60 lg:hover:-translate-y-0.5 px-3 sm:px-5 py-3 sm:py-3.5 min-h-[46px] text-xs sm:text-sm font-medium text-[#171626] transition-[transform,border-color,background-color] duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-6px_rgba(23,22,38,0.12)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Download
                   className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#6455E8] transition-transform duration-200 group-hover:translate-y-0.5"
@@ -242,7 +251,7 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
                   e.preventDefault();
                   scrollToSection('contact');
                 }}
-                className="col-span-2 justify-self-center sm:justify-self-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 sm:py-3 min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] lg:hover:-translate-y-0.5 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="col-span-2 justify-self-center sm:justify-self-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 sm:py-3 min-h-[44px] text-sm font-medium text-[#5F5D73] hover:text-[#D6336C] lg:hover:-translate-y-0.5 transition-[transform,color] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Mail className="h-4 w-4 text-[#059669]" aria-hidden="true" />
                 <span>Let&apos;s Connect</span>
@@ -302,4 +311,4 @@ export function HeroSection({ready = true, onOpenResume}: HeroSectionProps) {
       </motion.div>
     </section>
   );
-}
+});

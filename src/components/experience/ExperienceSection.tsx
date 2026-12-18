@@ -1,4 +1,4 @@
-import {useRef} from 'react';
+import {memo, useRef} from 'react';
 import {motion, useInView} from 'motion/react';
 import {EXPERIENCE_TIMELINE} from '../../data/portfolioData';
 import {MaskHeading} from '../ui/MotionPrimitives';
@@ -11,7 +11,7 @@ const NODE_ACCENTS = [
   {ring: 'ring-[#FFF7ED] border-[#D97706]', period: 'text-[#B45309]', org: 'text-[#047857]', dot: 'bg-[#D97706]'},
 ];
 
-export function ExperienceSection() {
+export const ExperienceSection = memo(function ExperienceSection() {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const timelineInView = useInView(timelineRef, {once: true, amount: 'some'});
 
@@ -27,7 +27,7 @@ export function ExperienceSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
           {/* Left Sticky Header */}
-          <div className="lg:col-span-4 lg:sticky lg:top-28">
+          <div className="lg:col-span-4 lg:sticky lg:top-28 lg:transform-gpu">
             <motion.p
               variants={fadeUp}
               initial="hidden"
@@ -112,7 +112,7 @@ export function ExperienceSection() {
                       className={`absolute -left-[25px] sm:-left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 bg-white ring-4 ${accent.ring}`}
                     />
 
-                    <div className="group rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial lg:hover:border-[#D6336C]/45 lg:hover:-translate-y-0.5 transition-all duration-200">
+                    <div className="group rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial lg:hover:border-[#D6336C]/45 lg:hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className={`font-semibold ${accent.period}`}>
                           <span className="text-[#5F5D73] font-medium mr-2 tabular-nums">
@@ -152,4 +152,4 @@ export function ExperienceSection() {
       </div>
     </section>
   );
-}
+});

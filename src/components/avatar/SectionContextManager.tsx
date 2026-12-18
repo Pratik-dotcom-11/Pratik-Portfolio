@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -20,9 +21,12 @@ export interface AvatarReaction {
   animationState: AvatarAnimationState;
 }
 
-interface SectionContextValue {
+interface SectionStateContextValue {
   activeSection: PortfolioSectionId;
   reaction: AvatarReaction | null;
+}
+
+interface SectionActionsContextValue {
   triggerReaction: (payload: {
     label: string;
     message: string;
@@ -31,9 +35,12 @@ interface SectionContextValue {
   clearReaction: () => void;
 }
 
-const SectionContext = createContext<SectionContextValue>({
+const SectionStateContext = createContext<SectionStateContextValue>({
   activeSection: 'home',
   reaction: null,
+});
+
+const SectionActionsContext = createContext<SectionActionsContextValue>({
   triggerReaction: () => {},
   clearReaction: () => {},
 });
@@ -197,20 +204,31 @@ export function SectionContextManager({children}: SectionContextManagerProps) {
     };
   }, []);
 
+  const stateValue = useMemo(
+    () => ({activeSection, reaction}),
+    [activeSection, reaction]
+  );
+
+  const actionsValue = useMemo(
+    () => ({triggerReaction, clearReaction}),
+    [triggerReaction, clearReaction]
+  );
+
   return (
-    <SectionContext.Provider
-      value={{
-        activeSection,
-        reaction,
-        triggerReaction,
-        clearReaction,
-      }}
-    >
-      {children}
-    </SectionContext.Provider>
+    <SectionActionsContext.Provider value={actionsValue}>
+      <SectionStateContext.Provider value={stateValue}>
+        {children}
+      </SectionStateContext.Provider>
+    </SectionActionsContext.Provider>
   );
 }
 
+export function useAvatarGuideActions() {
+  return useContext(SectionActionsContext);
+}
+
 export function useAvatarGuide() {
-  return useContext(SectionContext);
+  const state = useContext(SectionStateContext);
+  const actions = useContext(SectionActionsContext);
+  return useMemo(() => ({...state, ...actions}), [state, actions]);
 }

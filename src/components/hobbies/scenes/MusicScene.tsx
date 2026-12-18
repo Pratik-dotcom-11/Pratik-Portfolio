@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useCallback, useState} from 'react';
 import {motion, useReducedMotion} from 'motion/react';
 import {
   PratikHead,
@@ -46,6 +46,8 @@ const VIBES: Record<VibeMode, VibeSpec> = {
   },
 };
 
+const VIBE_ORDER: VibeMode[] = ['lofi', 'indie', 'synth'];
+
 const EQ_BARS = [
   0.35, 0.58, 0.86, 0.62, 0.92, 0.48, 0.78, 0.98, 0.64, 0.44, 0.88, 0.72, 0.54, 0.95,
   0.74, 0.58, 0.9, 0.46, 0.8, 0.63,
@@ -58,10 +60,19 @@ const NOTES = [
   {x: 492, y: 224, glyph: '♪', delay: 2.0},
 ];
 
-export function MusicScene() {
+export const MusicScene = memo(function MusicScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [vibe, setVibe] = useState<VibeMode>('lofi');
   const active = VIBES[vibe];
+
+  const cycleVibe = useCallback(() => {
+    setVibe((prev) => VIBE_ORDER[(VIBE_ORDER.indexOf(prev) + 1) % VIBE_ORDER.length]);
+  }, []);
 
   return (
     <div className="flex-1 flex h-full w-full min-h-[340px] sm:min-h-[420px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#16102B] via-[#21153F] to-[#120D24]">
@@ -74,10 +85,7 @@ export function MusicScene() {
           viewBox="0 0 800 400"
           className="w-full h-full max-h-[290px] sm:max-h-[310px] cursor-pointer"
           preserveAspectRatio="xMidYMid meet"
-          onClick={() => {
-            const order: VibeMode[] = ['lofi', 'indie', 'synth'];
-            setVibe(order[(order.indexOf(vibe) + 1) % order.length]);
-          }}
+          onClick={cycleVibe}
           role="img"
           aria-label="Pratik stickman wearing earphones nodding his head and listening to animated equalizer music waves"
         >
@@ -102,16 +110,20 @@ export function MusicScene() {
               strokeWidth="1.5"
               initial={{scale: 0.6, opacity: 0.65}}
               animate={
-                reduced
+                pauseAnim
                   ? {scale: 1 + ring * 0.45, opacity: 0.25}
                   : {scale: [0.6, 2.3], opacity: [0.65, 0]}
               }
-              transition={{
-                duration: 2.8 * active.speed,
-                repeat: Infinity,
-                delay: ring * 0.9 * active.speed,
-                ease: 'easeOut',
-              }}
+              transition={
+                pauseAnim
+                  ? {duration: 0.2}
+                  : {
+                      duration: 2.8 * active.speed,
+                      repeat: Infinity,
+                      delay: ring * 0.9 * active.speed,
+                      ease: 'easeOut',
+                    }
+              }
               style={{transformOrigin: '50% 50%'}}
             />
           ))}
@@ -129,13 +141,17 @@ export function MusicScene() {
                   height={maxH}
                   rx="6.5"
                   fill={i % 2 === 0 ? active.accent : active.secondary}
-                  animate={reduced ? undefined : {scaleY: [0.3, 1, 0.45, 0.9, 0.3]}}
-                  transition={{
-                    duration: (0.95 + (i % 4) * 0.16) * active.speed,
-                    repeat: Infinity,
-                    delay: i * 0.04,
-                    ease: 'easeInOut',
-                  }}
+                  animate={pauseAnim ? {scaleY: 0.65} : {scaleY: [0.3, 1, 0.45, 0.9, 0.3]}}
+                  transition={
+                    pauseAnim
+                      ? {duration: 0.2}
+                      : {
+                          duration: (0.95 + (i % 4) * 0.16) * active.speed,
+                          repeat: Infinity,
+                          delay: i * 0.04,
+                          ease: 'easeInOut',
+                        }
+                  }
                   style={{transformOrigin: '50% 100%'}}
                 />
               );
@@ -149,7 +165,7 @@ export function MusicScene() {
             strokeOpacity="0.45"
             strokeWidth="2"
             animate={
-              reduced
+              pauseAnim
                 ? undefined
                 : {
                     d: [
@@ -159,7 +175,11 @@ export function MusicScene() {
                     ],
                   }
             }
-            transition={{duration: 2.2 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
+            transition={
+              pauseAnim
+                ? {duration: 0.2}
+                : {duration: 2.2 * active.speed, repeat: Infinity, ease: 'easeInOut'}
+            }
           />
 
           <ellipse cx="400" cy="348" rx="38" ry="8" fill="#090514" opacity="0.65" />
@@ -179,7 +199,7 @@ export function MusicScene() {
               y={55}
               angle={[0, -14, 0]}
               transition={{duration: 0.68 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <path d="M 0 0 L 15 0" stroke={active.accent} strokeWidth="6.4" strokeLinecap="round" />
             </PratikJoint>
@@ -190,7 +210,7 @@ export function MusicScene() {
               y={0}
               angle={[-2.5, 2.5, -2.5]}
               transition={{duration: 1.36 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
-              reduced={Boolean(reduced)}
+              reduced={pauseAnim}
             >
               <PratikTorso accentColor={active.accent} theme="dark" />
               <rect x="-15" y="-14" width="11" height="16" rx="3" fill="#1E1B4B" stroke={active.secondary} strokeWidth="1.5" />
@@ -209,7 +229,7 @@ export function MusicScene() {
                 y={-45}
                 angle={[-5, 5, -5]}
                 transition={{duration: 0.68 * active.speed, repeat: Infinity, ease: 'easeInOut'}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 <PratikHead
                   x={0}
@@ -218,7 +238,7 @@ export function MusicScene() {
                   facing="right"
                   earphones
                   accentColor={active.accent}
-                  reduced={Boolean(reduced)}
+                  reduced={pauseAnim}
                 />
               </PratikJoint>
             </PratikJoint>
@@ -232,8 +252,12 @@ export function MusicScene() {
               fill={idx % 2 === 0 ? active.secondary : '#FDE68A'}
               fontSize="20"
               fontWeight="700"
-              animate={reduced ? {opacity: 0.7} : {y: [0, -44], opacity: [0, 0.95, 0], rotate: [-8, 10]}}
-              transition={{duration: 2.6 * active.speed, repeat: Infinity, delay: note.delay, ease: 'easeOut'}}
+              animate={pauseAnim ? {opacity: 0.7} : {y: [0, -44], opacity: [0, 0.95, 0], rotate: [-8, 10]}}
+              transition={
+                pauseAnim
+                  ? {duration: 0.2}
+                  : {duration: 2.6 * active.speed, repeat: Infinity, delay: note.delay, ease: 'easeOut'}
+              }
             >
               {note.glyph}
             </motion.text>
@@ -258,7 +282,7 @@ export function MusicScene() {
                 key={key}
                 type="button"
                 onClick={() => setVibe(key)}
-                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                   selected
                     ? 'bg-[#8B5CF6] text-white font-semibold shadow-sm'
                     : 'bg-white/10 text-purple-100 border border-white/15 hover:border-purple-300/50'
@@ -272,4 +296,4 @@ export function MusicScene() {
       </div>
     </div>
   );
-}
+});

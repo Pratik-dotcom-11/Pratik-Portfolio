@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   PratikHead,
@@ -46,8 +46,13 @@ const NODES = [
   {x: 345, y: 74, color: '#34D399'},
 ];
 
-export function TechAiScene() {
+export const TechAiScene = memo(function TechAiScene({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const reduced = useReducedMotion();
+  const pauseAnim = Boolean(reduced) || paused;
   const [topic, setTopic] = useState<AiTopic>('neural');
   const [isBurst, setIsBurst] = useState(false);
   const [runSeq, setRunSeq] = useState(1);
@@ -55,7 +60,7 @@ export function TechAiScene() {
 
   const active = TOPICS[topic];
 
-  const triggerExperiment = (next?: AiTopic) => {
+  const triggerExperiment = useCallback((next?: AiTopic) => {
     if (next) setTopic(next);
     if (timerRef.current) window.clearTimeout(timerRef.current);
     setIsBurst(true);
@@ -63,7 +68,7 @@ export function TechAiScene() {
     timerRef.current = window.setTimeout(() => {
       setIsBurst(false);
     }, 1500);
-  };
+  }, []);
 
   useEffect(() => {
     const t = window.setTimeout(() => triggerExperiment('neural'), 400);
@@ -71,7 +76,7 @@ export function TechAiScene() {
       window.clearTimeout(t);
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [triggerExperiment]);
 
   return (
     <div className="flex-1 flex h-full w-full min-h-[340px] sm:min-h-[420px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0F1024] via-[#171636] to-[#1E1938]">
@@ -101,8 +106,10 @@ export function TechAiScene() {
             cy="190"
             r="210"
             fill="url(#ai-screen-glow)"
-            animate={reduced ? undefined : {scale: isBurst ? 1.15 : [0.95, 1.05, 0.95]}}
-            transition={{duration: isBurst ? 0.45 : 3.6, repeat: isBurst ? 0 : Infinity}}
+            animate={pauseAnim ? {scale: 1} : {scale: isBurst ? 1.15 : [0.95, 1.05, 0.95]}}
+            transition={
+              pauseAnim ? {duration: 0.2} : {duration: isBurst ? 0.45 : 3.6, repeat: isBurst ? 0 : Infinity}
+            }
             style={{transformOrigin: '50% 50%'}}
           />
 
@@ -111,7 +118,7 @@ export function TechAiScene() {
             {NODES.map((node, i) => (
               <g key={i}>
                 <line x1="485" y1="176" x2={node.x} y2={node.y} stroke="#B6A7FF" strokeOpacity="0.24" strokeWidth="1.5" />
-                {!reduced && (
+                {!pauseAnim && (
                   <motion.line
                     x1="485"
                     y1="176"
@@ -133,8 +140,12 @@ export function TechAiScene() {
                   cy={node.y}
                   r="6.5"
                   fill={isBurst ? active.accent : node.color}
-                  animate={reduced ? {scale: 1} : {scale: isBurst ? [1, 1.45, 1] : [0.86, 1.15, 0.86]}}
-                  transition={{duration: isBurst ? 0.65 : 2.2, delay: i * 0.1, repeat: isBurst ? 0 : Infinity}}
+                  animate={pauseAnim ? {scale: 1} : {scale: isBurst ? [1, 1.45, 1] : [0.86, 1.15, 0.86]}}
+                  transition={
+                    pauseAnim
+                      ? {duration: 0.2}
+                      : {duration: isBurst ? 0.65 : 2.2, delay: i * 0.1, repeat: isBurst ? 0 : Infinity}
+                  }
                   style={{transformOrigin: '50% 50%'}}
                 />
               </g>
@@ -143,8 +154,8 @@ export function TechAiScene() {
 
           {/* AI Hexagon Core */}
           <motion.g
-            animate={reduced ? undefined : {rotate: 360}}
-            transition={{duration: 24, repeat: Infinity, ease: 'linear'}}
+            animate={pauseAnim ? undefined : {rotate: 360}}
+            transition={pauseAnim ? {duration: 0.2} : {duration: 24, repeat: Infinity, ease: 'linear'}}
             style={{transformOrigin: '50% 50%'}}
           >
             <circle cx="485" cy="176" r="44" fill="none" stroke="#B6A7FF" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="6 6" />
@@ -193,8 +204,8 @@ export function TechAiScene() {
             />
             <motion.g
               key={`code-${runSeq}`}
-              animate={reduced ? undefined : {opacity: [0.55, 1, 0.55]}}
-              transition={{duration: 1.4, repeat: Infinity}}
+              animate={pauseAnim ? {opacity: 0.85} : {opacity: [0.55, 1, 0.55]}}
+              transition={pauseAnim ? {duration: 0.2} : {duration: 1.4, repeat: Infinity}}
             >
               <line x1="444" y1="282" x2="482" y2="282" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
               <line x1="439" y1="293" x2="474" y2="293" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" />
@@ -213,7 +224,7 @@ export function TechAiScene() {
             <path d="M 42 70 L 64 70" stroke={active.accent} strokeWidth="6.4" strokeLinecap="round" />
 
             {/* Leaning Torso + Locked Typing Arms + Head */}
-            <PratikJoint x={0} y={0} angle={14} reduced={Boolean(reduced)}>
+            <PratikJoint x={0} y={0} angle={14} reduced={pauseAnim}>
               <PratikTorso accentColor={active.accent} theme="dark" />
 
               {/* Left Typing Arm locked to shoulder (-6, -32) */}
@@ -222,7 +233,7 @@ export function TechAiScene() {
                 y={-32}
                 angle={isBurst ? [-4, 3, -4, 3, 0] : [0, -2.5, 0]}
                 transition={{duration: isBurst ? 0.5 : 1.1, repeat: Infinity, ease: 'easeInOut'}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 <PratikLimb d="M 0 0 L 38 22 L 82 28" stroke="#CBD5E1" width={6} />
                 <circle cx="84" cy="28" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
@@ -234,7 +245,7 @@ export function TechAiScene() {
                 y={-32}
                 angle={isBurst ? [3, -4, 3, -4, 0] : [0, 2.5, 0]}
                 transition={{duration: isBurst ? 0.5 : 0.95, repeat: Infinity, ease: 'easeInOut'}}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               >
                 <PratikLimb d="M 0 0 L 40 24 L 88 28" stroke="#F8FAFC" width={6.2} />
                 <circle cx="90" cy="28" r="3.4" fill="#FFFDF9" stroke="#0B1020" strokeWidth="1.5" />
@@ -246,7 +257,7 @@ export function TechAiScene() {
                 mood={isBurst ? 'excited' : 'focused'}
                 facing="right"
                 accentColor={active.accent}
-                reduced={Boolean(reduced)}
+                reduced={pauseAnim}
               />
             </PratikJoint>
           </g>
@@ -287,7 +298,7 @@ export function TechAiScene() {
                 key={key}
                 type="button"
                 onClick={() => triggerExperiment(key)}
-                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] text-[11px] font-medium active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 ${
                   selected
                     ? 'bg-[#6455E8] text-white font-semibold shadow-sm'
                     : 'bg-white/10 text-indigo-100 border border-white/15 hover:border-indigo-300/50'
@@ -301,4 +312,4 @@ export function TechAiScene() {
       </div>
     </div>
   );
-}
+});

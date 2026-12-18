@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {memo, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {ArrowRight} from 'lucide-react';
 import {AvatarInteractionControls} from './AvatarInteractionControls';
@@ -21,7 +21,7 @@ interface AvatarSpeechBubbleProps {
   onDismiss: () => void;
 }
 
-export function AvatarSpeechBubble({
+export const AvatarSpeechBubble = memo(function AvatarSpeechBubble({
   messageKey,
   sectionLabel,
   speech,
@@ -215,4 +215,4 @@ export function AvatarSpeechBubble({
       </div>
     </motion.div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ArrowUp,
@@ -49,7 +49,7 @@ interface StickmanRunSectionProps {
   playRequestNonce?: number;
 }
 
-export function StickmanRunSection({
+export const StickmanRunSection = memo(function StickmanRunSection({
   soundEnabled: controlledSoundEnabled,
   onToggleSound,
   overlayOpen = false,
@@ -134,19 +134,29 @@ export function StickmanRunSection({
     gameHandleRef.current?.restart();
   }, []);
 
-  const handleToggleSound = () => {
+  const handleToggleSound = useCallback(() => {
     if (onToggleSound) {
       onToggleSound();
       return;
     }
-    const next = !localSoundEnabled;
-    setLocalSoundEnabled(next);
-    gameSounds.setEnabled(next);
-    if (next) {
-      gameSounds.unlock();
-      gameSounds.playClick();
-    }
-  };
+    setLocalSoundEnabled((prev) => {
+      const next = !prev;
+      gameSounds.setEnabled(next);
+      if (next) {
+        gameSounds.unlock();
+        gameSounds.playClick();
+      }
+      return next;
+    });
+  }, [onToggleSound]);
+
+  const handleTogglePause = useCallback(() => {
+    gameHandleRef.current?.togglePause();
+  }, []);
+
+  const handleJumpRelease = useCallback(() => {
+    gameHandleRef.current?.releaseJump();
+  }, []);
 
   // Auto-pause active run if Command Center or another overlay modal opens
   useEffect(() => {
@@ -256,8 +266,10 @@ export function StickmanRunSection({
     };
   }, [gameState, handleRestart, handleStart, overlayOpen]);
 
-  const encouragement =
-    ENCOURAGING_MESSAGES[finalScore % ENCOURAGING_MESSAGES.length];
+  const encouragement = useMemo(
+    () => ENCOURAGING_MESSAGES[finalScore % ENCOURAGING_MESSAGES.length],
+    [finalScore]
+  );
 
   return (
     <section
@@ -388,7 +400,7 @@ export function StickmanRunSection({
                   onClick={handleToggleSound}
                   aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
                   aria-pressed={soundEnabled}
-                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   {soundEnabled ? (
                     <Volume2 className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
@@ -400,10 +412,10 @@ export function StickmanRunSection({
 
                 <button
                   type="button"
-                  onClick={() => gameHandleRef.current?.togglePause()}
+                  onClick={handleTogglePause}
                   disabled={gameState !== 'RUNNING' && gameState !== 'PAUSED'}
                   aria-label={gameState === 'PAUSED' ? 'Resume game' : 'Pause game'}
-                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   {gameState === 'PAUSED' ? (
                     <>
@@ -423,7 +435,7 @@ export function StickmanRunSection({
                   onClick={handleRestart}
                   disabled={gameState === 'READY'}
                   aria-label="Restart run"
-                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                  className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC] px-3 text-xs font-medium text-[#15172C] hover:border-[#6455E8]/45 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-[transform,border-color,background-color] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
                 >
                   <RotateCcw className="h-4 w-4 text-[#3478F6]" aria-hidden="true" />
                   <span className="hidden sm:inline">Restart</span>
@@ -530,8 +542,8 @@ export function StickmanRunSection({
                       <div className="mt-4 flex items-center justify-center gap-3">
                         <button
                           type="button"
-                          onClick={() => gameHandleRef.current?.togglePause()}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
+                          onClick={handleTogglePause}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] hover:brightness-105 active:scale-[0.97] px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white transition-[transform,filter] cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                           <span>Resume</span>
@@ -647,8 +659,8 @@ export function StickmanRunSection({
                       gameHandleRef.current?.jump();
                     }
                   }}
-                  onPointerUp={() => gameHandleRef.current?.releaseJump()}
-                  onPointerCancel={() => gameHandleRef.current?.releaseJump()}
+                  onPointerUp={handleJumpRelease}
+                  onPointerCancel={handleJumpRelease}
                   className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#3478F6] active:scale-[0.97] px-5 py-3 min-h-[52px] text-sm font-semibold text-white shadow-[0_10px_22px_-6px_rgba(100,85,232,0.38)] cursor-pointer select-none touch-manipulation"
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -673,4 +685,4 @@ export function StickmanRunSection({
       </div>
     </section>
   );
-}
+});

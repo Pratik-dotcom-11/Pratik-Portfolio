@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {memo, useEffect, useRef} from 'react';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {motion} from 'motion/react';
@@ -29,7 +29,7 @@ const LEDGER_ROWS = [
   {label: 'Core Interests', value: 'Web Engineering · SaaS · Applied AI', accent: true},
 ];
 
-export function AboutSection() {
+export const AboutSection = memo(function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const shapeOneRef = useRef<HTMLDivElement | null>(null);
   const shapeTwoRef = useRef<HTMLDivElement | null>(null);
@@ -48,6 +48,7 @@ export function AboutSection() {
         gsap.to(shapeOneRef.current, {
           y: -42,
           rotate: 16,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -61,6 +62,7 @@ export function AboutSection() {
         gsap.to(shapeTwoRef.current, {
           y: 34,
           rotate: -10,
+          force3D: true,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -172,7 +174,7 @@ export function AboutSection() {
             viewport={VIEWPORT_ONCE}
             className="lg:col-span-5"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial transition-all duration-300 lg:hover:border-[#6455E8]/35">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E8E5EE] bg-white p-5 sm:p-7 shadow-card-editorial transition-colors duration-300 lg:hover:border-[#6455E8]/35">
               {/* Self-drawing top hairline accent */}
               <motion.span
                 aria-hidden="true"
@@ -220,4 +222,4 @@ export function AboutSection() {
       </div>
     </section>
   );
-}
+});

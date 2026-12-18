@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {
   AVATAR_SECTION_CONFIGS,
   UNIQUE_AVATAR_PRELOAD_URLS,
@@ -13,7 +13,9 @@ interface AvatarControllerProps {
   ready: boolean;
 }
 
-export function AvatarController({ready}: AvatarControllerProps) {
+export const AvatarController = memo(function AvatarController({
+  ready,
+}: AvatarControllerProps) {
   const {activeSection, reaction, clearReaction} = useAvatarGuide();
 
   const [visible, setVisible] = useState(false);
@@ -359,4 +361,4 @@ export function AvatarController({ready}: AvatarControllerProps) {
       onRestore={handleRestore}
     />
   );
-}
+});

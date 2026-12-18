@@ -1,8 +1,16 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowUpRight, Menu, Search, X} from 'lucide-react';
 import {useActiveSection} from '../../hooks/useActiveSection';
 import {EASE_EDITORIAL} from '../../lib/motion';
+
+function getIsMacOS(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const navWithUAData = navigator as Navigator & {userAgentData?: {platform?: string}};
+  const platform =
+    navWithUAData.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+  return /mac|iphone|ipad|ipod/i.test(platform);
+}
 
 const NAV_LINKS = [
   {id: 'home', label: 'Home'},
@@ -19,24 +27,28 @@ const ALL_SECTION_IDS = [
   'contact',
 ];
 
+const MOBILE_NAV_LINKS = [
+  {id: 'home', label: 'Home'},
+  {id: 'about', label: 'About'},
+  {id: 'skills', label: 'Skills'},
+  {id: 'projects', label: 'Projects'},
+  {id: 'experience', label: 'Experience'},
+  {id: 'beyond-the-code', label: 'Interests'},
+  {id: 'stickman-run', label: 'Stickman Run'},
+  {id: 'contact', label: 'Contact'},
+];
+
 interface NavbarProps {
   ready?: boolean;
   onOpenCommandCenter?: () => void;
 }
 
-export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
+export const Navbar = memo(function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isMac, setIsMac] = useState(false);
+  const [isMac] = useState<boolean>(getIsMacOS);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const activeSection = useActiveSection(ALL_SECTION_IDS);
-
-  useEffect(() => {
-    const navWithUAData = navigator as Navigator & {userAgentData?: {platform?: string}};
-    const platform =
-      navWithUAData.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
-    setIsMac(/mac|iphone|ipad|ipod/i.test(platform));
-  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -108,7 +120,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  const handleNavClick = (id: string) => {
+  const handleNavClick = useCallback((id: string) => {
     setMobileOpen(false);
     window.requestAnimationFrame(() => {
       const el = document.getElementById(id);
@@ -116,7 +128,20 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
         el.scrollIntoView({behavior: 'smooth', block: 'start'});
       }
     });
-  };
+  }, []);
+
+  const handleOpenCommandFromNav = useCallback(() => {
+    setMobileOpen(false);
+    onOpenCommandCenter?.();
+  }, [onOpenCommandCenter]);
+
+  const handleToggleMobile = useCallback(() => {
+    setMobileOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseMobile = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
 
   return (
     <>
@@ -196,12 +221,9 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
             {onOpenCommandCenter && (
               <button
                 type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenCommandCenter();
-                }}
+                onClick={handleOpenCommandFromNav}
                 aria-label="Open Pratik Command Center (Ctrl+K or Cmd+K)"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC]/90 hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] h-11 min-w-[44px] px-2.5 sm:px-3 lg:h-10 text-xs sm:text-sm font-medium text-[#5F5D73] hover:text-[#15172C] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7E9F1] bg-[#F7F8FC]/90 hover:border-[#6455E8]/45 hover:bg-white active:scale-[0.98] h-11 min-w-[44px] px-2.5 sm:px-3 lg:h-10 text-xs sm:text-sm font-medium text-[#5F5D73] hover:text-[#15172C] transition-[transform,color,border-color,background-color] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
               >
                 <Search className="h-4 w-4 text-[#6455E8] shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Search</span>
@@ -217,7 +239,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
                 e.preventDefault();
                 handleNavClick('contact');
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-4 py-2 min-h-[44px] lg:min-h-[40px] text-xs sm:text-sm font-medium text-white transition-all duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-4px_rgba(214,51,108,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6455E8] to-[#D6336C] hover:brightness-105 active:scale-[0.98] px-4 py-2 min-h-[44px] lg:min-h-[40px] text-xs sm:text-sm font-medium text-white transition-[transform,filter] duration-150 whitespace-nowrap shrink-0 shadow-[0_8px_22px_-4px_rgba(214,51,108,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8]"
             >
               <span>Contact</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -225,11 +247,11 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={handleToggleMobile}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-drawer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] active:scale-95 active:bg-[#F8F7FA] transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] cursor-pointer"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5EE] bg-white text-[#171626] active:scale-95 active:bg-[#F8F7FA] transition-transform shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6455E8] cursor-pointer"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -247,7 +269,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
               animate={{opacity: 1}}
               exit={{opacity: 0, pointerEvents: 'none'}}
               transition={{duration: 0.16}}
-              onClick={() => setMobileOpen(false)}
+              onClick={handleCloseMobile}
               className="fixed inset-0 z-40 bg-[#171626]/40 backdrop-blur-xs lg:hidden"
               aria-hidden="true"
             />
@@ -263,11 +285,8 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
                 {onOpenCommandCenter && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      onOpenCommandCenter();
-                    }}
-                    className="mb-1 flex items-center justify-between rounded-xl border border-[#B6A7FF]/45 bg-[#F7F8FC] px-4 py-3 min-h-[48px] text-[15px] font-medium text-[#15172C] active:scale-[0.985] transition-all cursor-pointer"
+                    onClick={handleOpenCommandFromNav}
+                    className="mb-1 flex items-center justify-between rounded-xl border border-[#B6A7FF]/45 bg-[#F7F8FC] px-4 py-3 min-h-[48px] text-[15px] font-medium text-[#15172C] active:scale-[0.985] transition-transform cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5">
                       <Search className="h-4 w-4 text-[#6455E8]" aria-hidden="true" />
@@ -276,16 +295,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
                     <span className="text-xs font-medium text-[#3478F6]">Quick Jump</span>
                   </button>
                 )}
-                {[
-                  {id: 'home', label: 'Home'},
-                  {id: 'about', label: 'About'},
-                  {id: 'skills', label: 'Skills'},
-                  {id: 'projects', label: 'Projects'},
-                  {id: 'experience', label: 'Experience'},
-                  {id: 'beyond-the-code', label: 'Interests'},
-                  {id: 'stickman-run', label: 'Stickman Run'},
-                  {id: 'contact', label: 'Contact'},
-                ].map((item) => {
+                {MOBILE_NAV_LINKS.map((item) => {
                   const isActive = activeSection === item.id;
                   return (
                     <a
@@ -295,7 +305,7 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
                         e.preventDefault();
                         handleNavClick(item.id);
                       }}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[48px] text-[15px] font-medium transition-all active:scale-[0.985] ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 min-h-[48px] text-[15px] font-medium transition-[transform,colors,background-color] active:scale-[0.985] ${
                         isActive
                           ? 'bg-gradient-to-r from-[#F1EEFF] to-[#FDF0F5] text-[#6455E8] border border-[#B6A7FF]/45'
                           : 'text-[#5F5D73] active:bg-[#F1EEFF]/70 active:text-[#171626]'
@@ -315,4 +325,4 @@ export function Navbar({ready = true, onOpenCommandCenter}: NavbarProps) {
       </AnimatePresence>
     </>
   );
-}
+});
